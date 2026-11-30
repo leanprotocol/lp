@@ -232,6 +232,48 @@
 .users-page .cta-primary:hover { background: var(--u-green); }
 .users-page .cta-idle { background: rgba(28,43,34,.1); color: rgba(28,43,34,.4); }
 .users-page .cta-wrap { margin-top: auto; padding-top: 24px; }
+
+/* ---- 3D CTA: graph "Get my insights" + BMI "Unlock my plan" ----
+   Raised key with a ledge, a slow tilt-float and a light sweep.
+   Reduced-motion users get the static raised button (rule at top). */
+@keyframes cta3dFloat {
+  0%, 100% { transform: perspective(700px) translateY(0) rotateX(0deg) scale(.97); }
+  50%      { transform: perspective(700px) translateY(-4px) rotateX(8deg) scale(1.08); }
+}
+@keyframes cta3dShine {
+  0%, 55% { transform: translateX(-130%) skewX(-20deg); }
+  100%    { transform: translateX(330%) skewX(-20deg); }
+}
+.users-page .cta-3d {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: linear-gradient(180deg, #2D5A4E 0%, #193231 58%, #142a28 100%);
+  box-shadow:
+    0 6px 0 #0b1a19,
+    0 16px 28px rgba(25,50,49,.38),
+    inset 0 1px 0 rgba(255,255,255,.22),
+    inset 0 -2px 0 rgba(0,0,0,.2);
+  transform-origin: 50% 50%;
+  animation: cta3dFloat 2.8s ease-in-out infinite;
+  will-change: transform;
+}
+.users-page .cta-3d::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 34%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.3), transparent);
+  transform: translateX(-130%) skewX(-20deg);
+  animation: cta3dShine 2.8s ease-in-out infinite;
+  pointer-events: none; z-index: -1;
+}
+.users-page .cta-3d:hover {
+  background: linear-gradient(180deg, #356a5c 0%, #1f3f3d 58%, #173230 100%);
+}
+.users-page .cta-3d:active {
+  animation: none;
+  transform: perspective(700px) translateY(5px);
+  box-shadow:
+    0 1px 0 #0b1a19,
+    0 6px 14px rgba(25,50,49,.3),
+    inset 0 1px 0 rgba(255,255,255,.14);
+}
 .users-page .fine {
   font-size: 11px; color: rgba(28,43,34,.45); margin: 14px 0 0;
   text-align: center; line-height: 1.6;

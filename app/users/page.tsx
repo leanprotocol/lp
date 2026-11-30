@@ -32,18 +32,18 @@ type Question = {
   step: number;
   key: string;
   title: string;
-  hint: string;
+  hint?: string;
   multi: boolean;
   options: string[];
   img?: string;
   caption?: string;
+  captionSize?: number;
 };
 
 const QUESTIONS: Question[] = [
   {
     step: S.REASON, key: "reason",
     title: "What is your main reason for losing fat?",
-    hint: "It changes which expert leads your protocol.",
     multi: false,
     options: [
       "For better energy and performance",
@@ -55,32 +55,28 @@ const QUESTIONS: Question[] = [
   {
     step: S.TARGET, key: "target",
     title: "How much are you planning to lose?",
-    hint: `A rough target is enough ${DASH} we model the rest.`,
     multi: false,
     options: ["2-5 kg", "5-10 kg", "10 kg or more"],
-    img: "/journey/journey5.webp", caption: "Modelled on real outcomes",
+    img: "/journey/journey5.webp", caption: "Real outcomes", captionSize: 30,
   },
   {
     step: S.TIMING, key: "timing",
     title: "When would you like to begin?",
-    hint: "Blood collection is usually scheduled within 48 hours.",
     multi: false,
     options: ["As soon as possible", "Within one month", "Not sure yet"],
-    img: "/journey/journey1.webp", caption: "Collected at your door",
+    img: "/journey/journey1.webp", caption: "Home visit",
   },
 ];
 
 const STORIES = [
-  { name: "Pratima, 37", result: "Lost 7 kg in 2.5 months*", img: "/testimonials/pratima.webp",
-    quote: "The first month I barely noticed. By the third my clothes did." },
+  { name: "Shantam, 29", result: "Lost 15.5 kg in 6 months*", img: "/testimonials/shantam.webp",
+    quote: "" },
   { name: "Atreyee, 28", result: "Lost 6 kg*", img: "/before-after/atreyee-before-after.jpeg",
     quote: "My wedding approached and I lost more than I thought I would." },
   { name: "Rohit, 39", result: "Lost 9.1 kg in 15 weeks*", img: "/testimonials/rohit.webp",
     quote: "They fixed my protein before they touched anything else." },
   { name: "Neema, 46", result: "Lost 10.8 kg in 4 months*", img: "/testimonials/neema.webp",
     quote: "At 46 I thought it was too late. The plan proved me wrong." },
-  { name: "Shantam, 29", result: "Lost 15.5 kg in 6 months*", img: "/testimonials/shantam.webp",
-    quote: "" },
 ];
 
 const DOCTORS = [
@@ -599,12 +595,8 @@ export default function UsersFunnel() {
               <div className="badge">2-MINUTE ELIGIBILITY CHECK</div>
               <h1 className="q-h1">
                 India&apos;s <span className="serif">expert-guided</span><br />
-                weight-loss plan
+                weight-management plan
               </h1>
-              <p className="lede">
-                Six questions. We&apos;ll model your weight-loss curve and tell you if a health expert
-                is likely to find you eligible.
-              </p>
               <div className="shot" style={{ flex: 1, minHeight: 200, margin: "18px 0 2px" }}>
                 <img src="/journey/funnel-doctor-patient.webp" alt="" style={{ objectPosition: "50% 25%" }} />
                 <div className="shot-veil" />
@@ -629,8 +621,8 @@ export default function UsersFunnel() {
           {/* ---------- choice questions ---------- */}
           {isChoice && question && (
             <div className="pane">
-              <h2 className="q-h2">{question.title}</h2>
-              <p className="q-hint">{question.hint}</p>
+              <h2 className="q-h2" style={question.hint ? undefined : { marginBottom: 24 }}>{question.title}</h2>
+              {question.hint && <p className="q-hint">{question.hint}</p>}
 
               <div
                 className="opts"
@@ -704,7 +696,7 @@ export default function UsersFunnel() {
                     className="shot-veil"
                     style={{ background: "linear-gradient(100deg,rgba(25,50,49,.74),rgba(25,50,49,.06))" }}
                   />
-                  <div className="shot-cap" style={{ inset: "auto auto 16px 18px", fontSize: 20 }}>
+                  <div className="shot-cap" style={{ inset: "auto auto 16px 18px", fontSize: question.captionSize ?? 20 }}>
                     {question.caption}
                   </div>
                 </div>
@@ -727,10 +719,7 @@ export default function UsersFunnel() {
           {/* ---------- height ---------- */}
           {step === S.HEIGHT && (
             <div className="pane">
-              <h2 className="q-h2">How tall are you?</h2>
-              <p className="q-hint" style={{ marginBottom: 28 }}>
-                Height and weight together give us your metabolic baseline.
-              </p>
+              <h2 className="q-h2" style={{ marginBottom: 28 }}>How tall are you?</h2>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                 {[
                   { label: "FEET", unit: "ft", value: ft, set: setFt, lo: 3, hi: 7 },
@@ -757,7 +746,7 @@ export default function UsersFunnel() {
                   </div>
                 ))}
               </div>
-              <div style={{ textAlign: "center", marginTop: 20, fontSize: 15, color: "rgba(28,43,34,.55)", fontWeight: 600 }}>
+              <div style={{ textAlign: "center", marginTop: 20, fontSize: 20, color: "rgba(28,43,34,.55)", fontWeight: 600 }}>
                 That&apos;s {heightCm} cm
               </div>
               <div className="cta-wrap">
@@ -773,7 +762,7 @@ export default function UsersFunnel() {
             <div className="pane">
               <h2 className="q-h2">And what do you weigh today?</h2>
               <p className="q-hint" style={{ marginBottom: 30 }}>
-                Roughly is fine. Your blood panel is what our health experts actually read.
+                Roughly is fine.
               </p>
               <div className="dial" style={{ borderRadius: 26, padding: "30px 24px", textAlign: "center" }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 22 }}>
@@ -943,7 +932,7 @@ export default function UsersFunnel() {
               </div>
 
               <div className="cta-wrap" style={{ paddingTop: 22 }}>
-                <button type="button" className="cta cta-primary" onClick={next} style={{ padding: 18, fontSize: 17 }}>
+                <button type="button" className="cta cta-primary cta-3d" onClick={next} style={{ padding: 18, fontSize: 17 }}>
                   Get my insights {ARROW}
                 </button>
               </div>
@@ -963,7 +952,7 @@ export default function UsersFunnel() {
                 </div>
                 <p style={{ fontSize: 16, lineHeight: 1.5, color: "rgba(28,43,34,.7)", margin: "10px 0 24px" }}>
                   You fall into the{" "}
-                  <span style={{ background: "rgba(201,168,76,.22)", color: "#8a6d18", fontWeight: 800, padding: "2px 9px", borderRadius: 6 }}>
+                  <span style={{ background: "rgba(201,168,76,.22)", color: "#8a6d18", fontWeight: 800, fontSize: 18, padding: "2px 9px", borderRadius: 6 }}>
                     {BANDS[bandIdx].name.toLowerCase()}
                   </span>{" "}
                   range.
@@ -1012,7 +1001,7 @@ export default function UsersFunnel() {
               </p>
 
               <div className="cta-wrap" style={{ paddingTop: 20 }}>
-                <button type="button" className="cta cta-primary" onClick={() => (Number(bmi) < 27 ? setStep(S.NOT_ELIGIBLE) : next())} style={{ padding: 18, fontSize: 17 }}>
+                <button type="button" className="cta cta-primary cta-3d" onClick={() => (Number(bmi) < 27 ? setStep(S.NOT_ELIGIBLE) : next())} style={{ padding: 18, fontSize: 17 }}>
                   Unlock my plan {ARROW}
                 </button>
               </div>
