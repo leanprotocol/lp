@@ -256,7 +256,7 @@ export function PricingCarousel() {
                   )}
 
                   <a
-                    href="https://forms.leanprotocol.in/"
+                    href="https://enquire.leanprotocol.in/"
                     className="mt-6 block rounded-full px-6 py-4 text-center text-[16.5px] font-extrabold transition-colors"
                     style={{
                       background: look.featured ? "#C8D9A7" : "#193231",

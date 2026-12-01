@@ -167,7 +167,7 @@ export function PolicyShell({
       </div>
 
       <p style={{ textAlign: "center", fontSize: 13, marginTop: 18 }}>
-        <Link href="https://forms.leanprotocol.in/" style={{ color: "var(--lp-muted)", textDecoration: "underline" }}>
+        <Link href="https://enquire.leanprotocol.in/" style={{ color: "var(--lp-muted)", textDecoration: "underline" }}>
           Back to the form
         </Link>
       </p>

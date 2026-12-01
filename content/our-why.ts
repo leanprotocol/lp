@@ -10,7 +10,7 @@ export const hero = {
   headingA: "Take charge of your",
   headingB: "weight today.",
   bgImage: "/our-why-hero1.webp",
-  ctaPrimary: { label: "Get Started", href: "https://forms.leanprotocol.in/" },
+  ctaPrimary: { label: "Get Started", href: "https://enquire.leanprotocol.in/" },
   ctaSecondary: { label: "Chat with Experts", href: "https://wa.link/3s1upf" },
 };
 
@@ -66,6 +66,6 @@ export const framework = {
 export const closing = {
   headingA: "Start your journey",
   headingB: "with people who listen.",
-  ctaPrimary: { label: "Get started", href: "https://forms.leanprotocol.in/" },
+  ctaPrimary: { label: "Get started", href: "https://enquire.leanprotocol.in/" },
   ctaSecondary: { label: "Chat with experts", href: "https://wa.link/3s1upf" },
 };
