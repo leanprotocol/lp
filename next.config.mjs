@@ -30,7 +30,10 @@ const nextConfig = {
   // Subdomain roots. beforeFiles runs ahead of filesystem routing, which is
   // required here: the plain array form runs after Next resolves '/' to the
   // homepage, so these rewrites would never fire.
-  //   forms.leanprotocol.in and enquire.leanprotocol.in -> the /users questionnaire
+  //   forms.leanprotocol.in   -> the /users questionnaire
+  //   enquire.leanprotocol.in -> /users2, a separate copy of it, so the two
+  //                              domains can be changed independently
+  //   (both domains still serve /talk-to-health-coach and /course)
   //   pro.leanprotocol.in       -> the redesigned campaign page at /pro
   //   challenge.leanprotocol.in -> the /challenge campaign, whole path tree
   //
@@ -56,13 +59,23 @@ const nextConfig = {
       beforeFiles: [
         {
           source: '/',
-          has: [{ type: 'host', value: '(?<host>(?:forms|enquire)\\.leanprotocol\\.in.*)' }],
+          has: [{ type: 'host', value: '(?<host>forms\\.leanprotocol\\.in.*)' }],
           destination: '/users',
         },
-                {
+        {
           source: '/page:n(\\d+)',
-          has: [{ type: 'host', value: '(?<host>(?:forms|enquire)\\.leanprotocol\\.in.*)' }],
+          has: [{ type: 'host', value: '(?<host>forms\\.leanprotocol\\.in.*)' }],
           destination: '/users',
+        },
+        {
+          source: '/',
+          has: [{ type: 'host', value: '(?<host>enquire\\.leanprotocol\\.in.*)' }],
+          destination: '/users2',
+        },
+        {
+          source: '/page:n(\\d+)',
+          has: [{ type: 'host', value: '(?<host>enquire\\.leanprotocol\\.in.*)' }],
+          destination: '/users2',
         },
         {
           source: '/talk-to-health-coach',
@@ -76,8 +89,13 @@ const nextConfig = {
         },
         {
           source: '/thankyou',
-          has: [{ type: 'host', value: '(?<host>(?:forms|enquire)\\.leanprotocol\\.in.*)' }],
+          has: [{ type: 'host', value: '(?<host>forms\\.leanprotocol\\.in.*)' }],
           destination: '/users/thankyou',
+        },
+        {
+          source: '/thankyou',
+          has: [{ type: 'host', value: '(?<host>enquire\\.leanprotocol\\.in.*)' }],
+          destination: '/users2/thankyou',
         },
         {
           source: '/',

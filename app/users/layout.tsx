@@ -26,9 +26,9 @@ const OAI_PIXEL_ID = "ExeXJ9TEEr7Gci9U65VWhm";
 
 /* Meta Pixel. Replaced on 28 Nov 2026: the two earlier pixels
    (1388275653443222 and the agency's 1110969804946521) were removed and this
-   one put in their place. Scoped to /users, which serves both
-   forms.leanprotocol.in and enquire.leanprotocol.in, so it fires on both,
-   and on /users/privacy and /users/terms.
+   one put in their place. Scoped to /users, which serves
+   forms.leanprotocol.in (enquire.leanprotocol.in has its own copy at
+   /users2), and on /users/privacy and /users/terms.
 
    The track calls in page.tsx are unscoped, so they go to whichever pixels
    are initialised here - no change needed there.
