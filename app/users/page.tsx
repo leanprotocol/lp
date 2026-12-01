@@ -81,14 +81,16 @@ const STORIES = [
 
 const DOCTORS = [
   { name: "Alka Bharti", role: "GLP-1 Dietitian", img: "/lp-assets/experts/alka.jpeg" },
-  { name: "Richa Singh", role: "Yoga & Fat Loss", img: "/lp-assets/experts/richa-singh.jpeg" },
+  { name: "Dr. Nishant Jain", role: "MD, DM Endocrinology", img: "/lp-assets/experts/nishant.jpeg" },
   { name: "Aparna Tandon", role: "Weight Loss Expert", img: "/lp-assets/experts/aparna.jpeg" },
 ];
 
 /* Fulfilment partners shown on the register step. */
+/* MrMed has no wordmark image, only the tick icon, so its name is set in
+   type in the brand colours, as on /start. logo: "" means "use the wordmark". */
 const PARTNERS = [
   { name: "Redcliffe Labs", logo: "/lp-assets/logo-redcliffe.png", note: "Blood panels" },
-  { name: "MrMed", logo: "/lp-assets/logo-mrmed.jpg", note: "Medicine delivery" },
+  { name: "MrMed", logo: "", note: "Medicine delivery" },
   { name: "Cult.fit", logo: "/lp-assets/logo-cult.png", note: "Fitness" },
 ];
 
@@ -610,8 +612,8 @@ export default function UsersFunnel() {
                 ))}
               </div>
               <div className="cta-wrap">
-                <button type="button" className="cta cta-primary" onClick={next}>
-                  Get my free metabolic score {ARROW}
+                <button type="button" className="cta cta-primary cta-3d" onClick={next}>
+                  Check your eligibility {ARROW}
                 </button>
               </div>
 
@@ -1012,8 +1014,7 @@ export default function UsersFunnel() {
           {step === S.REGISTER && (
             <div className="pane">
               <h2 className="q-h2" style={{ fontSize: "clamp(25px,6.4vw,33px)", margin: "0 0 22px" }}>
-                Last step to unlock your{" "}
-                <span className="serif">personalised weight-loss plan.</span>
+                Last step to unlock your weight-loss plan.
               </h2>
 
               <div style={{ display: "grid", gap: 11 }}>
@@ -1042,15 +1043,13 @@ export default function UsersFunnel() {
               {/* What we collect and why, in plain words, next to the form rather
                  than behind a link. DPDP expects the notice at the point of collection. */}
               <p style={{ fontSize: 12, lineHeight: 1.5, color: "rgba(28,43,34,.6)", margin: "4px 0 10px" }}>
-                We use your name, number and the answers above (height, weight, goal and any
-                conditions) so a Lean Protocol expert can call you about your enquiry. We do not
-                sell your data.
+                We use your details and answers only so our expert can call you. We never sell your data.
               </p>
 
               <label className="consent">
                 <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
                 <span>
-                  I am 18 or older, agree to be contacted about my enquiry, and accept the{" "}
+                  I&apos;m 18+, agree to be contacted and accept the{" "}
                   <a href="/users/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
                   {" and "}
                   <a href="/users/terms" target="_blank" rel="noopener noreferrer">Terms</a>.
@@ -1060,8 +1059,7 @@ export default function UsersFunnel() {
               <label className="consent" style={{ marginTop: 8 }}>
                 <input type="checkbox" checked={marketingConsent} onChange={(e) => setMarketingConsent(e.target.checked)} />
                 <span>
-                  Send me health tips and offers on WhatsApp.{" "}
-                  <span style={{ opacity: .65 }}>Optional, and you can stop any time.</span>
+                  Send me health tips and offers on WhatsApp <span style={{ opacity: .65 }}>(optional)</span>.
                 </span>
               </label>
 
@@ -1080,17 +1078,21 @@ export default function UsersFunnel() {
 
               <div style={{ marginTop: 16 }}>
                 <div style={{ fontSize: 10.5, letterSpacing: ".12em", fontWeight: 800, color: "rgba(28,43,34,.45)", textAlign: "center", marginBottom: 10 }}>
-                  OUR TRUSTED PARTNERS
+                  PARTNERED WITH RENOWNED COMPANIES
                 </div>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 22, flexWrap: "wrap" }}>
-                  {PARTNERS.map((p) => (
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 20, flexWrap: "wrap" }}>
+                  {PARTNERS.map((p) => p.logo ? (
                     <img
                       key={p.name}
                       src={p.logo}
                       alt={p.name}
                       title={p.note}
-                      style={{ height: 26, width: "auto", objectFit: "contain", opacity: 0.75 }}
+                      style={{ height: 36, width: "auto", objectFit: "contain" }}
                     />
+                  ) : (
+                    <span key={p.name} title={p.note} aria-label={p.name} style={{ fontWeight: 800, fontSize: 26, lineHeight: 1, letterSpacing: "-.02em", whiteSpace: "nowrap" }}>
+                      <span style={{ color: "#16B5C4" }}>mr</span><span style={{ color: "#2E6FB0" }}>med</span><span style={{ color: "#16B5C4" }}>.in</span>
+                    </span>
                   ))}
                 </div>
               </div>

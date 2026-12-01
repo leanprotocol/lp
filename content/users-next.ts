@@ -21,8 +21,7 @@ export const COACH_MRP_INR = 999;
 export const COACH_ORDER_SOURCE = "users-coach-call";
 
 export const COACH = {
-  title: "Unlock your plan:",
-  titleSerif: "talk to a senior health coach.",
+  title: "Talk to a senior health coach.",
   /* Empty hides the line under the heading. */
   sub: "",
   includes: [

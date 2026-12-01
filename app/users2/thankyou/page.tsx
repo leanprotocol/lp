@@ -275,7 +275,7 @@ export default function ThankYouPage() {
                 <div style={{ minWidth: 0 }}>
                   {COACH.badge && <div className="badge">{COACH.badge}</div>}
                   <h2 className="q-h2" style={{ margin: "0 0 8px" }}>
-                    {COACH.title} <span className="serif">{COACH.titleSerif}</span>
+                    {COACH.title}
                   </h2>
                 </div>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
