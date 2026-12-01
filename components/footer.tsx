@@ -36,6 +36,9 @@ const NAV = [
     title: "Company",
     links: [
       { label: "Our why", href: "/our-why" },
+      { label: "Corporate wellness", href: "/corporate" },
+      { label: "Workplace workshops", href: "/workshops" },
+      { label: "Patient support programmes", href: "/psp" },
       { label: "Contact", href: "/contact" },
     ],
   },
