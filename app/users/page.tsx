@@ -596,8 +596,8 @@ export default function UsersFunnel() {
             <div className="pane">
               <div className="badge">2-MINUTE ELIGIBILITY CHECK</div>
               <h1 className="q-h1">
-                India&apos;s <span className="serif">expert-guided</span><br />
-                weight-management plan
+                <span className="serif">Result Oriented</span><br />
+                Weight Management Plan
               </h1>
               <div className="shot" style={{ flex: 1, minHeight: 200, margin: "18px 0 2px" }}>
                 <img src="/journey/funnel-doctor-patient.webp" alt="" style={{ objectPosition: "50% 25%" }} />
