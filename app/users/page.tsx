@@ -599,10 +599,16 @@ export default function UsersFunnel() {
                 <span className="serif">Result Oriented</span><br />
                 Weight Management Plan
               </h1>
-              <div className="shot" style={{ flex: 1, minHeight: 200, margin: "18px 0 2px" }}>
-                <img src="/journey/funnel-doctor-patient.webp" alt="" style={{ objectPosition: "50% 25%" }} />
-                <div className="shot-veil" />
-                <div className="shot-cap">Expert-led from day one</div>
+              <div className="shot shot-team" style={{ flex: 1, minHeight: 240, margin: "18px 0 2px" }}>
+                <img src="/journey/entry-doctors.webp" alt="Dr. Archana Gupta and Dr. Siddharth Garg" style={{ objectPosition: "50% 0%" }} />
+                <div className="team-tag" style={{ left: 10 }}>
+                  <b>Dr. Archana Gupta</b>
+                  <span>Senior Dietitian</span>
+                </div>
+                <div className="team-tag" style={{ right: 10 }}>
+                  <b>Dr. Siddharth Garg</b>
+                  <span>MD, Internal Medicine</span>
+                </div>
               </div>
               <div className="trust">
                 {["Expert-led"].map((t) => (
