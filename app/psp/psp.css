@@ -850,3 +850,16 @@
   max-width: 68ch; margin: 34px auto 0; text-align: center;
   font-size: 12.5px; line-height: 1.6; color: rgba(28, 43, 34, 0.5);
 }
+
+/* MrMed text wordmark (no usable logo image). Same box height as the
+   partner logos above so the captions stay level; colours match the
+   wordmark on the pro page. */
+.psp-page .psp-partner-mark {
+  height: 64px; display: flex; align-items: center;
+  font-size: 40px; font-weight: 700; line-height: 1; letter-spacing: -0.02em;
+  color: #0066CC;
+}
+.psp-page .psp-partner-mark b { color: #4CAF50; font-weight: inherit; }
+@media (max-width: 640px) {
+  .psp-page .psp-partner-mark { height: 46px; font-size: 30px; }
+}

@@ -8,7 +8,9 @@
 const PARTNERS = [
   { src: "/lp-assets/logo-cult.png", alt: "Cult", sub: "Online workout partner through Cult Pass" },
   { src: "/lp-assets/logo-redcliffe.png", alt: "Redcliffe Labs", sub: "Our diagnostics partner for blood tests" },
-  { src: "/lp-assets/logo-mrmed.jpg", alt: "Mr.Med", sub: "Our delivery partner for medicine deliveries" },
+  // MrMed has no wordmark image, only the tick icon, so it is set as text
+  // (same styling as the pro page) - see .psp-partner-mark in psp.css.
+  { src: "", alt: "MrMed", sub: "Our delivery partner for medicine deliveries" },
 ];
 
 // Only outlets that have actually covered Lean Protocol belong here - a logo
@@ -33,8 +35,14 @@ export function PspPartners() {
         <div className="psp-partners">
           {PARTNERS.map((p) => (
             <div className="psp-partner" key={p.alt}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p.src} alt={p.alt} loading="lazy" />
+              {p.src ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img src={p.src} alt={p.alt} loading="lazy" />
+              ) : (
+                <div className="psp-partner-mark" role="img" aria-label={p.alt}>
+                  <b>Mr</b>Med
+                </div>
+              )}
               <span>{p.sub}</span>
             </div>
           ))}
