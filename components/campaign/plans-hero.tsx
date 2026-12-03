@@ -84,6 +84,15 @@ export function PlansHero({
   const [tab, setTab] = useState(-1);
   const [lightbox, setLightbox] = useState<string | null>(null);
   const posterRowRef = useRef<HTMLDivElement>(null);
+  // Desktop: the poster frame spans the poster column and is cut short so the
+  // dots and explorer pills under it end level with the "Get started now"
+  // button. Measured, because the tiles' height depends on the plans returned
+  // and the font size. null = natural size (mobile).
+  const tilesRef = useRef<HTMLDivElement>(null);
+  const posterColRef = useRef<HTMLDivElement>(null);
+  const frameWrapRef = useRef<HTMLDivElement>(null);
+  const pillsRef = useRef<HTMLDivElement>(null);
+  const [frame, setFrame] = useState<{ w: number; h: number } | null>(null);
 
   const t = tracks[med];
 
@@ -222,25 +231,72 @@ export function PlansHero({
   );
 
   // Poster frame. Plain img so width comes from the container.
-  const posterCard = (src: string, caption: string) => (
+  const posterCard = (src: string, caption: string, fit = false) => (
     <div
+      style={fit && frame ? { width: frame.w, height: frame.h, marginLeft: "auto", marginRight: "auto" } : undefined}
       className="w-full cursor-zoom-in rounded-[22px] border border-[rgba(28,43,34,0.12)] bg-white p-2 shadow-[0_18px_44px_rgba(25,50,49,0.16)] md:rounded-[26px] md:p-2.5 md:shadow-[0_26px_62px_rgba(25,50,49,0.2)]"
       onClick={() => setLightbox(src)}
       role="button"
       aria-label={"Open " + caption + " full size"}
     >
-      <div className="overflow-hidden rounded-[15px] bg-[#F7F5EF] md:rounded-[18px]">
+      <div
+        className={
+          "overflow-hidden rounded-[15px] bg-[#F7F5EF] md:rounded-[18px]" +
+          (fit && frame ? " h-full" : "")
+        }
+      >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           key={src}
           src={src}
           alt={caption}
           loading="lazy"
-          className={"block h-auto w-full " + styles.swap}
+          className={
+            (fit && frame ? "block h-full w-full object-contain " : "block h-auto w-full ") +
+            styles.swap
+          }
         />
       </div>
     </div>
   );
+
+  // The frame is wider than the 1054 x 1492 posters, so the poster sits inside
+  // it whole (object-contain) on the frame's cream, which matches the posters'
+  // own background. It never crops, so the prescription line stays visible.
+  useEffect(() => {
+    const tilesEl = tilesRef.current;
+    const colEl = posterColRef.current;
+    if (!tilesEl || !colEl || typeof ResizeObserver === "undefined") return;
+    const mq = window.matchMedia("(min-width: 768px)");
+    const MIN_H = 360;
+    const measure = () => {
+      if (!mq.matches) {
+        setFrame(null);
+        return;
+      }
+      const card = frameWrapRef.current?.firstElementChild as HTMLElement | null;
+      const pills = pillsRef.current;
+      // Space the dots and pills take under the frame (does not depend on the frame's height).
+      const below =
+        card && pills ? pills.getBoundingClientRect().bottom - card.getBoundingClientRect().bottom : 0;
+      const tilesH = tilesEl.getBoundingClientRect().height;
+      const next = {
+        w: Math.round(colEl.clientWidth),
+        h: Math.round(Math.max(MIN_H, tilesH - below)),
+      };
+      setFrame((prev) => (prev && prev.w === next.w && prev.h === next.h ? prev : next));
+    };
+    const ro = new ResizeObserver(measure);
+    ro.observe(tilesEl);
+    ro.observe(colEl);
+    if (pillsRef.current) ro.observe(pillsRef.current);
+    mq.addEventListener("change", measure);
+    measure();
+    return () => {
+      ro.disconnect();
+      mq.removeEventListener("change", measure);
+    };
+  }, [plansLoading, med]);
 
   if (plansLoading) {
     return (
@@ -359,6 +415,7 @@ export function PlansHero({
           {/* Tiles */}
           <div
             key={"tiles-" + med}
+            ref={tilesRef}
             className={
               "order-2 mt-[26px] flex min-w-0 flex-col gap-[11px] md:order-1 md:mt-0 md:gap-4 " +
               styles.swap
@@ -480,7 +537,10 @@ export function PlansHero({
           </div>
 
           {/* Poster column */}
-          <div className="order-1 w-full min-w-0 md:order-2 md:-mt-[42px]">
+          <div ref={posterColRef} className="order-1 w-full min-w-0 md:order-2">
+          <div
+            className="w-full min-w-0"
+          >
             {swipeMode ? (
               <>
                 {/* Mobile swipe row */}
@@ -505,20 +565,21 @@ export function PlansHero({
                   {dots("mt-3.5")}
                 </div>
                 {/* Desktop single frame */}
-                <div className="hidden md:block">
-                  {posterCard(activePoster, activeCaption)}
+                <div ref={frameWrapRef} className="hidden md:block">
+                  {posterCard(activePoster, activeCaption, true)}
                   {dots("mt-3.5")}
                 </div>
               </>
             ) : (
-              <>
-                {posterCard(activePoster, activeCaption)}
+              <div ref={frameWrapRef}>
+                {posterCard(activePoster, activeCaption, !isConsultSel)}
                 {dots("mt-3.5")}
-              </>
+              </div>
             )}
 
             {/* Explorer pills */}
             <div
+              ref={pillsRef}
               className={
                 "flex w-full gap-2 overflow-x-auto pb-1 pt-3.5 md:gap-[9px] md:pb-3 " +
                 styles.noScrollbar
@@ -563,6 +624,7 @@ export function PlansHero({
                 {viz.note}
               </p>
             )}
+          </div>
           </div>
         </div>
 

@@ -61,14 +61,14 @@ export const consultMeta = {
 
 export const posters: Record<MedTrack, Record<DurationKey, string>> = {
   SEMAGLUTIDE: {
-    "1 Month": "/lp-assets/1-month-plan.webp",
-    "3 Months": "/lp-assets/3-months-plan.webp",
-    "6 Months": "/lp-assets/6-months-plan.webp",
+    "1 Month": "/lp-assets/plan-posters/semaglutide-1-month.webp",
+    "3 Months": "/lp-assets/plan-posters/semaglutide-3-months.webp",
+    "6 Months": "/lp-assets/plan-posters/semaglutide-6-months.webp",
   },
   MOUNJARO: {
-    "1 Month": "/lp-assets/mounjaro-1-month-plan.webp",
-    "3 Months": "/lp-assets/mounjaro-3-months-plan.png",
-    "6 Months": "/lp-assets/mounjaro-6-months-plan.png",
+    "1 Month": "/lp-assets/plan-posters/mounjaro-1-month.webp",
+    "3 Months": "/lp-assets/plan-posters/mounjaro-3-months.webp",
+    "6 Months": "/lp-assets/plan-posters/mounjaro-6-months.webp",
   },
 };
 
@@ -102,7 +102,7 @@ export const vizTabs: VizTab[] = [
   },
   {
     name: "Nutrition Guide",
-    image: "/lp-assets/nutrition-importance-lean-protocol.jpeg",
+    image: "/lp-assets/plan-posters/nutrition-guide.webp",
   },
   {
     name: "Doctor Support",
