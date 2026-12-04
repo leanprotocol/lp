@@ -30,6 +30,7 @@ const NAV = [
       { label: "Protein calculator", href: "/protein-calculator" },
       { label: "Knowledge hub", href: "/blog" },
       { label: "GLP master class", href: "/course" },
+      { label: "GLP tracker app", href: "/glp-tracker-app" },
     ],
   },
   {
