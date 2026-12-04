@@ -7,7 +7,7 @@
 //
 // Explorer tabs swap the poster image in the same frame (assets in
 // /public/lp-assets). Selecting the Doctor Consultation tile shows
-// consultPoster (/get-started.png).
+// consultPoster (/lp-assets/plan-posters/consultation.webp).
 //
 // Sizing note: posters render as plain <img width:100%;height:auto> rather
 // than next/image fill + aspect-ratio. A fill image needs a definite parent
@@ -572,7 +572,7 @@ export function PlansHero({
               </>
             ) : (
               <div ref={frameWrapRef}>
-                {posterCard(activePoster, activeCaption, !isConsultSel)}
+                {posterCard(activePoster, activeCaption, true)}
                 {dots("mt-3.5")}
               </div>
             )}

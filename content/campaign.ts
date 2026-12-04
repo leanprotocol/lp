@@ -116,7 +116,7 @@ export const vizTabs: VizTab[] = [
 ];
 
 // Poster shown when the Doctor Consultation tile is selected.
-export const consultPoster = "/get-started.webp";
+export const consultPoster = "/lp-assets/plan-posters/consultation.webp";
 
 export const terms: string[] = [
   "Your plan is activated within 48 hours of purchase. If there is any activation issue, our team calls you on the number provided at purchase.",
