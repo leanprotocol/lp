@@ -1,0 +1,89 @@
+/* Copy, prices and timing for /medical-assessment (the New Year 2027 funnel:
+   questions -> BMI -> sign-up -> journey map -> New Year offer -> booked).
+
+   The price is read by the client AND by both payment routes
+   (app/api/medical-assessment/order and /verify), so the amount shown and the
+   amount charged cannot drift apart. Change it here only.
+
+   Pure ASCII: symbols are \u escapes (see ARCHITECTURE.md section 12). */
+
+/* What the buyer pays today, in rupees. */
+export const OFFER_AMOUNT_INR = 1199;
+
+/* The three services in the pack at their standard prices. The struck-through
+   total is their sum. Keep these accurate: a struck price that was never the
+   real price is misleading under consumer law. */
+export const PACK = [
+  { key: "blood", title: "Advanced blood test at home", body: "75+ parameters blood test", price: 2399 },
+  { key: "doctor", title: "Doctor consultation", body: "Your report, explained by our doctor.", price: 1000 },
+  { key: "diet", title: "Dietitian consultation", body: "An eating plan built on your report.", price: 1500 },
+] as const;
+
+export const PACK_TOTAL_INR = PACK.reduce((n, p) => n + p.price, 0); // 4899
+export const OFFER_DISCOUNT_INR = PACK_TOTAL_INR - OFFER_AMOUNT_INR; // 3700
+
+/* Shown on the offer card. 3700 / 4899 is 75.5%, so "75% OFF" slightly
+   understates the saving and is the safe figure to display. */
+export const OFFER_PCT_LABEL = "75% OFF";
+
+/* How long the offer holds, in seconds. The countdown starts the first time
+   the offer screen opens on this device and survives a refresh, so it is a
+   real limit, not a timer that restarts (a fake countdown is a dark pattern
+   under the Consumer Protection guidelines). */
+export const OFFER_SECONDS = 240;
+
+/* Written into the Razorpay order notes by /order and checked by /verify, so
+   a payment for another product cannot pass as this one. */
+export const OFFER_ORDER_SOURCE = "medical-assessment-new-year";
+
+/* Lead source sent to /api/users/lead, so TeleCRM can tell this funnel apart. */
+export const LEAD_SOURCE = "medical-assessment";
+
+export const SUPPORT_PHONE = "+91 96504 01267";
+
+export const APP_URL = "https://play.google.com/store/apps/details?id=in.leanprotocol.patient";
+
+export const TERMS: { title: string; body: string }[] = [
+  {
+    title: "Offer price",
+    body: "\u20B91,199 for the Starter Pack, inclusive of taxes. The total value of \u20B94,899 is the sum of the standard prices of the three services.",
+  },
+  {
+    title: "Time limit",
+    body: "The \u20B91,199 price is held for 4 minutes from when this page opens. After that, this offer ends.",
+  },
+  { title: "Who can use it", body: "Once per person, on your first Lean Protocol order. It cannot be combined with other offers." },
+  {
+    title: "What is included",
+    body: "One home blood sample collection and test by Redcliffe Labs, one doctor consultation and one dietitian consultation. Medicines are not included.",
+  },
+  {
+    title: "Booking",
+    body: "Our team calls you to schedule your sample collection. Your consultations are booked once your report is ready.",
+  },
+  {
+    title: "Refunds",
+    body: "Cancel before your sample is collected for a full refund. After the sample is collected, the pack cannot be refunded.",
+  },
+  {
+    title: "Your data",
+    body: "Your name, phone number, address, age and sex are shared with Redcliffe Labs to collect your sample. Your report is seen only by your doctor, dietitian and care team. Payments are handled by Razorpay; we never see or store your card or UPI details.",
+  },
+];
+
+export const AFTER = {
+  bookedBody: "Our team will call you shortly to book your home blood test. Please keep your phone with you.",
+  laterBody: "We will message you on WhatsApp within 24 hours.",
+  paymentRef: "Payment reference",
+  /* Shown if Razorpay took the money but our confirmation call failed. The
+     buyer must not be pushed into paying twice. */
+  verifyFailed:
+    "Your payment went through, but we could not confirm it on our side. Do not pay again. Our team will contact you, or call +91 96504 01267 with the reference below.",
+  noPhone: "We could not find your number on this device. Please call +91 96504 01267 and we will book your test.",
+};
+
+export const NEXT_STEPS = [
+  { title: "We call you", body: "To book your home blood test at a time that suits you." },
+  { title: "Sample at home", body: "Redcliffe Labs collects your blood sample." },
+  { title: "Doctor and dietitian", body: "They take you through your report and your plan." },
+];
