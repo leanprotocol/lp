@@ -62,8 +62,8 @@ export const consultMeta = {
 export const posters: Record<MedTrack, Record<DurationKey, string>> = {
   SEMAGLUTIDE: {
     "1 Month": "/lp-assets/plan-posters/semaglutide-1-month.webp",
-    "3 Months": "/lp-assets/plan-posters/semaglutide-3-months.webp",
-    "6 Months": "/lp-assets/plan-posters/semaglutide-6-months.webp",
+    "3 Months": "/lp-assets/plan-posters/semaglutide-3-months-v2.webp",
+    "6 Months": "/lp-assets/plan-posters/semaglutide-6-months-v2.webp",
   },
   MOUNJARO: {
     "1 Month": "/lp-assets/plan-posters/mounjaro-1-month.webp",
