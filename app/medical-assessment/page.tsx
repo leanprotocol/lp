@@ -68,17 +68,19 @@ const BANDS: [string, string][] = [
 
 /* Written per band: the headline, the explanation and the bullets all change
    with the result. Kept short - this sits at the end of the questions. */
-const BAND_CONTENT: [string, string, string[]][] = [
-  ["A low BMI needs a health expert to look at why first.", "Weight loss is not the goal here. Thyroid, absorption and nutrition come first.",
-    ["A GLP-1 protocol would not be appropriate.", "The panel still checks thyroid, iron and hormones."]],
-  ["You are in the normal range, but where fat sits matters more than the number.", "A normal BMI can still hide visceral fat, which is what drives insulin resistance.",
-    ["Waist size tells a health expert more than BMI here.", "The panel reads insulin, HbA1c and lipids directly."]],
-  ["This range is linked to early insulin resistance and a slowing metabolism.", "It is also the window where intervention works best, while the changes are still reversible.",
-    ["Eligibility usually needs BMI 27+ with a related condition.", "Your health expert decides that from the panel, not from BMI."]],
-  ["At this range weight is likely affecting other systems already.", "Blood pressure, liver markers and glucose are often affected before symptoms show.",
-    ["BMI 30+ is the usual threshold a health expert considers.", "Any prescription still depends on your panel and history."]],
-  ["This range carries significant metabolic risk.", "Weight at this level rarely acts alone. Supervised care with regular review is essential.",
-    ["An endocrinologist reviews your case first.", "Existing medication is accounted for before anything starts."]],
+/* Per BMI band: the headline, then the points listed under it (the first
+   point is the band's explanation line). */
+const BAND_CONTENT: [string, string[]][] = [
+  ["A low BMI needs a health expert to look at why first.",
+    ["Weight loss is not the goal here. Thyroid, absorption and nutrition come first.", "The panel still checks thyroid, iron and hormones."]],
+  ["You are in the normal range, but where fat sits matters more than the number.",
+    ["A normal BMI can still hide visceral fat, which is what drives insulin resistance.", "The panel reads insulin, HbA1c and lipids directly."]],
+  ["This range is linked to early insulin resistance and a slowing metabolism.",
+    ["It is also the window where intervention works best, while the changes are still reversible.", "Your health expert decides your eligibility from your blood panel, not from BMI alone."]],
+  ["At this range weight is likely affecting other systems already.",
+    ["Blood pressure, liver markers and glucose are often affected before symptoms show.", "Any prescription still depends on your panel and history."]],
+  ["This range carries significant metabolic risk.",
+    ["Weight at this level rarely acts alone. Supervised care with regular review is essential.", "Existing medication is accounted for before anything starts."]],
 ];
 
 /* The programme is for BMI 27 and above. */
@@ -653,9 +655,8 @@ export default function MedicalAssessmentPage() {
             <div className="rv-dark rv-snowy" style={{ marginTop: 18, padding: 18 }}>
               <div className="rv-eye" style={{ color: "#C8D9A7" }}>What this means for you</div>
               <p style={{ margin: "10px 0 0", fontSize: 15, lineHeight: 1.5, fontWeight: 700 }}>{BAND_CONTENT[bandIdx][0]}</p>
-              <p style={{ margin: "8px 0 0", fontSize: 13, lineHeight: 1.55, color: "#A8BEB7" }}>{BAND_CONTENT[bandIdx][1]}</p>
               <div style={{ marginTop: 12, display: "grid", gap: 8 }}>
-                {BAND_CONTENT[bandIdx][2].map((t) => (
+                {BAND_CONTENT[bandIdx][1].map((t) => (
                   <div key={t} style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 12.5, lineHeight: 1.45, color: "#C8D9A7" }}>
                     <span style={{ flex: "none", width: 18, height: 18, borderRadius: "50%", background: "rgba(201,168,76,.22)", color: "#C9A84C", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, fontWeight: 800 }}>{TICK}</span>
                     {t}
