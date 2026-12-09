@@ -688,7 +688,7 @@ export default function MedicalAssessmentPage() {
           <div className="rv-step">
             <div className="rv-eye" style={{ marginTop: 6 }}>Last step</div>
             <h2 className="rv-h" style={{ marginTop: 6, fontSize: 34, lineHeight: 1.06, letterSpacing: "-.035em" }}>
-              Unlock your <span className="rv-serif" style={{ color: "#2D5A4E" }}>weight-management assessment.</span>
+              Unlock your personalized weight management protocol
             </h2>
             <div style={{ marginTop: 18, display: "grid", gap: 12 }}>
               <label style={{ display: "grid", gap: 6 }}>
