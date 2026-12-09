@@ -21,11 +21,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  AppButton, Done, Firework, GoButton, Header, Icon, MINUS, NewYearLayer, RUPEE, Screen, TICK,
+  AppButton, ConfettiBurst, Done, GoButton, Header, Icon, MINUS, NewYearLayer, RUPEE, Screen, TICK,
   trackView, whenReady, type PixelWindow,
 } from "../_ui";
 import {
-  AFTER, APP_URL, NEXT_STEPS, OFFER_AMOUNT_INR, OFFER_DISCOUNT_INR, OFFER_PCT_LABEL, OFFER_SECONDS,
+  AFTER, APP_URL, BLOOD_TESTS, NEXT_STEPS, OFFER_AMOUNT_INR, OFFER_DISCOUNT_INR, OFFER_PCT_LABEL, OFFER_SECONDS,
   PACK, PACK_TOTAL_INR, TERMS,
 } from "../../../content/medical-assessment";
 
@@ -68,6 +68,7 @@ export default function MedicalAssessmentThankYou() {
   const [view, setView] = useState<View>("journey");
   const [left, setLeft] = useState(OFFER_SECONDS);
   const [terms, setTerms] = useState(false);
+  const [tests, setTests] = useState(false);
   const [paying, setPaying] = useState(false);
   const [payError, setPayError] = useState<string | null>(null);
   const [paymentRef, setPaymentRef] = useState("");
@@ -121,6 +122,7 @@ export default function MedicalAssessmentThankYou() {
   const go = (v: View) => {
     setPayError(null);
     setTerms(false);
+    setTests(false);
     setView(v);
     trackView(v, `Medical assessment - ${v}`);
   };
@@ -283,11 +285,18 @@ export default function MedicalAssessmentThankYou() {
                 {PACK.map((p, i) => (
                   <div key={p.key} style={{ display: "flex", gap: 12, alignItems: "center", padding: "14px 0", borderTop: i ? "1px solid rgba(25,50,49,.07)" : undefined }}>
                     <span style={{ flex: "none", width: 42, height: 42, borderRadius: 14, background: "#EEF2E4", color: "#2D5A4E", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                      <Icon name={p.key === "blood" ? "dropFull" : p.key === "doctor" ? "steth" : "bowl"} />
+                      <Icon name={p.key === "blood" ? "dropFull" : "steth"} />
                     </span>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <b style={{ display: "block", fontSize: 14.5, lineHeight: 1.3 }}>{p.title}</b>
-                      <span style={{ display: "block", fontSize: 12, color: "rgba(25,50,49,.58)", marginTop: 2 }}>{p.body}</span>
+                      <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "rgba(25,50,49,.58)", marginTop: 2 }}>
+                        {p.body}
+                        {p.key === "blood" && (
+                          <button type="button" className="rv-info" onClick={() => setTests(true)} aria-label="See the tests in this blood test">
+                            i
+                          </button>
+                        )}
+                      </span>
                     </div>
                     <div style={{ flex: "none", textAlign: "right" }}>
                       <b style={{ display: "block", fontSize: 15 }}>{inr(p.price)}</b>
@@ -352,6 +361,41 @@ export default function MedicalAssessmentThankYou() {
         <Screen key="later" foot={<AppButton href={APP_URL} />}>
           <Done head={<>You are in, <span className="rv-serif" style={{ color: "#2D5A4E" }}>{firstName}.</span></>} body={AFTER.laterBody} />
         </Screen>
+      )}
+
+      {tests && view === "offer" && (
+        <>
+          <div className="rv-sheet-dim" aria-hidden="true" onClick={() => setTests(false)} />
+          <div className="rv-sheet" role="dialog" aria-modal="true" aria-label="Tests in your blood test">
+            <div aria-hidden="true" style={{ width: 44, height: 4, borderRadius: 4, background: "rgba(25,50,49,.18)", margin: "0 auto 18px" }} />
+            <div className="rv-eye">Advanced blood test at home</div>
+            <h2 className="rv-h" style={{ fontSize: 21, marginTop: 6 }}>75+ parameters in {BLOOD_TESTS.length} tests</h2>
+            <p className="rv-p" style={{ fontSize: 13, marginTop: 6 }}>All from one blood sample, collected at your home by Redcliffe Labs.</p>
+            <ul style={{ listStyle: "none", margin: "12px 0 0", padding: 0 }}>
+              {BLOOD_TESTS.map((t, i) => (
+                <li
+                  key={t.name}
+                  style={{ display: "flex", alignItems: "center", gap: 12, padding: "9px 0", borderTop: i ? "1px solid rgba(25,50,49,.07)" : undefined }}
+                >
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      flex: "none", width: 24, height: 24, borderRadius: "50%", background: "#EEF2E4", color: "#2D5A4E",
+                      display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 800,
+                    }}
+                  >
+                    {TICK}
+                  </span>
+                  <span style={{ minWidth: 0 }}>
+                    <b style={{ display: "block", fontSize: 14, lineHeight: 1.3, color: "#193231" }}>{t.name}</b>
+                    <span style={{ display: "block", fontSize: 12, lineHeight: 1.4, color: "rgba(25,50,49,.58)" }}>{t.about}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <button type="button" className="rv-btn rv-go" onClick={() => setTests(false)} style={{ marginTop: 14 }}>Got it</button>
+          </div>
+        </>
       )}
 
       {terms && view === "offer" && (
@@ -683,8 +727,8 @@ function JourneyMap() {
     </g>
     </svg>
         </div>
-        <Firework x={300} y={LINES[6] - 92} scale={0.55} color="#C9A84C" delay={0.2} period={2.6} />
-        <Firework x={262} y={LINES[6] - 70} scale={0.4} color="#C8D9A7" delay={1.3} period={2.6} />
+        <ConfettiBurst x={300} y={LINES[6] - 92} scale={0.9} />
+        <ConfettiBurst x={262} y={LINES[6] - 70} scale={0.65} />
         <div className="rv-hop" style={{ position: "absolute", left: 286, top: LINES[6] - 61, zIndex: 2 }}>
           <svg width="27" height="62" viewBox="0 0 44 100" aria-hidden="true"><path d="M15.5 30L9.5 18M28.5 30l6-12" stroke="#C9A84C" strokeWidth="6.2" strokeLinecap="round" />
     <path d="M10.4 19.6L7.4 7.4M33.6 19.6l3-12.2" stroke="#C98E68" strokeWidth="4.4" strokeLinecap="round" />

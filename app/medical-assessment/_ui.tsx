@@ -2,7 +2,8 @@
 
 /* Shared pieces for /medical-assessment and /medical-assessment/thankyou:
    icons, buttons (with the New Year snow cap), the header, a screen wrapper,
-   the New Year layer (snow, stars, crackers) and the analytics helpers.
+   the New Year backdrop (still streamers, confetti and 2027) and the
+   analytics helpers.
    Pure ASCII: symbols are \u escapes (see ARCHITECTURE.md section 12). */
 
 import type { CSSProperties, ReactNode } from "react";
@@ -58,21 +59,6 @@ export const NY_STAR = "M12 0c.9 6.4 5.6 11.1 12 12-6.4.9-11.1 5.6-12 12-.9-6.4-
 
 /* ---------- buttons ---------- */
 
-/* Flakes that keep landing on the snow cap of a dark button or card. */
-const LANDING: [number, number, number, number][] = [
-  [9, 4, 2.6, -0.3], [22, 3, 3.4, -1.9], [37, 5, 2.9, -1.1], [51, 3, 3.1, -2.6], [63, 4, 2.7, -0.7], [78, 3, 3.6, -2.2], [90, 4, 3.0, -1.5],
-];
-
-export function SnowLand() {
-  return (
-    <span className="rv-sfall" aria-hidden="true">
-      {LANDING.map(([x, s, d, dl]) => (
-        <i key={x} style={{ left: `${x}%`, width: s, height: s, animationDuration: `${d}s`, animationDelay: `${dl}s` }} />
-      ))}
-    </span>
-  );
-}
-
 export function GoButton({
   children,
   onClick,
@@ -88,7 +74,6 @@ export function GoButton({
 }) {
   return (
     <button type="button" className={`rv-btn rv-go ${className}`} onClick={onClick} aria-busy={busy || undefined} style={style}>
-      <SnowLand />
       {children}
       <span className="rv-arr" aria-hidden="true">
         <Icon name="arrow" size={16} sw={2.6} />
@@ -204,152 +189,59 @@ export function Done({ head, body, children }: { head: ReactNode; body: ReactNod
   );
 }
 
-/* ---------- New Year layer: snow, twinkling stars and crackers ----------
-   Sits behind the screens (z-index 1 under 2), so it only shows in open cream
-   areas and never covers text, cards or buttons. Values are fixed (not random
-   at runtime) so the server and the browser render the same markup. */
+/* ---------- New Year backdrop ----------
+   Still, with no animation, so it costs nothing after the first paint: curly
+   streamers and confetti drawn by the .rv-ny background (one SVG in
+   medical-assessment.css), plus "Happy New Year 2027" set in the empty space at
+   the bottom of the frame on the short screens (`year`: intro and questions). It sits behind the screens (z-index 1 under 2), so it
+   never covers text, cards or buttons. */
 
-/* [crystal?, left %, size, fall s, fall delay s, sway s, sway delay s, spin s] */
-const FLAKES: number[][] = [
-  [0, 11.4, 4, 12.7, -8.3, 4.6, -3.1, 0],
-  [0, 78.4, 5, 12.2, -7.3, 3.6, -3.4, 0],
-  [1, 8.4, 16, 14.3, -13.6, 4.7, -3.3, 8.4],
-  [0, 25.5, 5, 13.0, -9.6, 3.7, -1.7, 0],
-  [0, 22.1, 5, 12.6, -11.0, 3.9, -4.6, 0],
-  [1, 76.7, 12, 13.9, -12.3, 4.7, -0.3, 12.6],
-  [0, 46.7, 5, 13.2, -13.0, 4.5, -1.9, 0],
-  [0, 9.6, 7, 10.4, -0.8, 4.6, -3.1, 0],
-  [1, 72.8, 12, 13.0, -2.8, 3.2, -2.9, 10.9],
-  [0, 73.7, 7, 14.3, -0.4, 4.3, -3.1, 0],
-  [0, 33.3, 4, 9.1, -0.0, 3.7, -1.9, 0],
-  [1, 28.4, 18, 12.1, -9.9, 3.8, -0.9, 10.8],
-  [0, 46.8, 4, 10.9, -5.3, 4.6, -4.9, 0],
-  [0, 65.0, 5, 13.5, -4.9, 4.3, -1.2, 0],
-  [1, 76.3, 18, 11.5, -2.9, 4.5, -0.7, 8.8],
-  [0, 25.2, 5, 13.9, -13.1, 3.5, -2.9, 0],
-  [0, 40.5, 4, 14.2, -10.6, 3.9, -3.3, 0],
-  [1, 81.1, 14, 15.9, -4.8, 3.5, -4.3, 10.4],
-  [0, 19.6, 8, 12.1, -3.5, 3.5, -4.2, 0],
-  [0, 10.8, 4, 11.0, -0.2, 3.1, -3.7, 0],
-  [1, 2.2, 14, 14.3, -12.5, 4.1, -0.6, 9.9],
-  [0, 9.1, 5, 16.7, -14.7, 4.6, -4.6, 0],
-  [0, 52.0, 5, 11.5, -1.7, 4.2, -3.3, 0],
-  [1, 94.3, 18, 15.9, -2.1, 3.1, -0.1, 12.3],
-  [0, 43.3, 5, 14.7, -2.9, 4.5, -0.5, 0],
-  [0, 45.7, 4, 14.6, -4.9, 3.2, -2.4, 0],
-  [1, 15.0, 14, 14.7, -5.7, 4.9, -2.5, 11.0],
-  [0, 52.2, 6, 9.5, -8.9, 3.3, -2.4, 0],
-  [0, 63.2, 8, 9.7, -9.1, 4.3, -4.5, 0],
-  [1, 93.0, 14, 10.8, -5.0, 3.0, -0.8, 11.4],
-  [0, 70.9, 6, 13.5, -10.2, 4.5, -3.5, 0],
-  [0, 86.0, 7, 14.1, -8.2, 3.5, -1.3, 0],
-  [1, 42.3, 16, 15.9, -10.3, 3.6, -0.8, 9.6],
-  [0, 86.1, 4, 14.1, -0.8, 4.8, -0.9, 0],
-  [0, 62.5, 7, 15.4, -12.8, 3.2, -4.0, 0],
-  [1, 16.0, 18, 13.0, -7.8, 3.6, -4.8, 10.2],
-  [0, 18.6, 8, 11.4, -8.2, 3.7, -0.3, 0],
-  [0, 25.4, 6, 12.7, -0.4, 4.8, -0.8, 0],
-  [1, 76.0, 18, 10.6, -3.8, 3.9, -3.3, 11.8],
-  [0, 33.4, 4, 9.9, -0.4, 4.8, -2.2, 0],
-  [0, 43.8, 5, 14.3, -6.9, 4.0, -3.4, 0],
-  [1, 85.1, 14, 13.2, -8.4, 4.6, -2.0, 9.8],
-  [0, 77.8, 5, 16.2, -14.6, 3.1, -2.7, 0],
-  [0, 80.5, 6, 11.8, -8.4, 3.1, -0.7, 0],
-  [1, 48.8, 12, 14.3, -8.3, 4.8, -0.0, 13.9],
-  [0, 78.2, 5, 14.3, -11.6, 3.2, -0.5, 0],
-];
-
-/* [left, top, size, colour, twinkle s, delay s] */
-const STARS: [number, number, number, string, number, number][] = [
-  [18, 74, 11, "#C9A84C", 2.6, -0.4],
-  [352, 96, 9, "#C9A84C", 3.1, -1.6],
-  [300, 190, 7, "#E3C877", 2.4, -0.9],
-  [34, 420, 8, "#C9A84C", 3.4, -2.2],
-  [360, 520, 10, "#D9BD69", 2.9, -0.2],
-  [14, 690, 7, "#C9A84C", 3.2, -1.1],
-  [196, 30, 9, "#E3C877", 2.2, -1.3],
-  [120, 150, 7, "#C9A84C", 2.8, -0.6],
-  [372, 300, 8, "#C9A84C", 2.5, -1.9],
-  [8, 250, 10, "#D9BD69", 3.0, -0.8],
-  [330, 760, 8, "#E3C877", 2.7, -2.4],
-];
-
-/* [left, top, scale, colour, delay s, period s] */
-const CRACKERS: [number, number, number, string, number, number][] = [
-  [318, 96, 1.1, "#C9A84C", 0, 3.6],
-  [44, 118, 0.8, "#E3C877", 1.5, 3.6],
-  [246, 60, 0.7, "#C8D9A7", 2.6, 3.6],
-  [368, 440, 0.75, "#C9A84C", 1.0, 3.6],
-  [28, 650, 0.7, "#E3C877", 2.2, 3.6],
-];
-
-const FLAKE_ARM = "M12 2v20M12 5.5 9.4 3M12 5.5 14.6 3M12 18.5 9.4 21M12 18.5 14.6 21";
-
-export function Firework({ x, y, scale, color, delay, period = 2.8 }: {
-  x: number; y: number; scale: number; color: string; delay: number; period?: number;
-}) {
-  const ray = { animation: `rvRay ${period}s ease-out ${delay}s infinite`, background: color };
-  const glit = { animation: `rvGlit ${period}s ease-out ${delay}s infinite`, background: "#FFF3C4" };
+export function NewYearLayer({ year = false }: { year?: boolean }) {
   return (
-    <span className="rv-fw" style={{ left: x, top: y, transform: `scale(${scale})` }}>
-      {Array.from({ length: 14 }, (_, k) => (
-        <i key={`r${k}`} style={{ transform: `rotate(${Math.round((k * 360) / 14)}deg)` }}>
-          <b style={ray} />
-        </i>
-      ))}
-      {Array.from({ length: 10 }, (_, k) => (
-        <i key={`g${k}`} style={{ transform: `rotate(${k * 36 + 18}deg)` }}>
-          <u style={glit} />
-        </i>
-      ))}
-      <em style={{ background: color, animation: `rvFlash ${period}s ease-out ${delay}s infinite` }} />
-    </span>
+    <div className="rv-ny" aria-hidden="true">
+      {year && (
+        <div className="rv-ny-year">
+          <span className="rv-ny-hny">Happy New Year</span>
+          <span className="rv-ny-num">2027</span>
+        </div>
+      )}
+    </div>
   );
 }
 
-export function NewYearLayer() {
+/* A still confetti burst (journey map, beside the lean goal).
+   [x, y, colour, rotation deg, bar (else dot)] */
+const BURST: [number, number, string, number, boolean][] = [
+  [26.1, -0.5, "#193231", 115, true],
+  [17.1, 9.0, "#193231", 161, false],
+  [17.2, 16.8, "#C8D9A7", 23, true],
+  [1.9, 27.4, "#193231", 115, false],
+  [-5.0, 18.1, "#2D5A4E", 135, true],
+  [-14.9, 28.1, "#2D5A4E", 118, true],
+  [-17.9, 7.8, "#C8D9A7", 163, true],
+  [-17.2, 3.5, "#C9A84C", 104, false],
+  [-24.8, -18.8, "#C9A84C", 80, false],
+  [-10.2, -13.0, "#2D5A4E", 102, true],
+  [-5.2, -16.4, "#2D5A4E", 175, true],
+  [3.5, -32.2, "#193231", 96, false],
+  [10.2, -14.0, "#C8D9A7", 172, true],
+  [18.0, -12.7, "#193231", 30, true],
+];
+
+export function ConfettiBurst({ x, y, scale }: { x: number; y: number; scale: number }) {
   return (
-    <div className="rv-ny" aria-hidden="true">
-      {FLAKES.map(([crystal, x, s, dur, dl, sway, sdl, spin], i) => (
-        <span key={i} style={{ position: "absolute", left: `${x}%`, top: -24, animation: `rvFall ${dur}s linear ${dl}s infinite` }}>
-          <span style={{ display: "block", animation: `rvSway ${sway}s ease-in-out ${sdl}s infinite alternate` }}>
-            {crystal ? (
-              <svg
-                width={s} height={s} viewBox="0 0 24 24"
-                style={{
-                  display: "block", stroke: "#fff", strokeWidth: 1.9, fill: "none", strokeLinecap: "round",
-                  filter: "drop-shadow(0 0 1px rgba(25,50,49,.4))", animation: `rvSpin ${spin}s linear infinite`,
-                }}
-              >
-                {[0, 60, 120].map((a) => (
-                  <g key={a} transform={`rotate(${a} 12 12)`}>
-                    <path d={FLAKE_ARM} />
-                  </g>
-                ))}
-              </svg>
-            ) : (
-              <span
-                style={{
-                  display: "block", width: s, height: s, borderRadius: "50%", background: "#fff", opacity: 0.95,
-                  boxShadow: "0 0 0 .6px rgba(25,50,49,.14), 0 1px 3px rgba(25,50,49,.18)",
-                }}
-              />
-            )}
-          </span>
-        </span>
-      ))}
-      {STARS.map(([x, y, s, c, d, dl], i) => (
-        <svg
-          key={`s${i}`} width={s} height={s} viewBox="0 0 24 24"
-          style={{ position: "absolute", left: x, top: y, fill: c, animation: `rvTwinkle ${d}s ease-in-out ${dl}s infinite` }}
-        >
-          <path d={NY_STAR} />
-        </svg>
-      ))}
-      {CRACKERS.map(([x, y, sc, c, dl, p], i) => (
-        <Firework key={`f${i}`} x={x} y={y} scale={sc} color={c} delay={dl} period={p} />
-      ))}
-    </div>
+    <svg
+      aria-hidden="true" width={84} height={84} viewBox="-42 -42 84 84"
+      style={{ position: "absolute", left: x - 42, top: y - 42, transform: `scale(${scale})`, pointerEvents: "none" }}
+    >
+      {BURST.map(([cx, cy, c, r, bar]) =>
+        bar ? (
+          <rect key={`${cx},${cy}`} x={cx - 3.5} y={cy - 1.8} width={7} height={3.6} rx={1} fill={c} transform={`rotate(${r} ${cx} ${cy})`} />
+        ) : (
+          <circle key={`${cx},${cy}`} cx={cx} cy={cy} r={2.4} fill={c} />
+        ),
+      )}
+    </svg>
   );
 }
 

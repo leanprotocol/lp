@@ -14,8 +14,8 @@
 
    Pure ASCII: symbols are \u escapes (see ARCHITECTURE.md section 12). */
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { GoButton, Header, Icon, LDQ, MINUS, NewYearLayer, OffButton, RDQ, Screen, SnowLand, TICK, trackView } from "./_ui";
+import { useEffect, useRef, useState } from "react";
+import { GoButton, Header, Icon, LDQ, MINUS, NewYearLayer, OffButton, RDQ, Screen, TICK, trackView } from "./_ui";
 import { LEAD_SOURCE } from "../../content/medical-assessment";
 
 type Step = "intro" | "target" | "height" | "weight" | "timing" | "loading" | "graph" | "bmi" | "register" | "noteligible" | "sent";
@@ -317,7 +317,7 @@ export default function MedicalAssessmentPage() {
   return (
     <div className="rv">
       <div className="rv-bg" aria-hidden="true" />
-      <NewYearLayer />
+      <NewYearLayer year={step === "intro" || !!qNum} />
       <Header
         onBack={BACK[step] ? () => go(BACK[step] as Step) : undefined}
         newYear={step === "intro"}
@@ -328,10 +328,14 @@ export default function MedicalAssessmentPage() {
       {step === "intro" && (
         <Screen key="intro" foot={<GoButton onClick={next}>Check your eligibility</GoButton>}>
           <div className="rv-step">
-            <h1 className="rv-h" style={{ marginTop: 4, fontSize: 30, fontWeight: 600, lineHeight: 1.12, letterSpacing: "-.035em" }}>
-              <Cap>G</Cap>et <Cap>L</Cap>ean <Cap>P</Cap>rotocol
+            <h1 className="rv-h" style={{ marginTop: 4, fontSize: 34, fontWeight: 800, lineHeight: 1.1, letterSpacing: "-.035em" }}>
+              Your healthier <span style={{ color: "#2D5A4E" }}>2027</span>
               <br />
-              weight management plan
+              <span className="rv-serif" style={{ color: "#2D5A4E", fontSize: "1.1em", lineHeight: 1.05 }}>
+                starts with one
+                <br />
+                health assessment.
+              </span>
             </h1>
             <div
               style={{
@@ -569,7 +573,6 @@ export default function MedicalAssessmentPage() {
             </div>
             <span className="rv-chip" style={{ marginTop: 12, background: "#193231", color: "#C8D9A7" }}>by {proj.targetDate}</span>
             <div className="rv-dark rv-snowy" style={{ marginTop: 18, padding: "18px 16px 14px" }}>
-              <SnowLand />
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
                 <span style={{ fontSize: 13, fontWeight: 800, color: "#C8D9A7" }}>Your projected weight</span>
                 <span style={{ fontSize: 11.5, color: "rgba(249,247,242,.55)" }}>Modelled from your numbers</span>
@@ -644,7 +647,6 @@ export default function MedicalAssessmentPage() {
               <span className="rv-chip" style={{ marginTop: 10, background: BANDS[bandIdx][1], color: "#193231" }}>{BANDS[bandIdx][0]} range</span>
             </div>
             <div className="rv-dark rv-snowy" style={{ marginTop: 18, padding: 18 }}>
-              <SnowLand />
               <div className="rv-eye" style={{ color: "#C8D9A7" }}>What this means for you</div>
               <p style={{ margin: "10px 0 0", fontSize: 15, lineHeight: 1.5, fontWeight: 700 }}>{BAND_CONTENT[bandIdx][0]}</p>
               <p style={{ margin: "8px 0 0", fontSize: 13, lineHeight: 1.55, color: "#A8BEB7" }}>{BAND_CONTENT[bandIdx][1]}</p>
@@ -785,10 +787,6 @@ export default function MedicalAssessmentPage() {
 }
 
 /* ---------- small pieces ---------- */
-
-function Cap({ children }: { children: ReactNode }) {
-  return <b style={{ fontSize: "1.45em", fontWeight: 800, color: "#2D5A4E", letterSpacing: "-.02em", lineHeight: 0 }}>{children}</b>;
-}
 
 function NameTag({ name, role, right = false }: { name: string; role: string; right?: boolean }) {
   return (

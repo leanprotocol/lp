@@ -10,21 +10,45 @@
 /* What the buyer pays today, in rupees. */
 export const OFFER_AMOUNT_INR = 1199;
 
-/* The three services in the pack at their standard prices. The struck-through
-   total is their sum. Keep these accurate: a struck price that was never the
-   real price is misleading under consumer law. */
+/* The two services in the pack at their standard prices. The struck-through
+   total (MRP) is their sum. Keep these accurate: a struck price that was never
+   the real price is misleading under consumer law. */
 export const PACK = [
-  { key: "blood", title: "Advanced blood test at home", body: "75+ parameters blood test", price: 2399 },
-  { key: "doctor", title: "Doctor consultation", body: "Your report, explained by our doctor.", price: 1000 },
-  { key: "diet", title: "Dietitian consultation", body: "An eating plan built on your report.", price: 1500 },
+  { key: "blood", title: "Advanced blood test at home", body: "75+ parameters blood test", price: 1499 },
+  {
+    key: "consult",
+    title: "Doctor and dietitian consultation",
+    body: "Your report explained, and an eating plan built on it.",
+    price: 1000,
+  },
 ] as const;
 
-export const PACK_TOTAL_INR = PACK.reduce((n, p) => n + p.price, 0); // 4899
-export const OFFER_DISCOUNT_INR = PACK_TOTAL_INR - OFFER_AMOUNT_INR; // 3700
+/* The tests in the home blood test (75+ parameters in all), as approved with
+   Redcliffe Labs. Listed in the "i" pop-up beside "75+ parameters" on the offer
+   page; `about` is a plain-language line under each name. Do not add the lab's
+   own price here: this list is shown to customers. */
+export const BLOOD_TESTS: { name: string; about: string }[] = [
+  { name: "HbA1c", about: "Average blood sugar over the last 3 months" },
+  { name: "Fasting Blood Sugar", about: "Blood sugar after an overnight fast" },
+  { name: "LFT", about: "Liver function test" },
+  { name: "KFT", about: "Kidney function test" },
+  { name: "Lipid Profile", about: "Cholesterol and triglycerides" },
+  { name: "Lipase", about: "Pancreas health" },
+  { name: "Amylase", about: "Pancreas health" },
+  { name: "Hs-CRP", about: "Inflammation and heart health marker" },
+  { name: "Vitamin profile - Vit B and D", about: "Vitamin B and vitamin D levels" },
+  { name: "Complete Hemogram", about: "Complete blood count" },
+  { name: "Free thyroid profile", about: "Thyroid hormone levels" },
+  { name: "ESR", about: "Inflammation marker" },
+];
 
-/* Shown on the offer card. 3700 / 4899 is 75.5%, so "75% OFF" slightly
-   understates the saving and is the safe figure to display. */
-export const OFFER_PCT_LABEL = "75% OFF";
+export const PACK_TOTAL_INR = PACK.reduce((n, p) => n + p.price, 0); // 2499
+export const OFFER_DISCOUNT_INR = PACK_TOTAL_INR - OFFER_AMOUNT_INR; // 1300
+
+/* Shown on the offer card. 1300 / 2499 is 52.02%, so "52% OFF" slightly
+   understates the saving and is the safe figure to display. Update it whenever
+   these prices change. */
+export const OFFER_PCT_LABEL = "52% OFF";
 
 /* How long the offer holds, in seconds. The countdown starts the first time
    the offer screen opens on this device and survives a refresh, so it is a
@@ -46,7 +70,7 @@ export const APP_URL = "https://play.google.com/store/apps/details?id=in.leanpro
 export const TERMS: { title: string; body: string }[] = [
   {
     title: "Offer price",
-    body: "\u20B91,199 for the Starter Pack, inclusive of taxes. The total value of \u20B94,899 is the sum of the standard prices of the three services.",
+    body: "\u20B91,199 for the Starter Pack, inclusive of taxes. The total value of \u20B92,499 is the sum of the standard prices of the two services.",
   },
   {
     title: "Time limit",
@@ -55,7 +79,7 @@ export const TERMS: { title: string; body: string }[] = [
   { title: "Who can use it", body: "Once per person, on your first Lean Protocol order. It cannot be combined with other offers." },
   {
     title: "What is included",
-    body: "One home blood sample collection and test by Redcliffe Labs, one doctor consultation and one dietitian consultation. Medicines are not included.",
+    body: "One home blood sample collection and test by Redcliffe Labs, and a doctor and dietitian consultation on your report. Medicines are not included.",
   },
   {
     title: "Booking",
