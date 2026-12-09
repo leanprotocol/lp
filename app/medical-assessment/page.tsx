@@ -566,12 +566,16 @@ export default function MedicalAssessmentPage() {
       {step === "graph" && (
         <Screen key="graph" foot={<GoButton onClick={next}>Get my insights</GoButton>}>
           <div className="rv-step">
-            <div className="rv-eye" style={{ marginTop: 6 }}>{proj.goalLead}</div>
-            <div style={{ marginTop: 6, fontWeight: 800, fontSize: 68, letterSpacing: "-.05em", lineHeight: 0.95, animation: "rvPop .6s both" }}>
-              {proj.target}
-              <span style={{ fontSize: 26, letterSpacing: "-.02em" }}> kg*</span>
+            <div style={{ textAlign: "center" }}>
+              <div className="rv-eye" style={{ marginTop: 6 }}>{proj.goalLead}</div>
+              <div style={{ marginTop: 6, fontWeight: 800, fontSize: 88, letterSpacing: "-.05em", lineHeight: 0.95, animation: "rvPop .6s both" }}>
+                {proj.target}
+                <span style={{ fontSize: 32, letterSpacing: "-.02em" }}> kg*</span>
+              </div>
+              <div style={{ marginTop: 12 }}>
+                <span className="rv-chip" style={{ background: "#193231", color: "#C8D9A7", fontSize: 16, padding: "9px 18px" }}>by {proj.targetDate}</span>
+              </div>
             </div>
-            <span className="rv-chip" style={{ marginTop: 12, background: "#193231", color: "#C8D9A7" }}>by {proj.targetDate}</span>
             <div className="rv-dark rv-snowy" style={{ marginTop: 18, padding: "18px 16px 14px" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
                 <span style={{ fontSize: 13, fontWeight: 800, color: "#C8D9A7" }}>Your projected weight</span>
