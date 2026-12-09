@@ -95,9 +95,9 @@ const RING_R = 40;
 const RING_C = 2 * Math.PI * RING_R;
 
 const TILES: { icon: "steth" | "drop" | "bowl"; label: string }[] = [
-  { icon: "steth", label: "Doctor-led care" },
-  { icon: "drop", label: "Home blood test" },
-  { icon: "bowl", label: "Dietitian plans" },
+  { icon: "drop", label: "At-home blood test" },
+  { icon: "steth", label: "Certified doctor-led care" },
+  { icon: "bowl", label: "Scientific diet plans" },
 ];
 
 const PANEL = ["/lp-assets/experts/alka.jpeg", "/lp-assets/experts/nishant.jpeg", "/lp-assets/experts/aparna.jpeg"];
@@ -329,17 +329,17 @@ export default function MedicalAssessmentPage() {
         <Screen key="intro" foot={<GoButton onClick={next}>Check your eligibility</GoButton>}>
           <div className="rv-step">
             <h1 className="rv-h" style={{ marginTop: 4, fontSize: 34, fontWeight: 800, lineHeight: 1.1, letterSpacing: "-.035em" }}>
-              Your healthier <span style={{ color: "#2D5A4E" }}>2027</span>
+              Let{"\u2019"}s begin <span style={{ color: "#2D5A4E" }}>2027</span>
               <br />
               <span className="rv-serif" style={{ color: "#2D5A4E", fontSize: "1.1em", lineHeight: 1.05 }}>
-                starts with one
+                with a healthier
                 <br />
-                health assessment.
+                commitment.
               </span>
             </h1>
             <div
               style={{
-                position: "relative", height: 310, marginTop: 16, borderRadius: 30, overflow: "hidden",
+                position: "relative", height: 290, marginTop: 16, borderRadius: 30, overflow: "hidden",
                 background: "radial-gradient(120% 95% at 50% 20%, #4A806C 0%, #2D5A4E 45%, #193231 100%)",
                 boxShadow: "0 24px 50px rgba(25,50,49,.25)",
               }}
