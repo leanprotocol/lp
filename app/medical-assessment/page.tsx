@@ -349,12 +349,12 @@ export default function MedicalAssessmentPage() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/journey/entry-doctors.webp"
-                alt="Dr. Archana Gupta and Dr. Siddharth Garg"
+                alt="Archana Gupta and Dr. Siddharth Garg"
                 style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 0%" }}
               />
               <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(25,50,49,0) 55%, rgba(14,28,26,.75))" }} />
               <div style={{ position: "absolute", left: 14, right: 14, bottom: 14, display: "flex", justifyContent: "space-between", gap: 8 }}>
-                <NameTag name="Dr. Archana Gupta" role="Senior Dietitian" />
+                <NameTag name="Archana Gupta" role="Senior Dietitian" />
                 <NameTag name="Dr. Siddharth Garg" role="MD, Internal Medicine" right />
               </div>
             </div>
