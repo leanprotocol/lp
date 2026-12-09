@@ -333,11 +333,7 @@ export default function MedicalAssessmentPage() {
             <h1 className="rv-h" style={{ marginTop: 4, fontSize: 34, fontWeight: 800, lineHeight: 1.1, letterSpacing: "-.035em" }}>
               Let{"\u2019"}s begin <span style={{ color: "#2D5A4E" }}>2027</span>
               <br />
-              <span className="rv-serif" style={{ color: "#2D5A4E", fontSize: "1.1em", lineHeight: 1.05 }}>
-                with a healthier
-                <br />
-                commitment.
-              </span>
+              with a healthier commitment.
             </h1>
             <div
               style={{
