@@ -6,8 +6,8 @@ import { Metadata } from "next";
 
 export const metadata: Metadata = {
   alternates: { canonical: "https://www.leanprotocol.in/waist-to-hip-calculator" },
-  title: "Waist to Hip Ratio Calculator and Healthy Range | Lean Protocol",
-  description: "Free waist to hip ratio calculator in cm. See how your ratio compares with the WHO cut-offs (0.90 for men, 0.85 for women) and what fat around the waist means for your health.",
+  title: "Waist to Hip Ratio Calculator for Men and Women | Lean Protocol",
+  description: "Free waist to hip ratio calculator in cm for Indian men and women. Compare your ratio with the WHO cut-offs (0.90 for men, 0.85 for women) and see what fat around the waist means for your health.",
   openGraph: {
     images: ["/og-image.jpg"],
   },

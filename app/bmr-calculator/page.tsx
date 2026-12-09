@@ -6,8 +6,8 @@ import { Metadata } from "next";
 
 export const metadata: Metadata = {
   alternates: { canonical: "https://www.leanprotocol.in/bmr-calculator" },
-  title: "BMR Calculator India: Daily Calories in kg and cm | Lean Protocol",
-  description: "Free BMR calculator for Indian adults in kg and cm. Uses the Mifflin-St Jeor formula to estimate the calories your body burns at rest and your daily need, so you can plan weight loss or gain.",
+  title: "BMR Calculator India: Daily Calories to Lose Weight | Lean Protocol",
+  description: "Free BMR calculator for Indian adults in kg and cm. See the calories your body burns at rest and your daily target to lose weight safely, using the Mifflin-St Jeor formula. Instant result, no sign-up.",
   openGraph: {
     images: ["/og-image.jpg"],
   },
