@@ -26,6 +26,7 @@ export default function BMIInfo() {
           <h2 className="font-serif text-3xl md:text-4xl text-[#1F302B] mb-6">
             BMI (Body Mass Index)
           </h2>
+          <a href="/hi/bmi-calculator" className="inline-block mb-4 text-sm font-bold text-[#5B746F] underline">यह पेज हिंदी में पढ़ें</a>
           <p className="text-[#57534E] text-lg leading-relaxed">
             BMI is a useful screening tool used by doctors and researchers, but it is just one piece of the puzzle. Understanding the context behind the number is key to better health.
           </p>
