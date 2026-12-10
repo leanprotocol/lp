@@ -24,6 +24,7 @@ const PAGES = [
   "/waist-to-hip-calculator",
   "/protein-calculator",
   "/ideal-weight-calculator",
+  "/protein-in-indian-foods",
   "/glp-tracker-app",
   "/course",
   "/corporate",
