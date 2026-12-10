@@ -48,9 +48,7 @@ export default function WaistToHipInfo() {
                         <li className="pl-2">It’s calculated as:  
 Waist measurement ÷ Hip measurement (use the same unit like cm or inches).
 </li>
-                        <li className="pl-2">Example: If your waist is 80 cm and hips are 90 cm → WHR = 80/90 = 0.89.
-Why is WHR important?
-</li>
+                        <li className="pl-2">Example: If your waist is 80 cm and hips are 90 cm → WHR = 80/90 = 0.89.</li>
                     </ul>
                 </div>
 
@@ -91,12 +89,29 @@ Why is WHR important?
                     </h3>
                     <p className="text-[#57534E]">BMI only compares weight and height — it doesn’t consider muscle or fat distribution.</p>
                     <ul className="space-y-3 text-[#57534E] list-disc pl-5 marker:text-[#1F302B]/30">
-                    For example:
-                        <li className="pl-2">Measure your waist and hips with a measuring tape.</li>
+                        <li className="pl-2">Measure your waist and hips with a measuring tape, standing relaxed.</li>
                         <li className="pl-2">Use an online Waist-to-Hip Ratio calculator (like the Lean Protocol or other health platforms).</li>
                         <li className="pl-2">Enter your details and get insights about your health status.</li>
                         <li className="pl-2">Remember: This is not medical advice. For specific concerns, consult your doctor or nutritionist.</li>
                     </ul>
+                </div>
+
+                {/* 5. Normal ratio for men */}
+                <div className="space-y-4">
+                    <h3 className="font-serif text-2xl text-[#1F302B] flex items-center gap-2">
+                        What is a normal waist-to-hip ratio for men?
+                    </h3>
+                    <p className="text-[#57534E]">For men, the WHO puts the lower-risk range under 0.90. A ratio of 0.90 to 0.99 means fat is gathering around the middle, and 1.00 or above signals abdominal obesity with substantially higher metabolic risk.</p>
+                    <p className="text-[#57534E]">Indian men tend to carry fat at the waist earlier than Western reference groups, so a ratio creeping toward 0.90 is worth acting on even when weight and BMI still look normal. A 92 cm waist with 104 cm hips, for example, is 0.88: inside the range, but close to the line.</p>
+                </div>
+
+                {/* 6. Normal ratio for women */}
+                <div className="space-y-4">
+                    <h3 className="font-serif text-2xl text-[#1F302B] flex items-center gap-2">
+                        What is a normal waist-to-hip ratio for women?
+                    </h3>
+                    <p className="text-[#57534E]">For women, the lower-risk range sits under 0.80. From 0.80 to 0.84, fat is concentrating at the waist, and 0.85 or above marks abdominal obesity by the WHO definition.</p>
+                    <p className="text-[#57534E]">A reading such as 0.82 therefore sits in the middle band: not an emergency, but the fat pattern most linked to insulin resistance in Indian women. The direction the ratio moves over months matters more than any single measurement.</p>
                 </div>
 
             </div>
