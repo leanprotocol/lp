@@ -23,6 +23,7 @@ const PAGES = [
   "/bmr-calculator",
   "/waist-to-hip-calculator",
   "/protein-calculator",
+  "/ideal-weight-calculator",
   "/glp-tracker-app",
   "/course",
   "/corporate",
