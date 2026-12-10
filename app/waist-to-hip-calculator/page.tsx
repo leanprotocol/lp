@@ -5,7 +5,13 @@ import WaistToHipInfo from "@/components/waist-to-hip-calculator/waist-to-hip-in
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  alternates: { canonical: "https://www.leanprotocol.in/waist-to-hip-calculator" },
+  alternates: {
+    canonical: "https://www.leanprotocol.in/waist-to-hip-calculator",
+    languages: {
+      "en-IN": "https://www.leanprotocol.in/waist-to-hip-calculator",
+      "hi-IN": "https://www.leanprotocol.in/hi/waist-to-hip-calculator",
+    },
+  },
   title: "Waist to Hip Ratio Calculator for Men and Women | Lean Protocol",
   description: "Free waist to hip ratio calculator in cm for Indian men and women. Compare your ratio with the WHO cut-offs (0.90 for men, 0.85 for women) and see what fat around the waist means for your health.",
   openGraph: {
