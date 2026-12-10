@@ -25,6 +25,7 @@ export default function BMRInfo() {
           <h2 className="font-serif text-3xl md:text-4xl text-[#1F302B] mb-6">
             BMR (Basal Metabolic Rate)
           </h2>
+          <a href="/hi/bmr-calculator" className="inline-block mb-4 text-sm font-bold text-[#5B746F] underline">यह पेज हिंदी में पढ़ें</a>
           <p className="text-[#57534E] text-lg leading-relaxed">
             In today’s fitness world, terms like BMR are common. Knowing your BMR helps you understand how many calories your body needs just to survive, even when you are not doing any physical activity.
           </p>
@@ -191,7 +192,7 @@ export default function BMRInfo() {
             (Man, 30 years, 70 kg, 170 cm)
           </span>
           <div className="font-serif mt-2 text-base">
-             BMR = 10(70) + 6.25(170) - 5(30) + 5 = <strong>1,660 kcal/day</strong>
+             BMR = 10(70) + 6.25(170) - 5(30) + 5 = <strong>about 1,618 kcal/day</strong>
           </div>
         </div>
 
