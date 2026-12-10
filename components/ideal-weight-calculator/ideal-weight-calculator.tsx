@@ -52,6 +52,7 @@ export default function IdealWeightCalculator() {
         <h1 className="m-0 text-[12.5px] font-bold tracking-[0.16em] text-[#1F302B]">
           FREE IDEAL WEIGHT CALCULATOR FOR INDIAN ADULTS
         </h1>
+        <a href="/hi/ideal-weight-calculator" className="inline-block mt-3 text-sm font-bold text-[#5B746F] underline">यह कैलकुलेटर हिंदी में पढ़ें</a>
         <p className="font-serif text-4xl md:text-5xl text-[#1F302B] mt-4 mb-2">
           A healthy weight is a range,
         </p>

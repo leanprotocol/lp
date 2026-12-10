@@ -1,0 +1,31 @@
+import Footer from "@/components/footer";
+import { Header } from "@/components/header";
+import IdealWeightCalculatorHi from "@/components/ideal-weight-calculator/ideal-weight-calculator-hi";
+import IdealWeightInfoHi from "@/components/ideal-weight-calculator/ideal-weight-info-hi";
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "https://www.leanprotocol.in/hi/ideal-weight-calculator",
+    languages: {
+      "en-IN": "https://www.leanprotocol.in/ideal-weight-calculator",
+      "hi-IN": "https://www.leanprotocol.in/hi/ideal-weight-calculator",
+    },
+  },
+  title: "हाइट के हिसाब से वज़न कितना होना चाहिए? आदर्श वज़न कैलकुलेटर | Lean Protocol",
+  description: "मुफ़्त आदर्श वज़न कैलकुलेटर: अपनी हाइट cm या फ़ीट में डालें और एशियाई-भारतीय BMI कट-ऑफ़ के हिसाब से अपनी सेहतमंद वज़न रेंज देखें — साथ में हर हाइट के लिए वज़न चार्ट।",
+  openGraph: {
+    images: ["/og-image.jpg"],
+  },
+}
+
+export default function Page() {
+  return (
+    <section lang="hi">
+      <Header/>
+      <IdealWeightCalculatorHi/>
+      <IdealWeightInfoHi/>
+      <Footer/>
+    </section>
+  );
+}
