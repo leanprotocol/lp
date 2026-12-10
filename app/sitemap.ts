@@ -28,6 +28,7 @@ const PAGES = [
   "/hi/bmr-calculator",
   "/hi/waist-to-hip-calculator",
   "/hi/bmi-calculator",
+  "/hi/protein-calculator",
   "/protein-in-indian-foods",
   "/glp-tracker-app",
   "/course",

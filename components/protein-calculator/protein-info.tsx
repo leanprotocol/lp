@@ -60,6 +60,7 @@ export default function ProteinInfo() {
           <h2 className="font-serif text-3xl md:text-4xl text-[#1F302B] mb-6">
             How much protein do you need in a day?
           </h2>
+          <a href="/hi/protein-calculator" className="inline-block mb-4 text-sm font-bold text-[#5B746F] underline">यह पेज हिंदी में पढ़ें</a>
           <p className="text-[#57534E] text-lg leading-relaxed">
             The answer depends mostly on your body weight and on what you want to do: hold your weight, lose fat or build muscle. The calculator above gives you a range in grams per day. This is how it gets there, and how to reach it with everyday Indian food.
           </p>
