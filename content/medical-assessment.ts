@@ -19,8 +19,8 @@ export const PACK = [
   { key: "blood", title: "Advanced blood test at home", body: "75+ parameters blood test", price: 1299 },
   {
     key: "consult",
-    title: "Doctor and dietitian consultation",
-    body: "Doctor consultation for obesity management, and a personalised diet plan from a dietitian",
+    title: "Doctor consultation",
+    body: "Consultation for obesity management",
     price: 800,
   },
   {
@@ -87,11 +87,11 @@ export const TERMS: { title: string; body: string }[] = [
   { title: "Who can use it", body: "Once per person, on your first Lean Protocol order. It cannot be combined with other offers." },
   {
     title: "What is included",
-    body: "One home blood sample collection and test by Redcliffe Labs, a doctor and dietitian consultation on your report, and a 20-minute call with a senior health coach. Medicines are not included.",
+    body: "One home blood sample collection and test by Redcliffe Labs, a doctor consultation on your report, and a 20-minute call with a senior health coach. Medicines are not included.",
   },
   {
     title: "Booking",
-    body: "Our team calls you to schedule your sample collection. Your doctor and dietitian consultation is booked once your report is ready, and your health coach call at a time that suits you.",
+    body: "Our team calls you to schedule your sample collection. Your doctor consultation is booked once your report is ready, and your health coach call at a time that suits you.",
   },
   {
     title: "Refunds",
@@ -117,7 +117,7 @@ export const AFTER = {
 export const NEXT_STEPS = [
   { title: "We call you", body: "To book your home blood test at a time that suits you." },
   { title: "Sample at home", body: "Redcliffe Labs collects your blood sample." },
-  { title: "Doctor and dietitian", body: "They take you through your report and your plan." },
+  { title: "Doctor consultation", body: "Your doctor takes you through your report and your plan." },
 ];
 
 /* ---------- journey screen (first screen after the form) ----------
