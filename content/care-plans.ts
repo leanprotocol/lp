@@ -159,10 +159,10 @@ export const how = {
 
 export const steps = [
   { num: "01", title: "Blood test", text: "60+ parameters with Redcliffe Labs", img: "/care-plans/step-1-blood-test.webp" },
-  { num: "02", title: "Doctor consultation", text: "MD Internal Medicine or obesity super specialist", img: "/care-plans/step-2-doctor-consultation.webp" },
-  { num: "03", title: "Personalised care plan", text: "Personalised 3 or 6-month care plan designed for you", img: "/care-plans/step-3-care-plan.webp" },
-  { num: "04", title: "Dietitian consultation", text: "A certified dietitian plans your nutrition", img: "/care-plans/step-4-dietitian.webp" },
-  { num: "05", title: "Smart scale and Cult Pass Home", text: "25+ parameters daily, plus Cult Pass Home for workouts", img: "/care-plans/step-5-smart-scale.webp" },
+  { num: "02", title: "Doctor consultation", text: "MD Internal Medicine or obesity super specialist doctors", img: "/care-plans/step-2-doctor-consultation.webp" },
+  { num: "03", title: "Personalised care plan", text: "Personalised 3 or 6-month care plan designed around your metabolic health", img: "/care-plans/step-3-care-plan.webp" },
+  { num: "04", title: "Dietitian consultation", text: "A certified dietitian plans your day-to-day nutrition", img: "/care-plans/step-4-dietitian.webp" },
+  { num: "05", title: "Smart scale and Cult Pass Home", text: "25+ parameters, plus Cult Pass Home for workouts", img: "/care-plans/step-5-smart-scale.webp" },
   { num: "06", title: "Dedicated health coach throughout your journey", text: "Regular follow-ups to keep you on track", img: "/care-plans/step-6-health-coach.webp" },
   { num: "07", title: "A leaner you", text: "Steady, sustainable progress with your care team beside you", img: "/journey/journey5.webp" },
 ];
