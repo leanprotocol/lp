@@ -11,6 +11,10 @@
   .ma-page{display:flex;align-items:center;justify-content:center;padding:20px 0;background:radial-gradient(120% 80% at 50% -10%,#2D5A4E,#0E1A18 70%)}
   .ma-page .rv{height:min(900px,calc(100dvh - 40px));border-radius:28px;box-shadow:0 40px 110px rgba(0,0,0,.55)}
 }
+/* The question pages use the forms funnel's design (../users/users.css,
+   under .users-page), which draws its own full-screen stage. The frame above
+   steps aside for them; the offer page (.rv) keeps it. */
+.ma-page:has(>.users-page){display:block;padding:0;background:#0E0E0F}
 
 .rv a{color:#2D5A4E}
 .rv{position:relative;width:100%;max-width:440px;height:100vh;height:100dvh;margin:0 auto;overflow:hidden;background:#DEDACB;font-family:var(--ma-sans),Manrope,system-ui,-apple-system,sans-serif;color:#193231;-webkit-font-smoothing:antialiased}.rv *,.rv *::before,.rv *::after{box-sizing:border-box}

@@ -1,253 +1,431 @@
 "use client";
 
-/* Lean Protocol - /medical-assessment, the New Year 2027 funnel.
-   Built from the "Revamp" design canvas. This page holds the questions, the
-   loading screen, the projection, the BMI result and the sign-up form. After a
-   successful sign-up it hands off, with a FULL page load, to
-   /medical-assessment/thankyou (journey map -> New Year offer -> booked), for
-   the same reason as /users2: a URL containing /thankyou is how Meta counts a
-   completed enquiry (the Lead event is blocked for health advertisers).
+/* Lean Protocol - /medical-assessment.
+   A copy of the forms funnel (app/users/page.tsx, forms.leanprotocol.in):
+   same design, questions, projection, BMI screen and sign-up form. Only the
+   ending differs: after a successful sign-up it hands off, with a FULL page
+   load, to /medical-assessment/thankyou (journey map -> offer -> booked).
+   A URL containing /thankyou is how Meta counts a completed enquiry (the Lead
+   event is blocked for health advertisers).
+
+   Styles come from ../users/users.css, which is scoped to .users-page, so the
+   two funnels share one design. medical-assessment.css still styles the offer
+   page; its frame steps aside for this page (see the .ma-page rule there).
 
    Step order:
-     intro | target | height | weight | timing | loading | graph | bmi
-     register (BMI 27+) or noteligible (BMI under 27)
+     0 intro | 1 reason | 2 target | 3 height | 4 weight
+     5 timing | 6 loading | 7 projection | 8 BMI
+     9 register | 10 done (fallback) | 11 not eligible (BMI under 27)
 
-   Pure ASCII: symbols are \u escapes (see ARCHITECTURE.md section 12). */
+   NOTE: this file contains no raw non-ASCII characters. Arrows, dashes and
+   symbols use JSX unicode escapes such as {"\u2192"} so the file cannot be
+   corrupted by an editor or shell writing ANSI. See ARCHITECTURE.md section 12. */
 
-import { useEffect, useRef, useState } from "react";
-import { GoButton, Header, Icon, LDQ, MINUS, NewYearLayer, OffButton, RDQ, Screen, TICK, trackView } from "./_ui";
+import { useCallback, useEffect, useRef, useState } from "react";
+import "../users/users.css";
+import { trackView } from "./_ui";
 import { LEAD_SOURCE } from "../../content/medical-assessment";
 
-type Step = "intro" | "target" | "height" | "weight" | "timing" | "loading" | "graph" | "bmi" | "register" | "noteligible" | "sent";
-type ChoiceKey = "target" | "timing";
-
-const PRIME = "\u2032";
-const DPRIME = "\u2033";
-const APPROX = "\u2248";
-const MID = "\u00B7";
+const ARROW = "\u2192";
+const TICK = "\u2713";
+const MINUS = "\u2212";
 const DASH = "\u2014";
+const APPROX = "\u2248";
 
-const ORDER: Step[] = ["intro", "target", "height", "weight", "timing", "loading"];
-const BACK: Partial<Record<Step, Step>> = {
-  target: "intro", height: "target", weight: "height", timing: "weight",
-  graph: "timing", bmi: "graph", register: "bmi", noteligible: "bmi",
-};
-const QN: Partial<Record<Step, number>> = { target: 1, height: 2, weight: 3, timing: 4 };
-const HEAD: Partial<Record<Step, string>> = {
-  loading: "ANALYSING", graph: "PROJECTION", bmi: "YOUR BMI", register: "LAST STEP", noteligible: "RESULT", sent: "ALL SET",
-};
-const TIME_LEFT: Partial<Record<Step, string>> = {
-  target: `${APPROX} 90 sec left`, height: `${APPROX} 60 sec left`, weight: `${APPROX} 60 sec left`, timing: `${APPROX} 30 sec left`,
+const S = {
+  INTRO: 0, REASON: 1, TARGET: 2, HEIGHT: 3, WEIGHT: 4,
+  TIMING: 5, LOADING: 6, GRAPH: 7, BMI: 8,
+  REGISTER: 9, DONE: 10, NOT_ELIGIBLE: 11,
+} as const;
+
+/* Screen names for the GA4 / GTM virtual pageviews
+   (/medical-assessment/<name>). */
+const STEP_NAMES: Record<number, string> = {
+  [S.INTRO]: "intro", [S.REASON]: "reason", [S.TARGET]: "target", [S.HEIGHT]: "height",
+  [S.WEIGHT]: "weight", [S.TIMING]: "timing", [S.LOADING]: "loading", [S.GRAPH]: "graph",
+  [S.BMI]: "bmi", [S.REGISTER]: "register", [S.DONE]: "sent", [S.NOT_ELIGIBLE]: "noteligible",
 };
 
-const QUESTIONS: Record<ChoiceKey, { title: string; options: string[]; img: string; caption: string; captionSize: number; next: Step }> = {
-  target: {
+const NONE = "None of these";
+
+type Question = {
+  step: number;
+  key: string;
+  title: string;
+  hint?: string;
+  multi: boolean;
+  options: string[];
+  img?: string;
+  caption?: string;
+  captionSize?: number;
+};
+
+const QUESTIONS: Question[] = [
+  {
+    step: S.REASON, key: "reason",
+    title: "What is your main reason for losing fat?",
+    multi: false,
+    options: [
+      "For better energy and performance",
+      "My health expert suggested it",
+      "For aesthetic reasons",
+    ],
+    img: "/journey/journey4.webp", caption: "Your why comes first",
+  },
+  {
+    step: S.TARGET, key: "target",
     title: "How much are you planning to lose?",
+    multi: false,
     options: ["2-5 kg", "5-10 kg", "10 kg or more"],
-    img: "/journey/journey5.webp", caption: "Real outcomes", captionSize: 28, next: "height",
+    img: "/journey/journey5.webp", caption: "Real outcomes", captionSize: 30,
   },
-  timing: {
+  {
+    step: S.TIMING, key: "timing",
     title: "When would you like to begin?",
+    multi: false,
     options: ["As soon as possible", "Within one month", "Not sure yet"],
-    img: "/journey/journey1.webp", caption: "Home visit", captionSize: 22, next: "loading",
+    img: "/journey/journey1.webp", caption: "Home visit",
   },
-};
+];
 
 const STORIES = [
-  { name: "Shantam, 29", result: "Lost 15.5 kg in 6 months*", img: "/testimonials/shantam.webp", quote: "" },
-  { name: "Atreyee, 28", result: "Lost 6 kg*", img: "/before-after/atreyee-before-after.jpeg", quote: "My wedding approached and I lost more than I thought I would." },
-  { name: "Rohit, 39", result: "Lost 9.1 kg in 15 weeks*", img: "/testimonials/rohit.webp", quote: "They fixed my protein before they touched anything else." },
-  { name: "Neema, 46", result: "Lost 10.8 kg in 4 months*", img: "/testimonials/neema.webp", quote: "At 46 I thought it was too late. The plan proved me wrong." },
+  { name: "Shantam, 29", result: "Lost 15.5 kg in 6 months*", img: "/testimonials/shantam.webp",
+    quote: "" },
+  { name: "Atreyee, 28", result: "Lost 6 kg*", img: "/before-after/atreyee-before-after.jpeg",
+    quote: "My wedding approached and I lost more than I thought I would." },
+  { name: "Rohit, 39", result: "Lost 9.1 kg in 15 weeks*", img: "/testimonials/rohit.webp",
+    quote: "They fixed my protein before they touched anything else." },
+  { name: "Neema, 46", result: "Lost 10.8 kg in 4 months*", img: "/testimonials/neema.webp",
+    quote: "At 46 I thought it was too late. The plan proved me wrong." },
 ];
 
-const LOAD_MSGS = ["Reading your inputs", "Modelling your metabolism", "Comparing to member outcomes", "Building your projection"];
-
-const BANDS: [string, string][] = [
-  ["Underweight", "#8FB8D9"], ["Normal", "#9CBF6B"], ["Overweight", "#E3C04A"], ["Obesity", "#DE9A4E"], ["Extreme", "#C85A42"],
+const DOCTORS = [
+  { name: "Alka Bharti", role: "GLP-1 Dietitian", img: "/lp-assets/experts/alka.jpeg" },
+  { name: "Dr. Nishant Jain", role: "MD, DM Endocrinology", img: "/lp-assets/experts/nishant.jpeg" },
+  { name: "Aparna Tandon", role: "Weight Loss Expert", img: "/lp-assets/experts/aparna.jpeg" },
 ];
 
-/* Written per band: the headline, the explanation and the bullets all change
-   with the result. Kept short - this sits at the end of the questions. */
-/* Per BMI band: the headline, then the points listed under it (the first
-   point is the band's explanation line). */
-const BAND_CONTENT: [string, string[]][] = [
-  ["A low BMI needs a health expert to look at why first.",
-    ["Weight loss is not the goal here. Thyroid, absorption and nutrition come first.", "The panel still checks thyroid, iron and hormones."]],
-  ["You are in the normal range, but where fat sits matters more than the number.",
-    ["A normal BMI can still hide visceral fat, which is what drives insulin resistance.", "The panel reads insulin, HbA1c and lipids directly."]],
-  ["This range is linked to early insulin resistance and a slowing metabolism.",
-    ["It is also the window where intervention works best, while the changes are still reversible.", "Your health expert decides your eligibility from your blood panel, not from BMI alone."]],
-  ["At this range weight is likely affecting other systems already.",
-    ["Blood pressure, liver markers and glucose are often affected before symptoms show.", "Any prescription still depends on your panel and history."]],
-  ["This range carries significant metabolic risk.",
-    ["Weight at this level rarely acts alone. Supervised care with regular review is essential.", "Existing medication is accounted for before anything starts."]],
+/* Fulfilment partners shown on the register step. */
+/* MrMed has no wordmark image, only the tick icon, so its name is set in
+   type in the brand colours, as on /start. logo: "" means "use the wordmark". */
+const PARTNERS = [
+  { name: "Redcliffe Labs", logo: "/lp-assets/logo-redcliffe.png", note: "Blood panels" },
+  { name: "MrMed", logo: "", note: "Medicine delivery" },
+  { name: "Cult.fit", logo: "/lp-assets/logo-cult.png", note: "Fitness" },
 ];
 
-/* The programme is for BMI 27 and above. */
-const MIN_BMI = 27;
-
-/* BMI gauge: five arc segments over the top half of a circle. */
-function gpt(deg: number, r = 120, cx = 150, cy = 150) {
-  const a = (deg * Math.PI) / 180;
-  return `${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)}`;
-}
-const GAUGE = Array.from({ length: 5 }, (_, i) => `M ${gpt(180 + 36 * i + 1.5)} A 120 120 0 0 1 ${gpt(180 + 36 * (i + 1) - 1.5)}`);
-
-const RING_R = 40;
-const RING_C = 2 * Math.PI * RING_R;
-
-const TILES: { icon: "steth" | "drop" | "bowl"; label: string }[] = [
-  { icon: "drop", label: "At-home blood test" },
-  { icon: "steth", label: "Certified doctor-led care" },
-  { icon: "bowl", label: "Scientific diet plans" },
+const LOAD_MSGS = [
+  "Reading your inputs",
+  "Modelling your metabolism",
+  "Comparing to member outcomes",
+  "Building your projection",
 ];
 
-const PANEL = ["/lp-assets/experts/alka.jpeg", "/lp-assets/experts/nishant.jpeg", "/lp-assets/experts/aparna.jpeg"];
+const BANDS = [
+  { name: "Underweight", range: "<18.5", color: "#8FB8D9" },
+  { name: "Normal", range: "18.5-24.9", color: "#9CBF6B" },
+  { name: "Overweight", range: "25-29.9", color: "#E3C04A" },
+  { name: "Obesity", range: "30-39.9", color: "#DE9A4E" },
+  { name: "Extreme", range: "40+", color: "#C85A42" },
+];
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/* Content is written per band and matches the /medical-assessment BMI
+   screen: a headline, then the points under it (the first point is the
+   band's explanation line). Kept deliberately short - this sits at the end
+   of a six-step funnel, and a wall of text is where people leave. */
+const BAND_CONTENT = [
+  {
+    lead: "A low BMI needs a health expert to look at why first.",
+    points: [
+      "Weight loss is not the goal here. Thyroid, absorption and nutrition come first.",
+      "The panel still checks thyroid, iron and hormones.",
+    ],
+  },
+  {
+    lead: "You are in the normal range, but where fat sits matters more than the number.",
+    points: [
+      "A normal BMI can still hide visceral fat, which is what drives insulin resistance.",
+      "The panel reads insulin, HbA1c and lipids directly.",
+    ],
+  },
+  {
+    lead: "This range is linked to early insulin resistance and a slowing metabolism.",
+    points: [
+      "It is also the window where intervention works best, while the changes are still reversible.",
+      "Your health expert decides your eligibility from your blood panel, not from BMI alone.",
+    ],
+  },
+  {
+    lead: "At this range weight is likely affecting other systems already.",
+    points: [
+      "Blood pressure, liver markers and glucose are often affected before symptoms show.",
+      "Any prescription still depends on your panel and history.",
+    ],
+  },
+  {
+    lead: "This range carries significant metabolic risk.",
+    points: [
+      "Weight at this level rarely acts alone. Supervised care with regular review is essential.",
+      "Existing medication is accounted for before anything starts.",
+    ],
+  },
+];
 
-const CAMPAIGN_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "gclid", "fbclid"];
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
-function bandOf(bmi: number) {
-  return bmi < 18.5 ? 0 : bmi < 25 ? 1 : bmi < 30 ? 2 : bmi < 40 ? 3 : 4;
-}
-
-/* Where the needle points, 0-100 across the five equal segments. */
-function gaugePos(bmi: number) {
-  if (bmi < 18.5) return (bmi / 18.5) * 20;
-  if (bmi < 25) return 20 + ((bmi - 18.5) / 6.5) * 20;
-  if (bmi < 30) return 40 + ((bmi - 25) / 5) * 20;
-  if (bmi < 40) return 60 + ((bmi - 30) / 10) * 20;
-  return 80 + Math.min(1, (bmi - 40) / 10) * 20;
-}
-
-/* The projection: same model as /users2. */
-function project(w: number, goal: number | undefined) {
-  const months = goal === 0 || goal === 1 ? 3 : 6;
-  const goalKg = goal === 0 ? 5 : goal === 1 ? 10 : Math.ceil(w * 0.22);
-  const loss = Math.min(goalKg, Math.ceil(w * 0.22));
-  const target = Math.max(45, w - loss);
-  const lossKg = w - target;
-  const lossPct = months === 6 && target > 45 ? 22 : Math.round((lossKg / w) * 100);
-  const now = new Date();
-  const mp = Array.from({ length: months + 1 }, (_, k) => {
-    const d = new Date(now.getFullYear(), now.getMonth() + k, 1);
-    return { label: MONTHS[d.getMonth()], year: d.getFullYear() };
-  });
-  const yTop = 12, yBot = 140, xL = 6, xR = 314, hiV = w + 2, loV = target - 4;
-  const yFor = (v: number) => yTop + ((hiV - v) / (hiV - loV)) * (yBot - yTop);
-  const pts = mp.map((m, i) => {
-    const t = i / months;
-    const v = w - (w - target) * (1 - Math.pow(1 - t, 1.9));
-    return { x: Math.round(xL + t * (xR - xL)), y: Math.round(yFor(v) * 10) / 10, label: m.label, last: i === months };
-  });
-  let line = `M ${pts[0].x} ${pts[0].y}`;
-  for (let j = 1; j < pts.length; j++) {
-    const p0 = pts[j - 1], p1 = pts[j], cx = (p0.x + p1.x) / 2;
-    line += ` C ${cx} ${p0.y}, ${cx} ${p1.y}, ${p1.x} ${p1.y}`;
-  }
-  const area = `${line} L ${pts[months].x} ${yBot} L ${pts[0].x} ${yBot} Z`;
-  const grid = [Math.round(hiV), Math.round((hiV + loV) / 2), Math.round(loV)].map((v) => ({ v, y: Math.round(yFor(v)) }));
-  return {
-    months, target, lossKg, lossPct, pts, line, area, grid,
-    goalLead: months === 3 ? "Your goal" : "We can help you reach",
-    targetDate: `${mp[months].label} ${mp[months].year}`,
-  };
-}
-
-export default function MedicalAssessmentPage() {
-  const [step, setStep] = useState<Step>("intro");
-  const [ans, setAns] = useState<Partial<Record<ChoiceKey, number>>>({});
+export default function MedicalAssessmentFunnel() {
+  // Campaign parameters, read ONCE on arrival and held, so a refresh or
+  // back press mid-funnel cannot lose the attribution. Last touch: TeleCRM
+  // matches on phone, so a second submission overwrites the first.
+  const campaign = useRef<Record<string, string>>({});
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const take = (k: string) => (q.get(k) ?? "").slice(0, 200);
+    campaign.current = {
+      utm_source: take("utm_source"),
+      utm_medium: take("utm_medium"),
+      utm_campaign: take("utm_campaign"),
+      utm_content: take("utm_content"),
+      utm_term: take("utm_term"),
+      // Meta sends utm_id when the ad carries utm_id={{campaign.id}}; Google
+      // appends gad_campaignid on its own. A stable ID survives a rename.
+      campaign_id: take("utm_id") || take("gad_campaignid"),
+      gclid: take("gclid"),
+      fbclid: take("fbclid"),
+    };
+  }, []);
+  const [step, setStep] = useState<number>(S.INTRO);
+  const [answers, setAnswers] = useState<Record<string, string | string[]>>({});
+  const [other, setOther] = useState("");
   const [ft, setFt] = useState(5);
   const [inch, setInch] = useState(7);
-  const [w, setW] = useState(80);
+  const [weight, setWeight] = useState(84);
   const [load, setLoad] = useState(0);
-  const [story, setStory] = useState(0);
+  const [storyIdx, setStoryIdx] = useState(0);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [consent, setConsent] = useState(false);
-  const [mkt, setMkt] = useState(false);
+  /* Marketing is a separate purpose under DPDP, so it gets its own tick and
+     is optional: leaving it unticked must not block the enquiry. */
+  const [marketingConsent, setMarketingConsent] = useState(false);
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
+  const [hoverT, setHoverT] = useState<number | null>(null);
 
-  const advance = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const campaign = useRef<Record<string, string>>({});
-  const landingUrl = useRef("");
-  const firstView = useRef(true);
+  const plotRef = useRef<HTMLDivElement>(null);
 
-  /* Campaign attribution, read once from the landing URL. */
-  useEffect(() => {
-    try {
-      const q = new URLSearchParams(window.location.search);
-      CAMPAIGN_KEYS.forEach((k) => {
-        const v = q.get(k);
-        if (v) campaign.current[k] = v.slice(0, 200);
-      });
-      landingUrl.current = window.location.href;
-    } catch {
-      /* attribution is best-effort */
-    }
-    return () => {
-      if (advance.current) clearTimeout(advance.current);
-    };
+  const loadTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const storyTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  /* Pointer tracking on the projection chart. Works for mouse and touch:
+     we normalise the x position to 0-1 across the plot, then read the same
+     easing curve the line is drawn from, so the dot sits exactly on it. */
+  const onHover = useCallback((e: React.MouseEvent | React.TouchEvent) => {
+    const el = plotRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const cx = "touches" in e && e.touches[0] ? e.touches[0].clientX : (e as React.MouseEvent).clientX;
+    if (cx === undefined) return;
+    setHoverT(Math.min(1, Math.max(0, (cx - r.left) / r.width)));
   }, []);
 
-  /* Drop-off by screen, as virtual pageviews. The first screen is the real
-     page load, already counted by the tags. */
+  const onLeave = useCallback(() => setHoverT(null), []);
+
+  const clearTimers = useCallback(() => {
+    if (loadTimer.current) clearInterval(loadTimer.current);
+    if (storyTimer.current) clearInterval(storyTimer.current);
+    if (advanceTimer.current) clearTimeout(advanceTimer.current);
+  }, []);
+
+  useEffect(() => clearTimers, [clearTimers]);
+
+  /* The URL the visitor actually arrived on, query string included. The CRM
+     reads UTMs out of page_url. */
+  const landingUrl = useRef("");
+  useEffect(() => {
+    landingUrl.current = window.location.href;
+  }, []);
+
+  /* Drop-off by screen, as GA4 and GTM virtual pageviews. Unlike the forms
+     funnel, the URL stays at /medical-assessment: there is no route for
+     /medical-assessment/pageN, so a refresh on a pushed URL would 404, and a
+     history change can make Meta count a fresh PageView. The first screen is
+     the real page load, already counted by the tags. */
+  const firstView = useRef(true);
   useEffect(() => {
     if (firstView.current) {
       firstView.current = false;
       return;
     }
-    trackView(step, `Medical assessment - ${step}`);
+    const screen = STEP_NAMES[step] || `step${step}`;
+    trackView(screen, `Medical assessment - ${screen}`);
   }, [step]);
 
-  /* Loading: about 4 seconds, with a member story every 1.5 seconds. */
-  useEffect(() => {
-    if (step !== "loading") return;
-    const loadT = setInterval(() => setLoad((n) => Math.min(100, n + 4)), 160);
-    const storyT = setInterval(() => setStory((s) => (s + 1) % STORIES.length), 1500);
-    return () => {
-      clearInterval(loadT);
-      clearInterval(storyT);
+  /* ---------- derived ---------- */
+  const heightCm = Math.round((ft * 12 + inch) * 2.54);
+  const bmiNum = weight / Math.pow(heightCm / 100, 2);
+  const bmi = bmiNum.toFixed(1);
+
+  const bandIdx =
+    bmiNum < 18.5 ? 0 : bmiNum < 25 ? 1 : bmiNum < 30 ? 2 : bmiNum < 40 ? 3 : 4;
+  const bandPos =
+    bmiNum < 18.5 ? (bmiNum / 18.5) * 20
+    : bmiNum < 25 ? 20 + ((bmiNum - 18.5) / 6.5) * 20
+    : bmiNum < 30 ? 40 + ((bmiNum - 25) / 5) * 20
+    : bmiNum < 40 ? 60 + ((bmiNum - 30) / 10) * 20
+    : 80 + Math.min(1, (bmiNum - 40) / 10) * 20;
+
+  const goalPick = answers.target as string | undefined;
+  /* 2-5 kg and 5-10 kg: a three-month graph to their stated goal. 10 kg or more: six months at 22% of body weight. */
+  const months = goalPick === "2-5 kg" || goalPick === "5-10 kg" ? 3 : 6;
+  const goalKg =
+    goalPick === "2-5 kg" ? 5 : goalPick === "5-10 kg" ? 10 : Math.ceil(weight * 0.22);
+  const loss = Math.min(goalKg, Math.ceil(weight * 0.22));
+  const target = Math.max(45, weight - loss);
+  const lossKg = weight - target;
+  const lossPct = months === 6 && target > 45 ? 22 : Math.round((lossKg / weight) * 100);
+
+  const now = new Date();
+  const monthPts = Array.from({ length: months + 1 }, (_, i) => {
+    const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
+    return { label: MONTHS[d.getMonth()], y: d.getFullYear() };
+  });
+  const targetDate = `${monthPts[months].label} ${monthPts[months].y}`;
+
+  const yTop = 12, yBot = 140, xL = 6, xR = 314;
+  const hiV = weight + 2, loV = target - 4;
+  const yFor = (v: number) => yTop + ((hiV - v) / (hiV - loV)) * (yBot - yTop);
+  const pts = monthPts.map((m, i) => {
+    const t = i / months;
+    const v = weight - (weight - target) * (1 - Math.pow(1 - t, 1.9));
+    return { x: Math.round(xL + t * (xR - xL)), y: Math.round(yFor(v) * 10) / 10, label: m.label, i };
+  });
+  let linePath = `M ${pts[0].x} ${pts[0].y}`;
+  for (let i = 1; i < pts.length; i++) {
+    const p0 = pts[i - 1], p1 = pts[i], cx = (p0.x + p1.x) / 2;
+    linePath += ` C ${cx} ${p0.y}, ${cx} ${p1.y}, ${p1.x} ${p1.y}`;
+  }
+  const areaPath = `${linePath} L ${pts[months].x} ${yBot} L ${pts[0].x} ${yBot} Z`;
+  const gridVals = [Math.round(hiV), Math.round((hiV + loV) / 2), Math.round(loV)];
+
+  /* Same curve as linePath, sampled at the pointer. nearIdx highlights the
+     closest month label so the axis responds too. */
+  let hover = { on: false, left: 0, top: 0, tipTop: 0, kg: 0, month: "" };
+  let nearIdx = -1;
+  if (hoverT !== null) {
+    const hv = weight - (weight - target) * (1 - Math.pow(1 - hoverT, 1.9));
+    const hy = yFor(hv);
+    nearIdx = Math.round(hoverT * months);
+    const mo = monthPts[Math.min(months, Math.max(0, nearIdx))];
+    hover = {
+      on: true,
+      left: Math.round(hoverT * 1000) / 10,
+      top: Math.round((hy / 160) * 150),
+      tipTop: Math.max(6, Math.round((hy / 160) * 150) - 56),
+      kg: Math.round(hv * 10) / 10,
+      month: `${mo.label} ${mo.y}`,
     };
-  }, [step]);
+  }
 
-  /* The loading screen moves on by itself once the ring is full. */
-  useEffect(() => {
-    if (step === "loading" && load >= 100) setStep("graph");
-  }, [step, load]);
+  const conds = (answers.conditions as string[]) || [];
+  const flags: string[] = [];
+  if (conds.includes("Diabetes")) flags.push("Diabetes flagged - GLP-1 is often prescribed for this overlap.");
+  if (conds.includes("Thyroid")) flags.push("Thyroid is checked before anything is prescribed.");
+  if (conds.includes("PCOS / PCOD")) flags.push("PCOS changes how you store fat. The protocol accounts for it.");
+  if (conds.includes("Fatty liver")) flags.push("Fatty liver often improves as visceral fat comes down.");
+  if (conds.includes("Hypertension")) flags.push("Blood pressure is tracked alongside weight.");
 
-  const go = (s: Step) => {
-    if (advance.current) clearTimeout(advance.current);
-    setSendError(null);
-    if (s === "loading") {
-      setLoad(0); // reset in the same render, so a full ring from an earlier visit cannot skip the screen
-      setStory(0);
-    }
-    setStep(s);
-  };
-  const next = () => {
-    if (step === "graph") return go("bmi");
-    const i = ORDER.indexOf(step);
-    if (i > -1 && i < ORDER.length - 1) go(ORDER[i + 1]);
-  };
-  const pick = (key: ChoiceKey, i: number) => {
-    setAns((a) => ({ ...a, [key]: i }));
-    if (advance.current) clearTimeout(advance.current);
-    advance.current = setTimeout(() => go(QUESTIONS[key].next), 320);
-  };
+  const question = QUESTIONS.find((q) => q.step === step);
+  const isChoice = Boolean(question);
+  const noneOnly = conds.length === 1 && conds[0] === NONE;
+  const answered = question
+    ? question.multi
+      ? conds.length > 0 || other.trim().length > 0
+      : answers[question.key] !== undefined
+    : false;
 
-  const inches = ft * 12 + inch;
-  const cm = Math.round(inches * 2.54);
-  const rulerPct = Math.max(0, Math.min(100, 100 - ((inches - 48) / (84 - 48)) * 100));
-  const bmiNum = w / Math.pow(cm / 100, 2);
-  const bandIdx = bandOf(bmiNum);
-  const proj = project(w, ans.target);
-  const mi = Math.min(3, Math.floor(load / 26));
+  const qNumByStep: Record<number, number> = {
+    [S.REASON]: 1, [S.TARGET]: 2, [S.HEIGHT]: 3,
+    [S.WEIGHT]: 4, [S.TIMING]: 5,
+  };
+  const qNum = qNumByStep[step] || 1;
+  const showBar = step >= S.REASON && step <= S.TIMING;
+  const timeLeft = step <= S.TARGET ? `${APPROX} 90 sec left`
+    : step <= S.WEIGHT ? `${APPROX} 60 sec left`
+    : `${APPROX} 30 sec left`;
+
   const phoneDigits = phone.replace(/\D/g, "");
   const canSubmit = name.trim().length > 0 && /^[6-9]\d{9}$/.test(phoneDigits) && consent;
-  const firstName = name.trim().split(" ")[0] || "friend";
+
+  /* ---------- navigation ---------- */
+  const startLoading = useCallback(() => {
+    clearTimers();
+    setLoad(0);
+    setStoryIdx(0);
+    loadTimer.current = setInterval(() => {
+      setLoad((n) => {
+        if (n + 2 >= 100) {
+          if (loadTimer.current) clearInterval(loadTimer.current);
+          if (storyTimer.current) clearInterval(storyTimer.current);
+          setStep(S.GRAPH);
+          return 100;
+        }
+        return n + 2;
+      });
+    }, 120);   /* 100 steps of 2 at 120ms = 6.0s, one third longer than before */
+    storyTimer.current = setInterval(() => setStoryIdx((i) => (i + 1) % STORIES.length), 2300);
+  }, [clearTimers]);
+
+  const next = useCallback(() => {
+    setStep((s) => {
+      if (s === S.LOADING) return s;
+      if (s === S.TIMING) {
+        setTimeout(startLoading, 60);
+        return S.LOADING;
+      }
+      return s + 1;
+    });
+  }, [startLoading]);
+
+  const back = useCallback(() => {
+    clearTimers();
+    setStep((s) => (s === S.INTRO ? s : s === S.NOT_ELIGIBLE ? S.BMI : s === S.GRAPH ? S.TIMING : s - 1));
+  }, [clearTimers]);
+
+  const restart = useCallback(() => {
+    clearTimers();
+    setStep(S.INTRO);
+    setAnswers({});
+    setOther("");
+    setName("");
+    setPhone("");
+    setConsent(false);
+    setLoad(0);
+    setSendError(null);
+  }, [clearTimers]);
+
+  function choose(q: Question, value: string) {
+    if (q.multi) {
+      setAnswers((a) => {
+        let cur = ((a[q.key] as string[]) || []).slice();
+        if (value === NONE) {
+          cur = cur.includes(NONE) ? [] : [NONE];
+          setOther("");
+        } else {
+          cur = cur.filter((x) => x !== NONE);
+          const i = cur.indexOf(value);
+          if (i >= 0) cur.splice(i, 1);
+          else cur.push(value);
+        }
+        return { ...a, [q.key]: cur };
+      });
+    } else {
+      setAnswers((a) => ({ ...a, [q.key]: value }));
+      if (advanceTimer.current) clearTimeout(advanceTimer.current);
+      advanceTimer.current = setTimeout(next, 240);
+    }
+  }
 
   async function submit() {
     if (!canSubmit || sending) return;
@@ -260,579 +438,692 @@ export default function MedicalAssessmentPage() {
         body: JSON.stringify({
           name: name.trim(),
           phone: `+91${phoneDigits}`,
-          weight: String(w),
-          height_cm: String(cm),
-          bmi: bmiNum.toFixed(1),
-          bmi_band: BANDS[bandIdx][0],
-          goal: "",
-          target_loss: ans.target !== undefined ? QUESTIONS.target.options[ans.target] : "",
-          conditions: "",
-          conditions_other: "",
-          timeline: ans.timing !== undefined ? QUESTIONS.timing.options[ans.timing] : "",
-          projected_target_kg: String(proj.target),
+          weight: String(weight),
+          height_cm: String(heightCm),
+          bmi,
+          bmi_band: BANDS[bandIdx].name,
+          goal: (answers.reason as string) || "",
+          target_loss: (answers.target as string) || "",
+          conditions: conds.join(", "),
+          conditions_other: other.trim(),
+          timeline: (answers.timing as string) || "",
+          projected_target_kg: String(target),
           source: LEAD_SOURCE,
+          /* Evidence of what was agreed, and so marketing can be filtered
+             to the people who actually asked for it. */
           consent_contact: "Yes",
           consent_age_18_plus: "Yes",
-          consent_marketing: mkt ? "Yes" : "No",
+          consent_marketing: marketingConsent ? "Yes" : "No",
           consent_recorded_at: new Date().toISOString(),
           ...campaign.current,
-          page_url: landingUrl.current || window.location.href,
-          referrer: document.referrer,
+          page_url: landingUrl.current || (typeof window !== "undefined" ? window.location.href : ""),
+          referrer: typeof document !== "undefined" ? document.referrer : "",
         }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data?.success) throw new Error(data?.error || "Could not submit. Please try again.");
-
-      /* A FULL navigation, not router.push: the pixels record PageView when the
-         layout loads, so a client-side route change would never register a
-         view on /thankyou. Name and phone go through session storage, never the
-         URL - every pixel on the next page records the URL. */
+      // Hand off to the thank-you URL. A FULL navigation, not router.push:
+      // the Meta pixel records PageView when the layout loads, so a
+      // client-side route change would never register a view on /thankyou
+      // and a URL-based conversion would count nothing. Conversion events now
+      // fire on the thank-you page, where navigating cannot cancel them.
+      //
+      // Falls through to the in-page done screen if session storage is
+      // unavailable, so a locked-down browser still sees a confirmation.
       try {
-        sessionStorage.setItem(
-          "lp_ma",
-          JSON.stringify({ name: firstName, fullName: name.trim(), phone: phoneDigits, fired: false }),
-        );
+        const first = name.trim().split(" ")[0] || "friend";
+        sessionStorage.setItem("lp_ma", JSON.stringify({ name: first, fullName: name.trim(), phone: phoneDigits, fired: false }));
         window.location.assign("/medical-assessment/thankyou");
         return;
       } catch {
-        /* storage locked: confirm in place instead */
+        // fall through to the in-page screen
       }
-      setStep("sent");
-    } catch (err) {
-      setSendError(err instanceof Error ? err.message : "Could not submit. Please try again.");
+      setStep(S.DONE);
+
+      // OpenAI ads pixel. Fired here rather than on mount because this
+      // funnel is one route with internal steps - a page-load event would
+      // count everyone who opened it, not everyone who finished.
+      try {
+        const w = window as unknown as {
+          oaiq?: (...args: unknown[]) => void;
+          fbq?: (...args: unknown[]) => void;
+          gtag?: (...args: unknown[]) => void;
+        };
+        w.oaiq?.("measure", "lead_created", { type: "customer_action" });
+        w.oaiq?.("measure", "page_viewed", { type: "contents" });
+
+        // Meta and Google both loaded a pixel and neither was ever told when
+        // somebody actually finished. Until now they were optimising against
+        // arrivals, so every cost-per-lead figure in those dashboards was a
+        // cost per page view.
+        w.fbq?.("track", "Lead");
+        w.gtag?.("event", "generate_lead", { currency: "INR" });
+      } catch {
+        // A blocked or missing pixel must never break the thank-you screen.
+      }
+    } catch (err: any) {
+      setSendError(err.message || "Could not submit. Please try again.");
     } finally {
       setSending(false);
     }
   }
 
-  function restart() {
-    setAns({});
-    setName("");
-    setPhone("");
-    setConsent(false);
-    setMkt(false);
-    go("intro");
-  }
+  const firstName = name.trim().split(" ")[0] || "friend";
 
-  const qNum = QN[step];
-
+  /* ---------- render ---------- */
   return (
-    <div className="rv">
-      <div className="rv-bg" aria-hidden="true" />
-      <NewYearLayer year={step === "intro" || !!qNum} />
-      <Header
-        onBack={BACK[step] ? () => go(BACK[step] as Step) : undefined}
-        newYear={step === "intro"}
-        chip={qNum ? `QUESTION ${qNum} / 4` : HEAD[step]}
-        bars={qNum ? { total: 4, current: qNum } : undefined}
-      />
+    <div className="users-page">
+      <div className="stage">
+        <div className="orb orb-a" />
+        <div className="orb orb-b" />
 
-      {step === "intro" && (
-        <Screen key="intro" foot={<GoButton onClick={next}>Check your eligibility</GoButton>}>
-          <div className="rv-step">
-            <h1 className="rv-h" style={{ marginTop: 4, fontSize: 34, fontWeight: 800, lineHeight: 1.1, letterSpacing: "-.035em" }}>
-              Let{"\u2019"}s begin <span style={{ color: "#2D5A4E" }}>2027</span>
-              <br />
-              with a healthier commitment.
-            </h1>
-            <div
-              style={{
-                position: "relative", height: 290, marginTop: 16, borderRadius: 30, overflow: "hidden",
-                background: "radial-gradient(120% 95% at 50% 20%, #4A806C 0%, #2D5A4E 45%, #193231 100%)",
-                boxShadow: "0 24px 50px rgba(25,50,49,.25)",
-              }}
+        <div className="card">
+          <div className="card-wash" />
+          <div className="blob blob-a" />
+          <div className="blob blob-b" />
+
+          <div className="topbar">
+            <button
+              type="button"
+              className="back"
+              onClick={back}
+              style={{ opacity: step === S.INTRO ? 0 : 1, pointerEvents: step === S.INTRO ? "none" : "auto" }}
+              aria-label="Go back"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/journey/entry-doctors.webp"
-                alt="Archana Gupta and Dr. Siddharth Garg"
-                style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 0%" }}
-              />
-              <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(25,50,49,0) 55%, rgba(14,28,26,.75))" }} />
-              <div style={{ position: "absolute", left: 14, right: 14, bottom: 14, display: "flex", justifyContent: "space-between", gap: 8 }}>
-                <NameTag name="Archana Gupta" role="Senior Dietitian" />
-                <NameTag name="Dr. Siddharth Garg" role="MD, Internal Medicine" right />
-              </div>
-            </div>
-            <div style={{ marginTop: 16, display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
-              {TILES.map((t) => (
-                <div
-                  key={t.label}
-                  style={{
-                    borderRadius: 16, background: "#fff", border: "1px solid rgba(25,50,49,.08)", padding: "12px 10px",
-                    display: "grid", gap: 6, justifyItems: "start",
-                  }}
-                >
-                  <span style={{ width: 30, height: 30, borderRadius: 10, background: "#EEF2E4", color: "#2D5A4E", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                    <Icon name={t.icon} size={17} />
-                  </span>
-                  <span style={{ fontSize: 12.5, fontWeight: 800, lineHeight: 1.25 }}>{t.label}</span>
-                </div>
-              ))}
-            </div>
+              {"\u2190"}
+            </button>
+            <img src="/logo-cropped.png" alt="Lean Protocol" />
           </div>
-        </Screen>
-      )}
 
-      {(step === "target" || step === "timing") && (
-        <Screen
-          key={step}
-          foot={ans[step] !== undefined ? <GoButton onClick={() => go(QUESTIONS[step].next)}>Continue</GoButton> : <OffButton>Pick one to continue</OffButton>}
-        >
-          <div className="rv-step">
-            <Banner img={QUESTIONS[step].img} caption={QUESTIONS[step].caption} size={QUESTIONS[step].captionSize} />
-            <QHead n={qNum || 1} left={TIME_LEFT[step] || ""} title={QUESTIONS[step].title} />
-            <div style={{ marginTop: 18, display: "grid", gap: 10 }} role="radiogroup" aria-label={QUESTIONS[step].title}>
-              {QUESTIONS[step].options.map((label, i) => {
-                const on = ans[step] === i;
-                return (
-                  <button
-                    key={label}
-                    type="button"
-                    className="rv-opt"
-                    role="radio"
-                    aria-checked={on}
-                    onClick={() => pick(step, i)}
-                    style={on ? { background: "#193231", borderColor: "#193231", color: "#F9F7F2", boxShadow: "0 14px 30px rgba(25,50,49,.25)" } : undefined}
-                  >
-                    <span className="rv-key" style={on ? { background: "#C9A84C", color: "#193231" } : undefined}>{"ABC".charAt(i)}</span>
-                    <span style={{ flex: 1, fontWeight: 700, fontSize: 16, lineHeight: 1.3 }}>{label}</span>
-                    <span className="rv-radio" style={on ? { background: "#C8D9A7", borderColor: "#C8D9A7", color: "#193231" } : undefined}>{on ? TICK : ""}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </Screen>
-      )}
-
-      {step === "height" && (
-        <Screen key="height" foot={<GoButton onClick={next}>Continue</GoButton>}>
-          <div className="rv-step">
-            <QHead n={2} left={TIME_LEFT.height || ""} title="How tall are you?" />
-            <div className="rv-card" style={{ marginTop: 18, padding: "20px 18px", display: "flex", gap: 18 }}>
-              <div
-                aria-hidden="true"
-                style={{
-                  position: "relative", flex: "none", width: 46, height: 250, borderRadius: 14,
-                  background:
-                    "repeating-linear-gradient(180deg, rgba(25,50,49,.25) 0 2px, transparent 2px 12px) left/14px 100% no-repeat, repeating-linear-gradient(180deg, rgba(25,50,49,.5) 0 2px, transparent 2px 48px) left/26px 100% no-repeat, #DEDACB",
-                }}
-              >
-                <div
-                  style={{
-                    position: "absolute", left: 0, right: -6, height: 4, marginTop: -2, borderRadius: 2, background: "#C9A84C",
-                    boxShadow: "0 0 0 5px rgba(201,168,76,.2)", transition: "top .3s cubic-bezier(.2,.7,.2,1)", top: `${rulerPct.toFixed(1)}%`,
-                  }}
-                />
-              </div>
-              <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", justifyContent: "center", gap: 16 }}>
-                <div style={{ textAlign: "center" }}>
-                  <div style={{ fontWeight: 800, fontSize: 56, letterSpacing: "-.04em", lineHeight: 1 }} aria-live="polite">
-                    {ft}{PRIME} {inch}{DPRIME}
-                  </div>
-                  <span className="rv-chip" style={{ marginTop: 10, background: "#EEF2E4", color: "#2D5A4E" }}>{cm} cm</span>
-                </div>
-                <Stepper label="FEET" onDown={() => setFt((v) => Math.max(4, v - 1))} onUp={() => setFt((v) => Math.min(7, v + 1))} what="feet" />
-                <Stepper label="INCHES" onDown={() => setInch((v) => Math.max(0, v - 1))} onUp={() => setInch((v) => Math.min(11, v + 1))} what="inches" />
-              </div>
-            </div>
-          </div>
-        </Screen>
-      )}
-
-      {step === "weight" && (
-        <Screen key="weight" foot={<GoButton onClick={next}>Continue</GoButton>}>
-          <div className="rv-step">
-            <QHead n={3} left={TIME_LEFT.weight || ""} title="And what do you weigh today?" hint="Roughly is fine." />
-            <div className="rv-card" style={{ marginTop: 18, padding: "26px 18px 18px", textAlign: "center" }}>
-              <div aria-live="polite">
-                <span style={{ fontWeight: 800, fontSize: 76, letterSpacing: "-.05em", lineHeight: 1 }}>{w}</span>
-                <span style={{ fontSize: 22, fontWeight: 800, color: "rgba(25,50,49,.45)", marginLeft: 6 }}>kg</span>
-              </div>
-              <div style={{ marginTop: 20, display: "flex", alignItems: "center", gap: 10 }}>
-                <button type="button" className="rv-nub" onClick={() => setW((v) => Math.max(40, v - 1))} aria-label="Decrease weight">{MINUS}</button>
-                <input
-                  type="range" className="rv-ruler" min={40} max={180} value={w}
-                  onChange={(e) => setW(Number(e.target.value))} aria-label="Weight in kilograms"
-                />
-                <button type="button" className="rv-nub" onClick={() => setW((v) => Math.min(180, v + 1))} aria-label="Increase weight">+</button>
-              </div>
-              <div style={{ display: "flex", justifyContent: "space-between", margin: "8px 58px 0", fontSize: 11, fontWeight: 800, color: "rgba(25,50,49,.4)" }}>
-                <span>40</span><span>110</span><span>180</span>
-              </div>
-            </div>
-          </div>
-        </Screen>
-      )}
-
-      {step === "loading" && (
-        <Screen key="loading">
-          <div className="rv-step">
-            <div style={{ marginTop: 4, display: "flex", alignItems: "center", gap: 14 }}>
-              <div style={{ position: "relative", flex: "none", width: 80, height: 80 }}>
-                <svg width="80" height="80" viewBox="0 0 96 96" aria-hidden="true">
-                  <defs>
-                    <linearGradient id="rvRing" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stopColor="#2D5A4E" />
-                      <stop offset="100%" stopColor="#C9A84C" />
-                    </linearGradient>
-                  </defs>
-                  <circle cx="48" cy="48" r={RING_R} fill="none" stroke="rgba(25,50,49,.08)" strokeWidth="9" />
-                  <circle
-                    cx="48" cy="48" r={RING_R} fill="none" stroke="url(#rvRing)" strokeWidth="9" strokeLinecap="round"
-                    strokeDasharray={RING_C.toFixed(1)} strokeDashoffset={(RING_C * (1 - load / 100)).toFixed(1)}
-                    transform="rotate(-90 48 48)" style={{ transition: "stroke-dashoffset .12s linear" }}
-                  />
-                </svg>
-                <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, fontSize: 21, letterSpacing: "-.03em" }}>
-                  {load}<span style={{ fontSize: 12 }}>%</span>
-                </div>
-              </div>
-              <div style={{ minWidth: 0 }} aria-live="polite">
-                <div className="rv-eye">Analysing</div>
-                <div style={{ marginTop: 4, fontWeight: 800, fontSize: 17, lineHeight: 1.25 }}>{LOAD_MSGS[mi]}</div>
-                <div style={{ marginTop: 4, fontSize: 12.5, fontWeight: 700, color: "rgba(25,50,49,.5)" }}>Step {mi + 1} of 4</div>
-              </div>
-            </div>
-            <div style={{ position: "relative", height: 330, marginTop: 14 }}>
-              {STORIES.map((st, i) => {
-                const on = i === story;
-                return (
+          {showBar && (
+            <div className="prog">
+              <div className="prog-bars">
+                {[1, 2, 3, 4, 5].map((i) => (
                   <div
-                    key={st.name}
-                    className="rv-dark"
-                    aria-hidden={!on}
-                    style={{
-                      position: "absolute", inset: 0, display: "flex", flexDirection: "column", overflow: "hidden",
-                      boxShadow: "0 24px 50px rgba(25,50,49,.28)", transition: "opacity .5s ease, transform .5s cubic-bezier(.2,.7,.2,1)",
-                      opacity: on ? 1 : 0, transform: on ? "none" : "translateY(12px)", pointerEvents: on ? "auto" : "none",
-                    }}
-                  >
-                    <div style={{ position: "relative", flex: 1, minHeight: 0 }}>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={st.img} alt={st.name} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "center 22%" }} />
-                      <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(14,20,17,0) 45%, rgba(14,20,17,.9))" }} />
-                      <div style={{ position: "absolute", left: 18, right: 18, bottom: 16 }}>
-                        <span className="rv-chip" style={{ padding: "5px 12px", fontSize: 11, background: "rgba(200,217,167,.2)", border: "1px solid rgba(200,217,167,.5)", color: "#C8D9A7" }}>{st.result}</span>
-                        <b style={{ display: "block", marginTop: 8, fontSize: 21, letterSpacing: "-.02em" }}>{st.name}</b>
-                      </div>
-                    </div>
-                    {st.quote && (
-                      <div className="rv-serif" style={{ padding: "12px 18px 14px", fontSize: 18, lineHeight: 1.3, color: "#F9F7F2" }}>
-                        {LDQ}{st.quote}{RDQ}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
+                    key={i}
+                    className="prog-bar"
+                    style={{ background: i < qNum ? "#2D5A4E" : i === qNum ? "#C8D9A7" : "rgba(28,43,34,.12)" }}
+                  />
+                ))}
+              </div>
+              <div className="prog-meta">
+                <span>QUESTION 0{qNum} OF 05</span>
+                <span style={{ letterSpacing: ".04em" }}>{timeLeft}</span>
+              </div>
             </div>
-            <div style={{ display: "flex", gap: 6, justifyContent: "center", marginTop: 10 }} aria-hidden="true">
-              {STORIES.map((st, i) => (
-                <span key={st.name} style={{ height: 6, borderRadius: 3, transition: "all .3s", width: i === story ? 22 : 6, background: i === story ? "#2D5A4E" : "rgba(25,50,49,.18)" }} />
-              ))}
-            </div>
-            <div className="rv-card" style={{ marginTop: 10, padding: "0 16px" }}>
-              {LOAD_MSGS.map((t, i) => {
-                const done = i < mi || load >= 98;
-                const cur = i === mi && !done;
-                return (
-                  <div key={t} style={{ display: "flex", alignItems: "center", gap: 12, padding: "7px 0", borderTop: i ? "1px solid rgba(25,50,49,.07)" : undefined }}>
-                    <span
-                      style={{
-                        flex: "none", width: 20, height: 20, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center",
-                        fontSize: 10, fontWeight: 800,
-                        ...(done
-                          ? { background: "#C9A84C", color: "#193231" }
-                          : cur
-                            ? { border: "2px solid #C8D9A7", borderTopColor: "#2D5A4E", animation: "rvSpin .9s linear infinite" }
-                            : { border: "2px solid rgba(25,50,49,.15)" }),
-                      }}
-                    >
-                      {done ? TICK : ""}
-                    </span>
-                    <span style={{ fontSize: 13.5, fontWeight: 700, color: done || cur ? "#193231" : "rgba(25,50,49,.4)" }}>{t}</span>
-                  </div>
-                );
-              })}
-            </div>
-            <p className="rv-fine" style={{ margin: "8px 0 14px" }}>*Individual results vary. Names and results shown with member consent.</p>
-          </div>
-        </Screen>
-      )}
+          )}
 
-      {step === "graph" && (
-        <Screen key="graph" foot={<GoButton onClick={next}>Get my insights</GoButton>}>
-          <div className="rv-step">
-            <div style={{ textAlign: "center" }}>
-              <div className="rv-eye" style={{ marginTop: 6 }}>{proj.goalLead}</div>
-              <div style={{ marginTop: 6, fontWeight: 800, fontSize: 88, letterSpacing: "-.05em", lineHeight: 0.95, animation: "rvPop .6s both" }}>
-                {proj.target}
-                <span style={{ fontSize: 32, letterSpacing: "-.02em" }}> kg*</span>
-              </div>
-              <div style={{ marginTop: 12 }}>
-                <span className="rv-chip" style={{ background: "#193231", color: "#C8D9A7", fontSize: 16, padding: "9px 18px" }}>by {proj.targetDate}</span>
-              </div>
-            </div>
-            <div className="rv-dark rv-snowy" style={{ marginTop: 18, padding: "18px 16px 14px" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-                <span style={{ fontSize: 13, fontWeight: 800, color: "#C8D9A7" }}>Your projected weight</span>
-                <span style={{ fontSize: 11.5, color: "rgba(249,247,242,.55)" }}>Modelled from your numbers</span>
-              </div>
-              <div style={{ marginTop: 14, display: "flex", gap: 8 }}>
-                <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "4px 0 22px", flex: "none" }}>
-                  {proj.grid.map((g) => (
-                    <div key={g.v} style={{ fontSize: 11, fontWeight: 700, color: "rgba(249,247,242,.5)", textAlign: "right", lineHeight: 1 }}>{g.v}</div>
+          <div className="step" key={`step-${step}`}>
+
+            {/* ---------- intro ---------- */}
+            {step === S.INTRO && (
+              <div className="pane">
+                <div className="badge">2-MINUTE ELIGIBILITY CHECK</div>
+                <h1 className="q-h1">
+                  <span className="serif">Result Oriented</span><br />
+                  Weight Management Plan
+                </h1>
+                <div className="shot shot-team" style={{ flex: 1, minHeight: 240, margin: "18px 0 2px" }}>
+                  <img src="/journey/entry-doctors.webp" alt="Dr. Archana Gupta and Dr. Siddharth Garg" style={{ objectPosition: "50% 0%" }} />
+                  <div className="team-tag" style={{ left: 10 }}>
+                    <b>Dr. Archana Gupta</b>
+                    <span>Senior Dietitian</span>
+                  </div>
+                  <div className="team-tag" style={{ right: 10 }}>
+                    <b>Dr. Siddharth Garg</b>
+                    <span>MD, Internal Medicine</span>
+                  </div>
+                </div>
+                <div className="trust">
+                  {["Expert-led"].map((t) => (
+                    <div className="trust-item" key={t}>
+                      <span className="trust-tick">{TICK}</span>{t}
+                    </div>
                   ))}
                 </div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <svg viewBox="0 0 320 160" preserveAspectRatio="none" role="img" aria-label="Projected weight over the coming months" style={{ width: "100%", height: 150, display: "block" }}>
-                    <defs>
-                      <linearGradient id="rvFill" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#C8D9A7" stopOpacity=".35" />
-                        <stop offset="100%" stopColor="#C8D9A7" stopOpacity="0" />
-                      </linearGradient>
-                    </defs>
-                    {proj.grid.map((g) => (
-                      <line key={g.v} x1="0" y1={g.y} x2="320" y2={g.y} stroke="rgba(249,247,242,.12)" strokeWidth="1" strokeDasharray="3 5" />
-                    ))}
-                    <path d={proj.area} fill="url(#rvFill)" />
-                    <path
-                      d={proj.line} fill="none" stroke="#C8D9A7" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"
-                      strokeDasharray="1000" vectorEffect="non-scaling-stroke" style={{ animation: "rvDraw 1.4s cubic-bezier(.2,.7,.2,1) both" }}
+                <div className="cta-wrap">
+                  <button type="button" className="cta cta-primary cta-3d" onClick={next}>
+                    Check your eligibility {ARROW}
+                  </button>
+                </div>
+
+              </div>
+            )}
+
+            {/* ---------- choice questions ---------- */}
+            {isChoice && question && (
+              <div className="pane">
+                <h2 className="q-h2" style={question.hint ? undefined : { marginBottom: 24 }}>{question.title}</h2>
+                {question.hint && <p className="q-hint">{question.hint}</p>}
+
+                <div
+                  className="opts"
+                  style={{
+                    gridTemplateColumns: question.multi ? "1fr 1fr" : "1fr",
+                    flex: question.multi ? 1 : "none",
+                    alignContent: question.multi ? "stretch" : "start",
+                  }}
+                >
+                  {question.options.map((label) => {
+                    const on = question.multi
+                      ? conds.includes(label)
+                      : answers[question.key] === label;
+                    return (
+                      <button
+                        type="button"
+                        key={label}
+                        className={`opt ${on ? "on" : ""}`}
+                        onClick={() => choose(question, label)}
+                        aria-pressed={on}
+                        style={{
+                          flexDirection: question.multi ? "column" : "row",
+                          alignItems: question.multi ? "flex-start" : "center",
+                          justifyContent: question.multi ? "space-between" : "flex-start",
+                          gap: question.multi ? 12 : 15,
+                          padding: question.multi ? "16px 14px" : "19px 20px",
+                        }}
+                      >
+                        <span
+                          className="opt-mark"
+                          style={{
+                            width: question.multi ? 30 : 22,
+                            height: question.multi ? 30 : 22,
+                            borderRadius: question.multi ? 7 : "50%",
+                            fontSize: question.multi ? 16 : 12,
+                          }}
+                        >
+                          {on ? TICK : ""}
+                        </span>
+                        <span
+                          className="opt-label"
+                          style={{
+                            fontSize: question.multi ? 16 : 17,
+                            color: on ? "#193231" : "rgba(28,43,34,.8)",
+                          }}
+                        >
+                          {label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {question.multi && !noneOnly && (
+                  <div style={{ marginTop: 14 }}>
+                    <input
+                      type="text"
+                      className="field"
+                      value={other}
+                      onChange={(e) => setOther(e.target.value)}
+                      placeholder="Something else? Type it here"
+                      aria-label="Other condition"
                     />
-                    {proj.pts.map((p) => (
-                      <circle key={p.x} cx={p.x} cy={p.y} r={p.last ? 6 : 4} fill={p.last ? "#C9A84C" : "#C8D9A7"} stroke="#193231" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-                    ))}
-                  </svg>
-                  <div style={{ display: "flex", justifyContent: "space-between", marginTop: 8 }}>
-                    {proj.pts.map((p) => (
-                      <div key={p.x} style={{ fontSize: 11, fontWeight: 800, lineHeight: 1, color: p.last ? "#C9A84C" : "rgba(249,247,242,.5)" }}>{p.label}</div>
+                  </div>
+                )}
+
+                {question.img && (
+                  <div className="shot" style={{ flex: 1, minHeight: 110, maxHeight: 190, marginTop: 20 }}>
+                    <img src={question.img} alt="" style={{ objectPosition: "center 30%" }} />
+                    <div
+                      className="shot-veil"
+                      style={{ background: "linear-gradient(100deg,rgba(25,50,49,.74),rgba(25,50,49,.06))" }}
+                    />
+                    <div className="shot-cap" style={{ inset: "auto auto 16px 18px", fontSize: question.captionSize ?? 20 }}>
+                      {question.caption}
+                    </div>
+                  </div>
+                )}
+
+                <div className="cta-wrap">
+                  <button
+                    type="button"
+                    className={`cta ${answered ? "cta-primary" : "cta-idle"}`}
+                    onClick={next}
+                    disabled={!answered}
+                    style={{ padding: 18, fontSize: 17 }}
+                  >
+                    {answered ? `Continue ${ARROW}` : "Pick one to continue"}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* ---------- height ---------- */}
+            {step === S.HEIGHT && (
+              <div className="pane">
+                <h2 className="q-h2" style={{ marginBottom: 28 }}>How tall are you?</h2>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+                  {[
+                    { label: "FEET", unit: "ft", value: ft, set: setFt, lo: 3, hi: 7 },
+                    { label: "INCHES", unit: "in", value: inch, set: setInch, lo: 0, hi: 11 },
+                  ].map((f) => (
+                    <div className="dial" key={f.label}>
+                      <div className="dial-label">{f.label}</div>
+                      <div className="dial-row">
+                        <button
+                          type="button" className="nub"
+                          style={{ width: 36, height: 36, fontSize: 20 }}
+                          onClick={() => f.set(Math.max(f.lo, f.value - 1))}
+                          aria-label={`Decrease ${f.label}`}
+                        >{MINUS}</button>
+                        <span className="dial-val">{f.value}</span>
+                        <button
+                          type="button" className="nub"
+                          style={{ width: 36, height: 36, fontSize: 20 }}
+                          onClick={() => f.set(Math.min(f.hi, f.value + 1))}
+                          aria-label={`Increase ${f.label}`}
+                        >+</button>
+                      </div>
+                      <div className="dial-unit">{f.unit}</div>
+                    </div>
+                  ))}
+                </div>
+                <div style={{ textAlign: "center", marginTop: 20, fontSize: 20, color: "rgba(28,43,34,.55)", fontWeight: 600 }}>
+                  That&apos;s {heightCm} cm
+                </div>
+                <div className="cta-wrap">
+                  <button type="button" className="cta cta-primary" onClick={next} style={{ padding: 18, fontSize: 17 }}>
+                    Continue {ARROW}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* ---------- weight ---------- */}
+            {step === S.WEIGHT && (
+              <div className="pane">
+                <h2 className="q-h2">And what do you weigh today?</h2>
+                <p className="q-hint" style={{ marginBottom: 30 }}>
+                  Roughly is fine.
+                </p>
+                <div className="dial" style={{ borderRadius: 26, padding: "30px 24px", textAlign: "center" }}>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 22 }}>
+                    <button
+                      type="button" className="nub"
+                      style={{ width: 46, height: 46, fontSize: 26 }}
+                      onClick={() => setWeight((w) => Math.max(40, w - 1))}
+                      aria-label="Decrease weight"
+                    >{MINUS}</button>
+                    <div>
+                      <span style={{ fontWeight: 800, fontSize: 60, color: "#C8D9A7", letterSpacing: "-.04em", lineHeight: 1 }}>
+                        {weight}
+                      </span>
+                      <span style={{ fontSize: 22, color: "#A8BEB7", fontWeight: 700, marginLeft: 6 }}>kg</span>
+                    </div>
+                    <button
+                      type="button" className="nub"
+                      style={{ width: 46, height: 46, fontSize: 26 }}
+                      onClick={() => setWeight((w) => Math.min(180, w + 1))}
+                      aria-label="Increase weight"
+                    >+</button>
+                  </div>
+                  <input
+                    type="range" min={40} max={180} value={weight}
+                    onChange={(e) => setWeight(Number(e.target.value))}
+                    style={{ width: "100%", accentColor: "#C8D9A7", marginTop: 24, cursor: "pointer" }}
+                    aria-label="Weight in kilograms"
+                  />
+                </div>
+                <div className="cta-wrap">
+                  <button type="button" className="cta cta-primary" onClick={next} style={{ padding: 18, fontSize: 17 }}>
+                    Continue {ARROW}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* ---------- loading ---------- */}
+            {step === S.LOADING && (
+              <div className="pane">
+                <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 18 }}>
+                  <div className="spin" />
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontWeight: 800, fontSize: 14.5, color: "#193231", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                      {LOAD_MSGS[Math.min(3, Math.floor(load / 26))]}
+                    </div>
+                    <div style={{ height: 3, borderRadius: 3, background: "rgba(28,43,34,.12)", marginTop: 6, overflow: "hidden" }}>
+                      <div style={{ height: "100%", width: `${load}%`, background: "#2D5A4E", transition: "width .12s linear" }} />
+                    </div>
+                  </div>
+                  <div style={{ fontWeight: 800, fontSize: 13, color: "rgba(28,43,34,.5)", flex: "none" }}>{load}%</div>
+                </div>
+
+                <div className="story" key={`st-${storyIdx}`}>
+                  <div style={{ position: "relative", flex: 1, minHeight: 250, background: "#22453c" }}>
+                    <img
+                      src={STORIES[storyIdx].img} alt={STORIES[storyIdx].name}
+                      style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "center 22%" }}
+                    />
+                    <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg,rgba(14,20,17,.1) 30%,rgba(14,20,17,.92))" }} />
+                    <div style={{ position: "absolute", inset: "auto 0 0 0", padding: "22px 24px" }}>
+                      <div style={{ display: "inline-flex", background: "rgba(200,217,167,.2)", border: "1px solid rgba(200,217,167,.5)", color: "#C8D9A7", borderRadius: 999, padding: "5px 12px", fontWeight: 800, fontSize: 10.5, letterSpacing: ".08em", marginBottom: 10 }}>
+                        {STORIES[storyIdx].result}
+                      </div>
+                      <div style={{ fontWeight: 800, fontSize: 19, color: "#F9F7F2", letterSpacing: "-.025em" }}>
+                        {STORIES[storyIdx].name}
+                      </div>
+                    </div>
+                  </div>
+                  <div style={{ padding: "18px 22px 20px" }}>
+                    {STORIES[storyIdx].quote && <p className="story-quote">{"\u201C" + STORIES[storyIdx].quote + "\u201D"}</p>}
+                  </div>
+                </div>
+
+                <div style={{ display: "flex", gap: 7, justifyContent: "center", marginTop: 18 }}>
+                  {STORIES.map((_, i) => (
+                    <div key={i} style={{ width: 7, height: 7, borderRadius: "50%", background: i === storyIdx ? "#2D5A4E" : "rgba(28,43,34,.18)", transition: "background .3s" }} />
+                  ))}
+                </div>
+                <p className="fine" style={{ marginTop: 14 }}>
+                  *Individual results vary. Names and results shown with member consent.
+                </p>
+              </div>
+            )}
+
+            {/* ---------- projection ---------- */}
+            {step === S.GRAPH && (
+              <div className="pane">
+                <div style={{ textAlign: "center" }}>
+                  <div style={{ fontSize: 16, color: "rgba(28,43,34,.6)", fontWeight: 600 }}>{months === 3 ? "Your goal" : "We can help you reach"}</div>
+                  <div style={{ fontWeight: 800, fontSize: "clamp(48px,13vw,68px)", color: "#2D5A4E", letterSpacing: "-.045em", lineHeight: 1, margin: "6px 0", animation: "fnPop .6s both" }}>
+                    {target} kg*
+                  </div>
+                  <div style={{ fontWeight: 800, fontSize: 19, color: "#193231" }}>by {targetDate}</div>
+                  <p style={{ fontSize: 15, lineHeight: 1.5, color: "rgba(28,43,34,.6)", margin: "14px 0 20px" }}>
+                    Modelled from your numbers.
+                  </p>
+                </div>
+
+                <div className="panel" style={{ padding: "20px 16px 14px" }}>
+                  <div style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
+                    <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "4px 0 10px", flex: "none" }}>
+                      {gridVals.map((y) => (
+                        <div key={y} style={{ fontSize: 11, fontWeight: 700, color: "rgba(28,43,34,.5)", textAlign: "right", lineHeight: 1 }}>{y}</div>
+                      ))}
+                    </div>
+                    <div
+                      ref={plotRef}
+                      onMouseMove={onHover}
+                      onMouseLeave={onLeave}
+                      onTouchStart={onHover}
+                      onTouchMove={onHover}
+                      onTouchEnd={onLeave}
+                      style={{ flex: 1, minWidth: 0, position: "relative", cursor: "crosshair", touchAction: "none" }}
+                    >
+                      {hover.on && (
+                        <>
+                          <div style={{ position: "absolute", top: 0, bottom: 34, left: `${hover.left}%`, width: 1, background: "rgba(45,90,78,.35)", pointerEvents: "none", zIndex: 1 }} />
+                          <div style={{ position: "absolute", top: hover.top, left: `${hover.left}%`, transform: "translate(-50%,-50%)", width: 13, height: 13, borderRadius: "50%", background: "#C9A84C", border: "2.5px solid #F9F7F2", boxShadow: "0 4px 12px rgba(25,50,49,.35)", pointerEvents: "none", zIndex: 2 }} />
+                          <div style={{ position: "absolute", top: hover.tipTop, left: `${hover.left}%`, transform: "translateX(-50%)", background: "#193231", color: "#F9F7F2", borderRadius: 12, padding: "8px 13px", whiteSpace: "nowrap", pointerEvents: "none", zIndex: 3, boxShadow: "0 12px 28px rgba(25,50,49,.35)" }}>
+                            <div style={{ fontWeight: 800, fontSize: 15, lineHeight: 1, color: "#C8D9A7" }}>{hover.kg} kg</div>
+                            <div style={{ fontSize: 11, fontWeight: 700, color: "#A8BEB7", marginTop: 3, letterSpacing: ".06em" }}>{hover.month}</div>
+                          </div>
+                        </>
+                      )}
+                      <svg viewBox="0 0 320 160" preserveAspectRatio="none" style={{ width: "100%", height: 150, display: "block" }} aria-label={`Projected weight over ${months} months`}>
+                        <defs>
+                          <linearGradient id="fnFill" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stopColor="#2D5A4E" stopOpacity=".22" />
+                            <stop offset="100%" stopColor="#2D5A4E" stopOpacity="0" />
+                          </linearGradient>
+                        </defs>
+                        {gridVals.map((v) => (
+                          <line key={v} x1="0" y1={Math.round(yFor(v))} x2="320" y2={Math.round(yFor(v))} stroke="rgba(28,43,34,.1)" strokeWidth="1" strokeDasharray="3 5" />
+                        ))}
+                        <path d={areaPath} fill="url(#fnFill)" />
+                        <path
+                          d={linePath} fill="none" stroke="#2D5A4E" strokeWidth="3"
+                          strokeLinecap="round" strokeLinejoin="round" strokeDasharray="1000"
+                          vectorEffect="non-scaling-stroke"
+                          style={{ animation: "fnDraw 1.4s cubic-bezier(.2,.7,.2,1) both" }}
+                        />
+                        {pts.map((p) => (
+                          <circle key={p.i} cx={p.x} cy={p.y} r={p.i === months ? 5.5 : 4} fill={p.i === months ? "#C9A84C" : "#2D5A4E"} stroke="#F9F7F2" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+                        ))}
+                      </svg>
+                      <div style={{ display: "flex", justifyContent: "space-between", marginTop: 8 }}>
+                        {pts.map((p) => (
+                          <div key={p.i} style={{ fontSize: 11, fontWeight: 800, color: p.i === nearIdx ? "#2D5A4E" : p.i === months ? "#193231" : "rgba(28,43,34,.45)", lineHeight: 1, whiteSpace: "nowrap", transition: "color .2s" }}>
+                            {p.label}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 14 }}>
+                  <div className="stat">
+                    <div className="stat-n" style={{ color: "#C8D9A7" }}>{lossKg} kg</div>
+                    <div className="stat-l">Projected loss*</div>
+                  </div>
+                  <div className="stat">
+                    <div className="stat-n" style={{ color: "#C9A84C" }}>{lossPct}%</div>
+                    <div className="stat-l">Of body weight*</div>
+                  </div>
+                </div>
+
+                <div className="cta-wrap" style={{ paddingTop: 22 }}>
+                  <button type="button" className="cta cta-primary cta-3d" onClick={next} style={{ padding: 18, fontSize: 17 }}>
+                    Get my insights {ARROW}
+                  </button>
+                </div>
+                <p className="fine" style={{ fontSize: 10.5, marginTop: 12 }}>
+                  *Individual results vary. Not a prediction or a guarantee of outcomes.
+                </p>
+              </div>
+            )}
+
+            {/* ---------- BMI ---------- */}
+            {step === S.BMI && (
+              <div className="pane">
+                <div style={{ textAlign: "center" }}>
+                  <div style={{ fontSize: 16, color: "rgba(28,43,34,.6)", fontWeight: 600 }}>Your BMI is</div>
+                  <div style={{ fontWeight: 800, fontSize: "clamp(56px,16vw,84px)", color: BANDS[bandIdx].color, letterSpacing: "-.05em", lineHeight: 1, margin: "2px 0", animation: "fnPop .6s both" }}>
+                    {bmi}
+                  </div>
+                  <p style={{ fontSize: 16, lineHeight: 1.5, color: "rgba(28,43,34,.7)", margin: "10px 0 24px" }}>
+                    You fall into the{" "}
+                    <span style={{ background: "rgba(201,168,76,.22)", color: "#8a6d18", fontWeight: 800, fontSize: 18, padding: "2px 9px", borderRadius: 6 }}>
+                      {BANDS[bandIdx].name.toLowerCase()}
+                    </span>{" "}
+                    range.
+                  </p>
+                </div>
+
+                <div className="panel" style={{ padding: "20px 18px", borderRadius: 22 }}>
+                  <div style={{ position: "relative", height: 20, marginBottom: 10 }}>
+                    <div style={{ position: "absolute", left: `${Math.round(bandPos * 10) / 10}%`, top: 0, transform: "translateX(-50%)", color: BANDS[bandIdx].color, fontSize: 15, lineHeight: 1, transition: "left .8s cubic-bezier(.2,.7,.2,1)" }}>
+                      {"\u25BC"}
+                    </div>
+                  </div>
+                  <div style={{ display: "flex", gap: 3 }}>
+                    {BANDS.map((b, i) => (
+                      <div key={b.name} style={{ flex: 1, textAlign: "center" }}>
+                        <div style={{ height: 9, background: b.color, borderRadius: 3, opacity: i === bandIdx ? 1 : 0.3 }} />
+                        <div style={{ fontSize: 10.5, fontWeight: 800, color: i === bandIdx ? "#193231" : "rgba(28,43,34,.45)", marginTop: 7 }}>{b.range}</div>
+                        <div style={{ fontSize: 9.5, color: "rgba(28,43,34,.5)", marginTop: 2, lineHeight: 1.2 }}>{b.name}</div>
+                      </div>
                     ))}
                   </div>
                 </div>
-              </div>
-            </div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 10, marginTop: 12 }}>
-              <div className="rv-card" style={{ padding: 16 }}>
-                <div style={{ fontWeight: 800, fontSize: 26, letterSpacing: "-.03em" }}>{MINUS}{proj.lossKg} kg</div>
-                <div style={{ fontSize: 12.5, fontWeight: 700, color: "rgba(25,50,49,.55)", marginTop: 2 }}>Projected loss*</div>
-              </div>
-              <div className="rv-card" style={{ padding: 16 }}>
-                <div style={{ fontWeight: 800, fontSize: 26, letterSpacing: "-.03em", color: "#A88A2E" }}>{proj.lossPct}%</div>
-                <div style={{ fontSize: 12.5, fontWeight: 700, color: "rgba(25,50,49,.55)", marginTop: 2 }}>Of body weight*</div>
-              </div>
-            </div>
-            <p className="rv-fine">*Individual results vary. Not a prediction or a guarantee of outcomes.</p>
-          </div>
-        </Screen>
-      )}
 
-      {step === "bmi" && (
-        <Screen key="bmi" foot={<GoButton onClick={() => go(bmiNum < MIN_BMI ? "noteligible" : "register")}>Unlock my plan</GoButton>}>
-          <div className="rv-step">
-            <div className="rv-eye" style={{ marginTop: 6, textAlign: "center" }}>Your BMI</div>
-            <div style={{ position: "relative", width: 300, height: 178, margin: "4px auto 0" }}>
-              <svg width="300" height="178" viewBox="0 0 300 178" role="img" aria-label={`BMI gauge: ${bmiNum.toFixed(1)}, ${BANDS[bandIdx][0]}`}>
-                {GAUGE.map((d, i) => (
-                  <path key={d} d={d} fill="none" stroke={BANDS[i][1]} strokeWidth="20" strokeLinecap="round" style={{ opacity: i === bandIdx ? 1 : 0.28 }} />
-                ))}
-                <g style={{ transformOrigin: "150px 150px", transition: "transform .9s cubic-bezier(.2,.7,.2,1)", transform: `rotate(${(gaugePos(bmiNum) * 1.8).toFixed(1)}deg)` }}>
-                  <line x1="150" y1="150" x2="58" y2="150" stroke="#193231" strokeWidth="5" strokeLinecap="round" />
-                </g>
-                <circle cx="150" cy="150" r="11" fill="#193231" />
-                <circle cx="150" cy="150" r="4" fill="#C9A84C" />
-              </svg>
-            </div>
-            <div style={{ textAlign: "center", marginTop: -4 }}>
-              <div style={{ fontWeight: 800, fontSize: 58, letterSpacing: "-.05em", lineHeight: 1, animation: "rvPop .6s both" }}>{bmiNum.toFixed(1)}</div>
-              <span className="rv-chip" style={{ marginTop: 10, background: BANDS[bandIdx][1], color: "#193231" }}>{BANDS[bandIdx][0]} range</span>
-            </div>
-            <div className="rv-dark rv-snowy" style={{ marginTop: 18, padding: 18 }}>
-              <div className="rv-eye" style={{ color: "#C8D9A7" }}>What this means for you</div>
-              <p style={{ margin: "10px 0 0", fontSize: 15, lineHeight: 1.5, fontWeight: 700 }}>{BAND_CONTENT[bandIdx][0]}</p>
-              <div style={{ marginTop: 12, display: "grid", gap: 8 }}>
-                {BAND_CONTENT[bandIdx][1].map((t) => (
-                  <div key={t} style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 12.5, lineHeight: 1.45, color: "#C8D9A7" }}>
-                    <span style={{ flex: "none", width: 18, height: 18, borderRadius: "50%", background: "rgba(201,168,76,.22)", color: "#C9A84C", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, fontWeight: 800 }}>{TICK}</span>
-                    {t}
+                <div className="panel-dark" style={{ marginTop: 14, padding: "18px 18px" }}>
+                  <div style={{ fontSize: 10.5, letterSpacing: ".14em", fontWeight: 800, color: "#C8D9A7", marginBottom: 10 }}>
+                    WHAT THIS MEANS FOR YOU
                   </div>
-                ))}
-              </div>
-            </div>
-            <p className="rv-fine" style={{ textAlign: "left" }}>
-              Asian-Indian cut-offs are lower than the scale shown {DASH} overweight starts at 23. Screening signal only, not a diagnosis.
-            </p>
-          </div>
-        </Screen>
-      )}
+                  <p style={{ margin: "0 0 12px", fontSize: 14.5, lineHeight: 1.5, color: "#F9F7F2", fontWeight: 600 }}>
+                    {BAND_CONTENT[bandIdx].lead}
+                  </p>
+                  <div style={{ display: "grid", gap: 7 }}>
+                    {[...BAND_CONTENT[bandIdx].points, ...flags].map((f) => (
+                      <div key={f} style={{ display: "flex", gap: 9, alignItems: "flex-start", fontSize: 12.5, lineHeight: 1.4, color: "#A8BEB7" }}>
+                        <span style={{ color: "#C9A84C", fontWeight: 800, flex: "none" }}>{"\u2022"}</span>{f}
+                      </div>
+                    ))}
+                  </div>
+                </div>
 
-      {step === "register" && (
-        <Screen
-          key="register"
-          foot={
-            <>
-              {canSubmit ? (
-                <GoButton onClick={submit} busy={sending}>{sending ? "Sending..." : "Unlock my plan"}</GoButton>
-              ) : (
-                <OffButton>Unlock my plan</OffButton>
-              )}
-              {sendError && <p className="rv-err" role="alert">{sendError}</p>}
-            </>
-          }
-        >
-          <div className="rv-step">
-            <div className="rv-eye" style={{ marginTop: 6 }}>Last step</div>
-            <h2 className="rv-h" style={{ marginTop: 6, fontSize: 34, lineHeight: 1.06, letterSpacing: "-.035em" }}>
-              Unlock your personalized weight management protocol
-            </h2>
-            <div style={{ marginTop: 18, display: "grid", gap: 12 }}>
-              <label style={{ display: "grid", gap: 6 }}>
-                <span className="rv-label">Your name</span>
-                <input type="text" className="rv-field" value={name} onChange={(e) => setName(e.target.value.slice(0, 80))} placeholder="Enter your name" autoComplete="name" />
-              </label>
-              <label style={{ display: "grid", gap: 6 }}>
-                <span className="rv-label">WhatsApp number</span>
-                <span className="rv-field" style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  <b style={{ fontSize: 16, color: "#193231" }}>+91</b>
-                  <span aria-hidden="true" style={{ width: 1, height: 24, background: "rgba(25,50,49,.15)" }} />
+                <p style={{ fontSize: 10.5, color: "rgba(28,43,34,.5)", margin: "10px 0 0", lineHeight: 1.5 }}>
+                  Asian-Indian cut-offs are lower than the scale shown {DASH} overweight starts
+                  at 23. Screening signal only, not a diagnosis.
+                </p>
+
+                <div className="cta-wrap" style={{ paddingTop: 20 }}>
+                  <button type="button" className="cta cta-primary cta-3d" onClick={() => (Number(bmi) < 27 ? setStep(S.NOT_ELIGIBLE) : next())} style={{ padding: 18, fontSize: 17 }}>
+                    Unlock my plan {ARROW}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* ---------- register ---------- */}
+            {step === S.REGISTER && (
+              <div className="pane">
+                <h2 className="q-h2" style={{ fontSize: "clamp(25px,6.4vw,33px)", margin: "0 0 22px" }}>
+                  Last step to unlock your weight-loss plan.
+                </h2>
+
+                <div style={{ display: "grid", gap: 11 }}>
                   <input
-                    type="tel" value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
-                    placeholder="10-digit number" inputMode="numeric" autoComplete="tel-national" maxLength={10}
-                    style={{ flex: 1, minWidth: 0, border: 0, outline: "none", background: "transparent", font: "inherit", fontSize: 16, color: "#193231", padding: "16px 0" }}
+                    type="text" className="field" value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Enter your name" autoComplete="name"
+                    style={{ padding: "18px 20px", fontSize: 16.5 }}
+                    aria-label="Your name"
                   />
-                </span>
-              </label>
-            </div>
-            <p style={{ fontSize: 12, lineHeight: 1.5, color: "rgba(25,50,49,.6)", margin: "10px 0 12px" }}>
-              We use your details and answers only so our expert can call you. We never sell your data.
-            </p>
-            <div style={{ display: "grid", gap: 10 }}>
-              <label className="rv-check">
-                <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-                <span>
-                  I{"\u2019"}m 18+, agree to be contacted and accept the{" "}
-                  <a href="/medical-assessment/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a> and Terms.
-                </span>
-              </label>
-              <label className="rv-check">
-                <input type="checkbox" checked={mkt} onChange={(e) => setMkt(e.target.checked)} />
-                <span>Send me health tips and offers on WhatsApp <span style={{ opacity: 0.65 }}>(optional)</span>.</span>
-              </label>
-            </div>
-            <div className="rv-card" style={{ marginTop: 16, padding: 14, display: "flex", alignItems: "center", gap: 12 }}>
-              <div style={{ display: "flex", flex: "none" }}>
-                {PANEL.map((src, i) => (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    key={src} src={src} alt=""
-                    style={{ width: 44, height: 44, borderRadius: "50%", objectFit: "cover", objectPosition: "center 15%", border: "3px solid #fff", marginLeft: i ? -14 : 0 }}
-                  />
-                ))}
+                  <div style={{ display: "flex", gap: 10 }}>
+                    <div style={{ background: "#fff", border: "1.5px solid rgba(28,43,34,.14)", borderRadius: 16, padding: "18px 16px", fontSize: 16.5, fontWeight: 700, color: "#193231", flex: "none" }}>
+                      +91
+                    </div>
+                    <input
+                      type="tel" className="field" value={phone}
+                      onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
+                      placeholder="WhatsApp number" inputMode="numeric" maxLength={10}
+                      autoComplete="tel-national"
+                      style={{ flex: 1, minWidth: 0, padding: "18px 20px", fontSize: 16.5 }}
+                      aria-label="WhatsApp number"
+                    />
+                  </div>
+                </div>
+
+                {/* What we collect and why, in plain words, next to the form rather
+                   than behind a link. DPDP expects the notice at the point of collection. */}
+                <p style={{ fontSize: 12, lineHeight: 1.5, color: "rgba(28,43,34,.6)", margin: "4px 0 10px" }}>
+                  We use your details and answers only so our expert can call you. We never sell your data.
+                </p>
+
+                <label className="consent">
+                  <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+                  <span>
+                    I&apos;m 18+, agree to be contacted and accept the{" "}
+                    <a href="/medical-assessment/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+                    {" and "}
+                    <a href="/users/terms" target="_blank" rel="noopener noreferrer">Terms</a>.
+                  </span>
+                </label>
+
+                <label className="consent" style={{ marginTop: 8 }}>
+                  <input type="checkbox" checked={marketingConsent} onChange={(e) => setMarketingConsent(e.target.checked)} />
+                  <span>
+                    Send me health tips and offers on WhatsApp <span style={{ opacity: .65 }}>(optional)</span>.
+                  </span>
+                </label>
+
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 9, flex: 1, minHeight: 130, maxHeight: 190, marginTop: 16 }}>
+                  {DOCTORS.map((d) => (
+                    <div key={d.name} style={{ position: "relative", borderRadius: 18, overflow: "hidden", boxShadow: "0 14px 34px rgba(25,50,49,.18)" }}>
+                      <img src={d.img} alt={d.name} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "center 12%" }} />
+                      <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg,rgba(14,20,17,.05) 40%,rgba(14,20,17,.88))" }} />
+                      <div style={{ position: "absolute", inset: "auto 0 0 0", padding: "10px 11px" }}>
+                        <div style={{ fontWeight: 800, fontSize: 12.5, color: "#F9F7F2", lineHeight: 1.2 }}>{d.name}</div>
+                        <div style={{ fontSize: 10, color: "#C8D9A7", fontWeight: 700, marginTop: 2, lineHeight: 1.2 }}>{d.role}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div style={{ marginTop: 16 }}>
+                  <div style={{ fontSize: 10.5, letterSpacing: ".12em", fontWeight: 800, color: "rgba(28,43,34,.45)", textAlign: "center", marginBottom: 10 }}>
+                    PARTNERED WITH RENOWNED COMPANIES
+                  </div>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 20, flexWrap: "wrap" }}>
+                    {PARTNERS.map((p) => p.logo ? (
+                      <img
+                        key={p.name}
+                        src={p.logo}
+                        alt={p.name}
+                        title={p.note}
+                        style={{ height: 36, width: "auto", objectFit: "contain" }}
+                      />
+                    ) : (
+                      <span key={p.name} title={p.note} aria-label={p.name} style={{ fontWeight: 800, fontSize: 26, lineHeight: 1, letterSpacing: "-.02em", whiteSpace: "nowrap" }}>
+                        <span style={{ color: "#16B5C4" }}>mr</span><span style={{ color: "#2E6FB0" }}>med</span><span style={{ color: "#16B5C4" }}>.in</span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {sendError && <p className="err">{sendError}</p>}
+
+                <div className="cta-wrap" style={{ paddingTop: 20 }}>
+                  <button
+                    type="button"
+                    className={`cta ${canSubmit && !sending ? "cta-primary" : "cta-idle"}`}
+                    onClick={submit}
+                    disabled={!canSubmit || sending}
+                  >
+                    {sending ? "Sending..." : `Unlock my plan ${ARROW}`}
+                  </button>
+                </div>
+
               </div>
-              <div style={{ minWidth: 0 }}>
-                <b style={{ display: "block", fontSize: 14, lineHeight: 1.3 }}>Doctors and dietitians on our panel</b>
-                <span style={{ display: "block", fontSize: 12, color: "rgba(25,50,49,.6)", marginTop: 2 }}>look at every plan before it starts.</span>
+            )}
+
+            {/* ---------- not eligible (BMI under 27) ---------- */}
+            {step === S.NOT_ELIGIBLE && (
+              <div className="pane" style={{ justifyContent: "center", textAlign: "center" }}>
+                <div style={{ width: 84, height: 84, borderRadius: "50%", background: "rgba(28,43,34,.08)", color: "#193231", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 40, fontWeight: 800, margin: "0 auto 26px" }}>
+                  !
+                </div>
+                <h2 style={{ fontWeight: 800, fontSize: "clamp(26px,7vw,36px)", letterSpacing: "-.03em", lineHeight: 1.1, margin: "0 0 14px", color: "#193231" }}>
+                  You are not eligible for this programme
+                </h2>
+                <p style={{ fontSize: 17, lineHeight: 1.55, color: "rgba(28,43,34,.75)", margin: "0 0 10px" }}>
+                  Our programme is for people with a BMI of 27 or above. Your BMI is {bmi}.
+                </p>
+                <p style={{ fontSize: 15, lineHeight: 1.55, color: "rgba(28,43,34,.6)", margin: "0 0 30px" }}>
+                  If you filled in your height or weight wrongly, please refill the form.
+                </p>
+                <div className="cta-wrap">
+                  <button type="button" className="cta cta-primary" onClick={restart} style={{ padding: 18, fontSize: 17 }}>
+                    Refill the form {ARROW}
+                  </button>
+                </div>
               </div>
-            </div>
-            <div style={{ marginTop: 16, textAlign: "center" }}>
-              <div className="rv-eye" style={{ color: "rgba(25,50,49,.45)", fontSize: 10.5 }}>Partnered with renowned companies</div>
-              <div style={{ marginTop: 10, display: "flex", alignItems: "center", justifyContent: "center", gap: 18, flexWrap: "wrap" }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/lp-assets/logo-redcliffe.png" alt="Redcliffe Labs" style={{ height: 32, width: "auto", objectFit: "contain" }} />
-                <span role="img" aria-label="MrMed" style={{ fontWeight: 800, fontSize: 24, lineHeight: 1, letterSpacing: "-.02em", whiteSpace: "nowrap" }}>
-                  <span style={{ color: "#16B5C4" }}>mr</span>
-                  <span style={{ color: "#2E6FB0" }}>med</span>
-                  <span style={{ color: "#16B5C4" }}>.in</span>
-                </span>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/lp-assets/logo-cult.png" alt="Cult.fit" style={{ height: 32, width: "auto", objectFit: "contain" }} />
+            )}
+
+            {/* ---------- done ---------- */}
+            {step === S.DONE && (
+              <div className="pane" style={{ justifyContent: "center", textAlign: "center" }}>
+                <div style={{ width: 84, height: 84, borderRadius: "50%", background: "#193231", color: "#C8D9A7", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 38, margin: "0 auto 26px", boxShadow: "0 20px 46px rgba(25,50,49,.3)", animation: "fnPop .5s both" }}>
+                  {TICK}
+                </div>
+                <h2 style={{ fontWeight: 800, fontSize: "clamp(30px,8.5vw,44px)", letterSpacing: "-.035em", lineHeight: 1.04, margin: "0 0 14px", color: "#193231" }}>
+                  You&apos;re in, <span className="serif">{firstName}.</span>
+                </h2>
+                <p style={{ fontSize: 18, lineHeight: 1.5, color: "rgba(28,43,34,.62)", margin: "0 0 34px" }}>
+                  We&apos;ll message you on WhatsApp within 24 hours.
+                </p>
+                <button type="button" className="cta cta-primary" onClick={restart} style={{ background: "transparent", color: "rgba(28,43,34,.45)", boxShadow: "none", fontSize: 14.5, padding: 0, marginTop: 4 }}>
+                  Start over
+                </button>
               </div>
-            </div>
+            )}
+
           </div>
-        </Screen>
-      )}
-
-      {step === "noteligible" && (
-        <Screen key="noteligible" foot={<GoButton onClick={restart}>Refill the form</GoButton>}>
-          <div className="rv-step" style={{ textAlign: "center", paddingTop: 40 }}>
-            <div
-              aria-hidden="true"
-              style={{
-                width: 96, height: 96, borderRadius: "50%", margin: "0 auto", background: "#fff", border: "1px solid rgba(25,50,49,.1)",
-                boxShadow: "0 14px 34px rgba(25,50,49,.08)", display: "flex", alignItems: "center", justifyContent: "center",
-                fontSize: 42, fontWeight: 800, color: "#A88A2E",
-              }}
-            >
-              !
-            </div>
-            <h2 className="rv-h" style={{ marginTop: 24 }}>You are not eligible for this programme</h2>
-            <p className="rv-p" style={{ fontSize: 16 }}>Our programme is for people with a BMI of {MIN_BMI} or above. Your BMI is {bmiNum.toFixed(1)}.</p>
-            <p className="rv-p">If you filled in your height or weight wrongly, please refill the form.</p>
-          </div>
-        </Screen>
-      )}
-
-      {step === "sent" && (
-        <Screen key="sent">
-          <div className="rv-step" style={{ textAlign: "center", paddingTop: 14 }}>
-            <h1 className="rv-h" style={{ marginTop: 28, fontSize: 32, lineHeight: 1.08 }}>
-              You are in, <span className="rv-serif" style={{ color: "#2D5A4E" }}>{firstName}.</span>
-            </h1>
-            <p className="rv-p" style={{ fontSize: 16 }}>We will message you on WhatsApp within 24 hours.</p>
-          </div>
-        </Screen>
-      )}
-    </div>
-  );
-}
-
-/* ---------- small pieces ---------- */
-
-function NameTag({ name, role, right = false }: { name: string; role: string; right?: boolean }) {
-  return (
-    <div
-      style={{
-        padding: "7px 11px", borderRadius: 14, background: "rgba(14,28,26,.6)", border: "1px solid rgba(200,217,167,.35)",
-        backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)", textAlign: right ? "right" : "left",
-      }}
-    >
-      <b style={{ display: "block", fontSize: 12.5, color: "#F9F7F2" }}>{name}</b>
-      <span style={{ display: "block", fontSize: 10.5, fontWeight: 700, color: "#C8D9A7" }}>{role}</span>
-    </div>
-  );
-}
-
-function Banner({ img, caption, size }: { img: string; caption: string; size: number }) {
-  return (
-    <div style={{ position: "relative", height: 160, borderRadius: 22, overflow: "hidden", background: "#22453C" }}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={img} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "center 30%" }} />
-      <div style={{ position: "absolute", inset: 0, background: "linear-gradient(100deg, rgba(25,50,49,.82), rgba(25,50,49,.05) 75%)" }} />
-      <div className="rv-serif" style={{ position: "absolute", left: 18, bottom: 14, fontSize: size, color: "#C8D9A7" }}>{caption}</div>
-    </div>
-  );
-}
-
-function QHead({ n, left, title, hint }: { n: number; left: string; title: string; hint?: string }) {
-  return (
-    <>
-      <div style={{ marginTop: 14, display: "flex", alignItems: "baseline", gap: 10 }}>
-        <span className="rv-serif" style={{ fontSize: 40, lineHeight: 1, color: "#C9A84C" }}>0{n}</span>
-        <span className="rv-eye">of 04 {MID} {left}</span>
+        </div>
       </div>
-      <h2 className="rv-h" style={{ marginTop: 6 }}>{title}</h2>
-      {hint && <p className="rv-p">{hint}</p>}
-    </>
-  );
-}
-
-function Stepper({ label, what, onDown, onUp }: { label: string; what: string; onDown: () => void; onUp: () => void }) {
-  return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-      <button type="button" className="rv-nub" onClick={onDown} aria-label={`Decrease ${what}`}>{MINUS}</button>
-      <span style={{ textAlign: "center", fontSize: 12, fontWeight: 800, letterSpacing: ".12em", color: "rgba(25,50,49,.55)" }}>{label}</span>
-      <button type="button" className="rv-nub" onClick={onUp} aria-label={`Increase ${what}`}>+</button>
     </div>
   );
 }
