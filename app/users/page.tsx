@@ -109,49 +109,43 @@ const BANDS = [
   { name: "Extreme", range: "40+", color: "#C85A42" },
 ];
 
-/* Content is written per band. The headline, the explanation and the bullets
-   all change with the result - a generic paragraph under a specific number
-   reads as boilerplate and undercuts the rest of the screen. */
-/* Content is written per band. Kept deliberately short - this sits at the
-   end of a six-step funnel, and a wall of text is where people leave. */
+/* Content is written per band and matches the /medical-assessment BMI
+   screen: a headline, then the points under it (the first point is the
+   band's explanation line). Kept deliberately short - this sits at the end
+   of a six-step funnel, and a wall of text is where people leave. */
 const BAND_CONTENT = [
   {
     lead: "A low BMI needs a health expert to look at why first.",
-    body: "Weight loss is not the goal here. Thyroid, absorption and nutrition come first.",
     points: [
-      "A GLP-1 protocol would not be appropriate.",
+      "Weight loss is not the goal here. Thyroid, absorption and nutrition come first.",
       "The panel still checks thyroid, iron and hormones.",
     ],
   },
   {
     lead: "You are in the normal range, but where fat sits matters more than the number.",
-    body: "A normal BMI can still hide visceral fat, which is what drives insulin resistance.",
     points: [
-      "Waist size tells a health expert more than BMI here.",
+      "A normal BMI can still hide visceral fat, which is what drives insulin resistance.",
       "The panel reads insulin, HbA1c and lipids directly.",
     ],
   },
   {
     lead: "This range is linked to early insulin resistance and a slowing metabolism.",
-    body: "It is also the window where intervention works best, while the changes are still reversible.",
     points: [
-      "Eligibility usually needs BMI 27+ with a related condition.",
-      "Your health expert decides that from the panel, not from BMI.",
+      "It is also the window where intervention works best, while the changes are still reversible.",
+      "Your health expert decides your eligibility from your blood panel, not from BMI alone.",
     ],
   },
   {
     lead: "At this range weight is likely affecting other systems already.",
-    body: "Blood pressure, liver markers and glucose are often affected before symptoms show.",
     points: [
-      "BMI 30+ is the usual threshold a health expert considers.",
+      "Blood pressure, liver markers and glucose are often affected before symptoms show.",
       "Any prescription still depends on your panel and history.",
     ],
   },
   {
     lead: "This range carries significant metabolic risk.",
-    body: "Weight at this level rarely acts alone. Supervised care with regular review is essential.",
     points: [
-      "An endocrinologist reviews your case first.",
+      "Weight at this level rarely acts alone. Supervised care with regular review is essential.",
       "Existing medication is accounted for before anything starts.",
     ],
   },
@@ -988,11 +982,8 @@ export default function UsersFunnel() {
                 <div style={{ fontSize: 10.5, letterSpacing: ".14em", fontWeight: 800, color: "#C8D9A7", marginBottom: 10 }}>
                   WHAT THIS MEANS FOR YOU
                 </div>
-                <p style={{ margin: "0 0 10px", fontSize: 14.5, lineHeight: 1.5, color: "#F9F7F2", fontWeight: 600 }}>
+                <p style={{ margin: "0 0 12px", fontSize: 14.5, lineHeight: 1.5, color: "#F9F7F2", fontWeight: 600 }}>
                   {BAND_CONTENT[bandIdx].lead}
-                </p>
-                <p style={{ margin: "0 0 14px", fontSize: 13, lineHeight: 1.55, color: "#A8BEB7" }}>
-                  {BAND_CONTENT[bandIdx].body}
                 </p>
                 <div style={{ display: "grid", gap: 7 }}>
                   {[...BAND_CONTENT[bandIdx].points, ...flags].map((f) => (
