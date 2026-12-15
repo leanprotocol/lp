@@ -12,6 +12,10 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   explainer,
+  proof,
+  featuredStory,
+  RESULTS_DISCLAIMER,
+  proofNote,
   stories,
   storiesNote,
   experts,
@@ -26,6 +30,74 @@ import {
 } from "@/content/care-plans";
 import { Reveal } from "@/components/campaign/reveal";
 import styles from "@/components/campaign/campaign.module.css";
+
+// ---------- Metrics (copy of ProofSection in components/campaign/proof-sections.tsx) ----------
+export function CareProofSection() {
+  return (
+    <section className="bg-[#0E0E0F] px-4 py-[46px] md:px-7 md:py-[90px]">
+      <div className="mx-auto max-w-[1360px]">
+        <h2 className="mb-6 max-w-[24ch] text-[26px] font-extrabold leading-[1.12] tracking-[-0.03em] text-[#F9F7F2] md:mb-11 md:text-[clamp(28px,3.8vw,54px)] md:leading-[1.04] md:tracking-[-0.035em]">
+          Thousands have transformed with Lean Protocol.{" "}
+          <span className="font-serif-accent italic text-[#C8D9A7]">It{"\u2019"}s your turn.</span>
+        </h2>
+        <div className="grid grid-cols-2 gap-[11px] md:grid-cols-[repeat(auto-fit,minmax(min(210px,100%),1fr))] md:gap-[18px]">
+          {proof.map((p, i) => (
+            <Reveal key={p.label} delay={i * 70}>
+              <div className="min-w-0 rounded-[18px] border border-[rgba(249,247,242,0.1)] bg-gradient-to-br from-[#1a1a1c] to-[#0E0E0F] px-4 py-5 md:rounded-[24px] md:px-6 md:py-7 md:shadow-[inset_0_1px_0_rgba(249,247,242,0.08)]">
+                <div className="text-[30px] font-extrabold leading-none tracking-[-0.03em] text-[#C8D9A7] md:text-[clamp(34px,3.6vw,50px)]">
+                  {p.value}
+                </div>
+                <div className="mt-2 text-[12.5px] font-bold leading-snug text-[#A8BEB7] md:mt-2.5 md:text-[14.5px]">
+                  {p.label}
+                </div>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+        <div className="mt-4 md:mt-[22px] md:grid md:items-stretch md:grid-cols-[repeat(auto-fit,minmax(min(340px,100%),1fr))] md:gap-[22px]">
+          <div className="relative h-[280px] overflow-hidden rounded-[22px] md:h-auto md:min-h-[300px] md:rounded-[26px] md:shadow-[0_26px_60px_rgba(0,0,0,0.4)]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={featuredStory.imageMobile}
+              alt="Atreyee's transformation, before and after"
+              loading="lazy"
+              className="absolute inset-0 h-full w-full object-cover md:hidden"
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={featuredStory.image}
+              alt="Atreyee's transformation, before and after"
+              loading="lazy"
+              className="absolute inset-0 hidden h-full w-full object-cover md:block"
+            />
+          </div>
+          <div className="mt-3 flex flex-col justify-center rounded-[22px] bg-[#193231] px-5 py-6 md:mt-0 md:rounded-[26px] md:px-8 md:py-[34px]">
+            <div className="mb-[15px] inline-flex self-start rounded-full border border-[rgba(200,217,167,0.45)] bg-[rgba(200,217,167,0.16)] px-[15px] py-[7px] text-[12.5px] font-extrabold text-[#C8D9A7] md:mb-5 md:px-[18px] md:py-2 md:text-[13.5px]">
+              {featuredStory.badge}
+            </div>
+            <p className="mb-[15px] text-[16px] leading-relaxed text-[#F9F7F2] md:mb-5 md:text-[clamp(17px,1.7vw,22px)]">
+              {featuredStory.quote}
+            </p>
+            <div className="font-serif-accent text-[19px] italic text-[#C9A84C] md:text-[21px]">
+              {featuredStory.name}
+            </div>
+          </div>
+        </div>
+        <div className="mt-7 hidden justify-center md:flex md:mt-[34px]">
+          <a
+            href="#plans"
+            className="rounded-full bg-[#C8D9A7] px-10 py-[17px] text-[16.5px] font-extrabold text-[#193231] transition-colors hover:bg-white"
+          >
+            Start your journey with us
+          </a>
+        </div>
+        <p className="mt-[18px] text-[11px] leading-relaxed text-[rgba(168,190,183,0.55)] md:mt-[26px] md:text-[11.5px]">
+          {proofNote} {RESULTS_DISCLAIMER}
+        </p>
+      </div>
+    </section>
+  );
+}
 
 // ---------- Step explainer ----------
 export function ExplainerSection() {

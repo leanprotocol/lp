@@ -25,6 +25,7 @@ import { CARE_PLAN_TYPE, careKeyOf, tiles } from "@/content/care-plans";
 import { CareHero, type DbPlan, type CareSelection } from "./care-hero";
 import { CareHow } from "./care-how";
 import {
+  CareProofSection,
   ExplainerSection,
   StoriesSection,
   ExpertsSection,
@@ -139,6 +140,7 @@ export function CarePlansPage({ initialPlans }: CarePlansPageProps) {
       />
 
       <PressStrip />
+      <CareProofSection />
       <CareHow />
       <ExplainerSection />
       <StoriesSection />

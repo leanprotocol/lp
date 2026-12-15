@@ -146,6 +146,13 @@ export const terms: { text: string; link?: { label: string; href: string } }[] =
 export const disclaimer =
   "Medicines are prescribed solely by a licensed medical practitioner, based on their assessment. Medicine or nutraceuticals might or might not be prescribed. Individual results vary. This programme is not a substitute for medical diagnosis or treatment.";
 
+// ---- Metrics (same section as the pro page) ----
+// The figures and the featured story come from the GLP-1 programme
+// (content/campaign.ts), so a visible note says so, as on the stories section.
+export { proof, featuredStory, RESULTS_DISCLAIMER } from "@/content/campaign";
+export const proofNote =
+  "Figures and the featured story are from members of our GLP-1 programme.";
+
 // ---- How it works (scroll-driven step cards) ----
 export const how = {
   kicker: "HOW WE DO IT",
