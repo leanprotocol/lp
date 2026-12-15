@@ -13,7 +13,7 @@
    page; its frame steps aside for this page (see the .ma-page rule there).
 
    Step order:
-     0 intro | 1 reason | 2 target | 3 height | 4 weight
+     0 intro | 1 target | 2 reason | 3 height | 4 weight
      5 timing | 6 loading | 7 projection | 8 BMI
      9 register | 10 done (fallback) | 11 not eligible (BMI under 27)
 
@@ -30,10 +30,9 @@ const ARROW = "\u2192";
 const TICK = "\u2713";
 const MINUS = "\u2212";
 const DASH = "\u2014";
-const APPROX = "\u2248";
 
 const S = {
-  INTRO: 0, REASON: 1, TARGET: 2, HEIGHT: 3, WEIGHT: 4,
+  INTRO: 0, TARGET: 1, REASON: 2, HEIGHT: 3, WEIGHT: 4,
   TIMING: 5, LOADING: 6, GRAPH: 7, BMI: 8,
   REGISTER: 9, DONE: 10, NOT_ELIGIBLE: 11,
 } as const;
@@ -62,6 +61,13 @@ type Question = {
 
 const QUESTIONS: Question[] = [
   {
+    step: S.TARGET, key: "target",
+    title: "How much are you planning to lose?",
+    multi: false,
+    options: ["2-5 kg", "5-10 kg", "10 kg or more"],
+    img: "/journey/journey5.webp", caption: "Real outcomes", captionSize: 30,
+  },
+  {
     step: S.REASON, key: "reason",
     title: "What is your main reason for losing fat?",
     multi: false,
@@ -73,30 +79,20 @@ const QUESTIONS: Question[] = [
     img: "/journey/journey4.webp", caption: "Your why comes first",
   },
   {
-    step: S.TARGET, key: "target",
-    title: "How much are you planning to lose?",
-    multi: false,
-    options: ["2-5 kg", "5-10 kg", "10 kg or more"],
-    img: "/journey/journey5.webp", caption: "Real outcomes", captionSize: 30,
-  },
-  {
     step: S.TIMING, key: "timing",
     title: "When would you like to begin?",
     multi: false,
     options: ["As soon as possible", "Within one month", "Not sure yet"],
-    img: "/journey/journey1.webp", caption: "Home visit",
   },
 ];
 
+/* Loading-screen testimonials. kg is shown large as the highlight; period
+   sits under it. No quotes: the result carries the card. */
 const STORIES = [
-  { name: "Shantam, 29", result: "Lost 15.5 kg in 6 months*", img: "/testimonials/shantam.webp",
-    quote: "" },
-  { name: "Atreyee, 28", result: "Lost 6 kg*", img: "/before-after/atreyee-before-after.jpeg",
-    quote: "My wedding approached and I lost more than I thought I would." },
-  { name: "Rohit, 39", result: "Lost 9.1 kg in 15 weeks*", img: "/testimonials/rohit.webp",
-    quote: "They fixed my protein before they touched anything else." },
-  { name: "Neema, 46", result: "Lost 10.8 kg in 4 months*", img: "/testimonials/neema.webp",
-    quote: "At 46 I thought it was too late. The plan proved me wrong." },
+  { name: "Shantam, 29", kg: "15.5", period: "in 6 months", img: "/testimonials/shantam.webp" },
+  { name: "Atreyee, 28", kg: "20", period: "in 6 months", img: "/before-after/atreyee-before-after.jpeg" },
+  { name: "Rohit, 39", kg: "9.1", period: "in 15 weeks", img: "/testimonials/rohit.webp" },
+  { name: "Neema, 46", kg: "10.8", period: "in 4 months", img: "/testimonials/neema.webp" },
 ];
 
 const DOCTORS = [
@@ -346,14 +342,11 @@ export default function MedicalAssessmentFunnel() {
     : false;
 
   const qNumByStep: Record<number, number> = {
-    [S.REASON]: 1, [S.TARGET]: 2, [S.HEIGHT]: 3,
+    [S.TARGET]: 1, [S.REASON]: 2, [S.HEIGHT]: 3,
     [S.WEIGHT]: 4, [S.TIMING]: 5,
   };
   const qNum = qNumByStep[step] || 1;
-  const showBar = step >= S.REASON && step <= S.TIMING;
-  const timeLeft = step <= S.TARGET ? `${APPROX} 90 sec left`
-    : step <= S.WEIGHT ? `${APPROX} 60 sec left`
-    : `${APPROX} 30 sec left`;
+  const showBar = step >= S.TARGET && step <= S.TIMING;
 
   const phoneDigits = phone.replace(/\D/g, "");
   const canSubmit = name.trim().length > 0 && /^[6-9]\d{9}$/.test(phoneDigits) && consent;
@@ -548,7 +541,6 @@ export default function MedicalAssessmentFunnel() {
               </div>
               <div className="prog-meta">
                 <span>QUESTION 0{qNum} OF 05</span>
-                <span style={{ letterSpacing: ".04em" }}>{timeLeft}</span>
               </div>
             </div>
           )}
@@ -575,7 +567,7 @@ export default function MedicalAssessmentFunnel() {
                   </div>
                 </div>
                 <div className="trust">
-                  {["Expert-led"].map((t) => (
+                  {["Personalised weight management plan", "At-home blood test", "Expert-led"].map((t) => (
                     <div className="trust-item" key={t}>
                       <span className="trust-tick">{TICK}</span>{t}
                     </div>
@@ -795,17 +787,23 @@ export default function MedicalAssessmentFunnel() {
                       style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "center 22%" }}
                     />
                     <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg,rgba(14,20,17,.1) 30%,rgba(14,20,17,.92))" }} />
-                    <div style={{ position: "absolute", inset: "auto 0 0 0", padding: "22px 24px" }}>
-                      <div style={{ display: "inline-flex", background: "rgba(200,217,167,.2)", border: "1px solid rgba(200,217,167,.5)", color: "#C8D9A7", borderRadius: 999, padding: "5px 12px", fontWeight: 800, fontSize: 10.5, letterSpacing: ".08em", marginBottom: 10 }}>
-                        {STORIES[storyIdx].result}
-                      </div>
-                      <div style={{ fontWeight: 800, fontSize: 19, color: "#F9F7F2", letterSpacing: "-.025em" }}>
+                    <div style={{ position: "absolute", inset: "auto 0 0 0", padding: "22px 22px 24px" }}>
+                      <div style={{ fontWeight: 800, fontSize: 18, color: "#F9F7F2", letterSpacing: "-.02em", marginBottom: 10 }}>
                         {STORIES[storyIdx].name}
                       </div>
+                      <div style={{ display: "inline-flex", alignItems: "baseline", gap: 9, background: "#C8D9A7", color: "#193231", borderRadius: 16, padding: "10px 18px 11px", boxShadow: "0 14px 34px rgba(0,0,0,.32)" }}>
+                        <span style={{ fontWeight: 800, fontSize: 13, letterSpacing: ".1em" }}>LOST</span>
+                        <span style={{ fontWeight: 800, fontSize: 38, letterSpacing: "-.04em", lineHeight: 1 }}>
+                          {STORIES[storyIdx].kg}
+                          <span style={{ fontSize: 22, letterSpacing: "-.02em", marginLeft: 4 }}>kg*</span>
+                        </span>
+                      </div>
+                      {STORIES[storyIdx].period && (
+                        <div style={{ fontWeight: 700, fontSize: 15, color: "#C8D9A7", marginTop: 9 }}>
+                          {STORIES[storyIdx].period}
+                        </div>
+                      )}
                     </div>
-                  </div>
-                  <div style={{ padding: "18px 22px 20px" }}>
-                    {STORIES[storyIdx].quote && <p className="story-quote">{"\u201C" + STORIES[storyIdx].quote + "\u201D"}</p>}
                   </div>
                 </div>
 
