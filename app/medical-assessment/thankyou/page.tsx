@@ -1,7 +1,7 @@
 "use client";
 
 /* /medical-assessment/thankyou - the screens after the sign-up form:
-   journey map -> offer (4-minute timer) -> booked / "you are in".
+   journey (./journey.tsx) -> offer (4-minute timer) -> booked / "you are in".
    Copy and price live in content/medical-assessment.ts.
 
    WHY THIS IS A /thankyou URL. Meta classifies this domain as a health and
@@ -28,9 +28,12 @@ import {
   AFTER, APP_URL, BLOOD_TESTS, NEXT_STEPS, OFFER_AMOUNT_INR, OFFER_DISCOUNT_INR, OFFER_PCT_LABEL, OFFER_SECONDS,
   PACK, PACK_TOTAL_INR, TERMS,
 } from "../../../content/medical-assessment";
+import { JourneyScreen } from "./journey";
 
 const KEY = "lp_ma";
-type Stored = { name?: string; fullName?: string; phone?: string; fired?: boolean };
+/* goal: the answer to "How much are you planning to lose?" ("5-10 kg"),
+   shown on the journey screen. */
+type Stored = { name?: string; fullName?: string; phone?: string; goal?: string; fired?: boolean };
 type View = "journey" | "offer" | "booked" | "later";
 
 const inr = (n: number) => `${RUPEE}${n.toLocaleString("en-IN")}`;
@@ -212,21 +215,15 @@ export default function MedicalAssessmentThankYou() {
   return (
     <div className="rv">
       <div className="rv-bg" aria-hidden="true" />
-      <Header
-        onBack={view === "offer" ? () => go("journey") : undefined}
-        chip={view === "journey" ? "YOUR JOURNEY" : view === "offer" ? "YOUR OFFER" : view === "booked" ? "CONFIRMED" : "ALL SET"}
-      />
+      {view !== "journey" && (
+        <Header
+          onBack={view === "offer" ? () => go("journey") : undefined}
+          chip={view === "offer" ? "YOUR OFFER" : view === "booked" ? "CONFIRMED" : "ALL SET"}
+        />
+      )}
 
       {view === "journey" && (
-        <Screen key="journey" foot={<GoButton onClick={() => go("offer")}>Continue to my assessment</GoButton>}>
-          <div className="rv-step">
-            <div className="rv-eye" style={{ marginTop: 6 }}>Your journey</div>
-            <h2 className="rv-h" style={{ marginTop: 6 }}>
-              {firstName}, you{"\u2019"}re at <span className="rv-serif" style={{ color: "#2D5A4E" }}>step 2.</span>
-            </h2>
-            <JourneyMap />
-          </div>
-        </Screen>
+        <JourneyScreen name={firstName} goal={data.goal} onNext={() => go("offer")} />
       )}
 
       {view === "offer" && (
@@ -471,178 +468,5 @@ function OfferCard({ left }: { left: number }) {
         )}
       </div>
     </div>
-  );
-}
-
-/* ---------- journey map: a winding road with six stops ----------
-   A heavy-set man walks from the start of the road, past "Eligibility check",
-   and stops on "Health assessment"; the same man, slim, waits at the goal.
-   The map is drawn at 350px wide and scaled to fit narrower phones. The walk
-   itself (motion along the road, legs, arms, turn) is CSS in
-   medical-assessment.css (.rv-walker, .rv-wk ...). */
-const ROAD = "M 0 62 H 270 A 50 50 0 0 1 270 162 H 80 A 50 50 0 0 0 80 262 H 270 A 50 50 0 0 1 270 362 H 80 A 50 50 0 0 0 80 462 H 270 A 50 50 0 0 1 270 562 H 80 A 50 50 0 0 0 80 662 H 350";
-const LINES = [62, 162, 262, 362, 462, 562, 662];
-const MAP_H = 682;
-const JR = 50;
-
-type StopIcon = "check" | "plan" | "run" | "chat" | "flag";
-const STOPS: { icon: StopIcon | "photo"; title: string; line: string; state: "done" | "now" | "next" | "goal" }[] = [
-  { icon: "check", title: "Eligibility check", line: "Done", state: "done" },
-  { icon: "photo", title: "Health assessment", line: "Blood test, doctor and dietitian consultation, and a health coach call", state: "now" },
-  { icon: "plan", title: "Personalised plan around your assessment", line: "Built by a doctor after assessing your health", state: "next" },
-  { icon: "run", title: "Personalised programme", line: "Workouts, diet plans, education and more in one programme", state: "next" },
-  { icon: "chat", title: "Regular follow-ups", line: "Daily follow-ups by health coaches", state: "next" },
-  { icon: "flag", title: "Your lean goal", line: "", state: "goal" },
-];
-
-function JourneyMap() {
-  const wrap = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(1);
-  useEffect(() => {
-    const el = wrap.current;
-    if (!el) return;
-    const fit = () => setScale(Math.min(1, el.clientWidth / 350));
-    fit();
-    const ro = new ResizeObserver(fit);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
-  return (
-    <div ref={wrap} className="rv-map-wrap" style={{ height: MAP_H * scale }}>
-      <div className="rv-map" style={{ height: MAP_H, transform: `scale(${scale})`, left: `calc(50% - ${175 * scale}px)` }}>
-        <svg width="350" height={MAP_H} viewBox={`0 0 350 ${MAP_H}`} aria-hidden="true" style={{ position: "absolute", inset: 0 }}>
-          <path d={ROAD} fill="none" stroke="#193231" strokeWidth="24" strokeLinejoin="round" />
-          <path className="rv-trail" d={ROAD} fill="none" stroke="#2D5A4E" strokeWidth="24" pathLength={100} strokeDasharray="100 100" strokeDashoffset="98.93" />
-          <path d={ROAD} fill="none" stroke="#F9F7F2" strokeWidth="1.6" strokeDasharray="7 7" opacity=".85" />
-        </svg>
-        <ol style={{ listStyle: "none", margin: 0, padding: 0 }}>
-          {STOPS.map((s, k) => <Stop key={s.title} k={k} {...s} />)}
-        </ol>
-        <div className="rv-walker">
-          <svg className="rv-wk" width="36" height="60" viewBox="0 0 60 100" aria-hidden="true">
-    <g className="bd">
-    <g className="ju f"><rect x="25.6" y="34" width="6.8" height="13.5" rx="3.4" fill="#B27A56" />
-    <path d="M24.2 30.5a4.8 4.8 0 0 1 9.6 0v8.5h-9.6z" fill="#A88A36" />
-    <g className="jf f"><rect x="26" y="43.5" width="6" height="14" rx="3" fill="#B27A56" />
-    <ellipse cx="29.4" cy="58.6" rx="3.4" ry="3.9" fill="#B27A56" />
-    </g>
-    </g>
-    <g className="jt f"><rect x="21.5" y="57" width="11" height="26" rx="5.5" fill="#A8977A" />
-    <g className="js f"><rect x="22.5" y="78" width="9" height="18" rx="4.5" fill="#A8977A" />
-    <path d="M21.8 92.5h8.6c4.6 0 7.6 2 8.2 5.2v.8H21.8z" fill="#EEF0F2" />
-    <path d="M21.8 97.4h16.8v1.3H21.8z" fill="#C9CDD1" />
-    </g>
-    </g>
-    <path d="M19.5 55h19v6c0 4-3.6 7-9.5 7s-9.5-3-9.5-7z" fill="#C4B293" />
-    <path d="M24 24c-4.6 3.4-6.6 10-6.4 18 .2 7 1 13 2.6 18.6l15.8 2.2c6.6-.6 11.6-4.8 12.2-12.4.6-7.4-2.4-14.4-7.2-19.6C37.8 25.6 33 23 28.6 22.6z" fill="#C9A84C" />
-    <path d="M40.5 34c3.6 4 5.6 9 5.4 14.6-.2 5.2-2.6 9-6.6 11" stroke="#D9BD69" strokeWidth="2.4" fill="none" strokeLinecap="round" opacity=".8" />
-    <path d="M20.8 32c-1.6 5-1.8 12-.6 19.6" stroke="#A88A36" strokeWidth="2" fill="none" strokeLinecap="round" opacity=".7" />
-    <path d="M20.4 60.4l15.6 2.2" stroke="#A88A36" strokeWidth="1.2" opacity=".6" />
-    <g className="jt n"><rect x="21.5" y="57" width="11" height="26" rx="5.5" fill="#C4B293" />
-    <g className="js n"><rect x="22.5" y="78" width="9" height="18" rx="4.5" fill="#C4B293" />
-    <path d="M21.8 92.5h8.6c4.6 0 7.6 2 8.2 5.2v.8H21.8z" fill="#FFFFFF" />
-    <path d="M21.8 97.4h16.8v1.3H21.8z" fill="#C9CDD1" />
-    </g>
-    </g>
-    <path d="M27.5 18.5h7.5v7.5c-2.4 1.4-5.2 1.4-7.5 0z" fill="#B27A56" />
-    <ellipse cx="33.4" cy="13.6" rx="8.6" ry="9.4" fill="#C98E68" />
-    <path d="M30 19.5c2 3.6 6.6 4.6 10 2.2 1.2-.9 1.8-2 1.8-3.2-3.2 1.2-7.6 1.6-11.8 1z" fill="#C98E68" />
-    <ellipse cx="29.6" cy="14.6" rx="2" ry="2.7" fill="#B27A56" />
-    <path d="M24.6 13.4C24 6.4 28.8 3.6 34 3.8c4.8.2 8.2 3 8.2 6.6-3.4-1.8-7.2-2-10.4-.8-2 .8-3.2 2.6-3.4 5.4l-1.6 1.8z" fill="#2A1E18" />
-    <path d="M37 10.6l3.2-.4" stroke="#2A1E18" strokeWidth="1.1" strokeLinecap="round" />
-    <circle cx="38.7" cy="12.9" r="1" fill="#1B1B1B" />
-    <path d="M41.6 12.4c1.4 1.4 1.8 3 .6 4.2-.4.4-1 .5-1.6.4" fill="#C98E68" stroke="#B27A56" strokeWidth=".6" />
-    <path d="M38.4 18.1c1.2.2 2.4.1 3.4-.4" stroke="#2A1E18" strokeWidth="1.3" strokeLinecap="round" />
-    <g className="ju n"><rect x="25.6" y="34" width="6.8" height="13.5" rx="3.4" fill="#C98E68" />
-    <path d="M24.2 30.5a4.8 4.8 0 0 1 9.6 0v8.5h-9.6z" fill="#C9A84C" />
-    <g className="jf n"><rect x="26" y="43.5" width="6" height="14" rx="3" fill="#C98E68" />
-    <ellipse cx="29.4" cy="58.6" rx="3.4" ry="3.9" fill="#C98E68" />
-    </g>
-    </g>
-    </g>
-    </svg>
-        </div>
-        <div className="rv-hop" style={{ position: "absolute", left: 286, top: LINES[6] - 61, zIndex: 2 }}>
-          <svg width="27" height="62" viewBox="0 0 44 100" aria-hidden="true"><path d="M15.5 30L9.5 18M28.5 30l6-12" stroke="#C9A84C" strokeWidth="6.2" strokeLinecap="round" />
-    <path d="M10.4 19.6L7.4 7.4M33.6 19.6l3-12.2" stroke="#C98E68" strokeWidth="4.4" strokeLinecap="round" />
-    <circle cx="7" cy="5.6" r="2.8" fill="#C98E68" />
-    <circle cx="37" cy="5.6" r="2.8" fill="#C98E68" />
-    <rect x="15.4" y="56" width="6.4" height="37" rx="2.8" fill="#A8977A" />
-    <rect x="22.2" y="56" width="6.4" height="37" rx="2.8" fill="#C4B293" />
-    <path d="M13.4 92.4h7.8c.6 0 1 .5 1 1.1v2.7h-10.6c0-2 .8-3.8 1.8-3.8zM22 92.4h7.8c1 0 1.8 1.8 1.8 3.8H21v-2.7c0-.6.4-1.1 1-1.1z" fill="#FFFFFF" />
-    <path d="M11.6 96.2h10.6v1.4H11.6zM21 96.2h10.6v1.4H21z" fill="#C9CDD1" />
-    <path d="M15.2 54.5h13.6v5H15.2z" fill="#C4B293" />
-    <path d="M14 28.5c2.4-2.2 13.6-2.2 16 0l-1 27c-4.6 1.2-9.4 1.2-14 0z" fill="#C9A84C" />
-    <path d="M15 54.4c4.6 1 9.4 1 14 0" stroke="#A88A36" strokeWidth="1.2" />
-    <path d="M19.4 26.6l2.6 4 2.6-4" stroke="#A88A36" strokeWidth="1.2" fill="none" />
-    <rect x="19.6" y="19.5" width="4.8" height="8" rx="2" fill="#B27A56" />
-    <ellipse cx="14.7" cy="13.8" rx="1.6" ry="2.3" fill="#B27A56" />
-    <ellipse cx="29.3" cy="13.8" rx="1.6" ry="2.3" fill="#B27A56" />
-    <ellipse cx="22" cy="13" rx="7.4" ry="8.6" fill="#C98E68" />
-    <path d="M14.6 12.2c-.4-5.6 3-8.6 7.4-8.6s7.8 3 7.4 8.6c-1.4-2.6-3.8-3.8-7.4-3.8s-6 1.2-7.4 3.8z" fill="#2A1E18" />
-    <path d="M17.6 10.4h2.8M23.6 10.4h2.8" stroke="#2A1E18" strokeWidth="1" strokeLinecap="round" />
-    <circle cx="19" cy="12.6" r=".95" fill="#1B1B1B" />
-    <circle cx="25" cy="12.6" r=".95" fill="#1B1B1B" />
-    <path d="M22 13.4v2.6" stroke="#B27A56" strokeWidth=".9" strokeLinecap="round" />
-    <path d="M19.8 16.5c1.4-.7 3-.7 4.4 0" stroke="#2A1E18" strokeWidth="1.3" fill="none" strokeLinecap="round" />
-    <path d="M19.2 18.2c1.7 1.4 3.9 1.4 5.6 0" stroke="#5A2E22" strokeWidth="1" fill="none" strokeLinecap="round" />
-    </svg>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function Stop({ k, icon, title, line, state }: { k: number } & (typeof STOPS)[number]) {
-  const right = k % 2 === 0;
-  const x = right ? 320 : 30;
-  const y = LINES[k] + JR;
-  const d = state === "now" ? 56 : 42;
-  const node =
-    state === "now"
-      ? { background: "#C9A84C", border: "3px solid #C9A84C", boxShadow: "0 0 0 3px #DEDACB", animation: "rvPulse 2s infinite" }
-      : state === "done"
-        ? { background: "#2D5A4E", color: "#C8D9A7", border: "3px solid #DEDACB" }
-        : state === "goal"
-          ? { background: "#193231", color: "#C9A84C", border: "3px solid #DEDACB" }
-          : { background: "#fff", color: "rgba(25,50,49,.55)", border: "3px solid #DEDACB", boxShadow: "inset 0 0 0 2px rgba(25,50,49,.15)" };
-  return (
-    <li aria-current={state === "now" ? "step" : undefined}>
-      <span
-        style={{
-          position: "absolute", left: x - Math.floor(d / 2), top: y - Math.floor(d / 2), width: d, height: d, borderRadius: "50%",
-          display: "flex", alignItems: "center", justifyContent: "center", zIndex: 2, ...node,
-        }}
-      >
-        {icon === "photo" ? (
-          <span role="img" aria-label="Home blood test" style={{ position: "relative", display: "block", width: 50, height: 50, borderRadius: "50%", overflow: "hidden" }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/journey/journey1.webp" alt="" style={{ position: "absolute", left: -48, top: -34, width: 174, height: 95, maxWidth: "none" }} />
-          </span>
-        ) : (
-          <Icon name={icon} size={18} sw={2} />
-        )}
-      </span>
-      <div
-        style={{
-          position: "absolute", top: y - 38, width: 210, height: 76, display: "flex", flexDirection: "column", justifyContent: "center", zIndex: 2,
-          ...(right ? { right: 66, textAlign: "right" as const } : { left: 66, textAlign: "left" as const }),
-        }}
-      >
-        <div style={{ fontSize: 13, lineHeight: 1.22 }}>
-          {state === "now" && (
-            <>
-              <span className="rv-chip" style={{ padding: "2px 8px", fontSize: 8.5, letterSpacing: ".1em", background: "#C9A84C", color: "#193231", marginBottom: 4 }}>YOU ARE HERE</span>
-              <br />
-            </>
-          )}
-          <b style={{ color: state === "next" ? "rgba(25,50,49,.6)" : "#193231" }}>{title}</b>
-        </div>
-        {line && (
-          <span style={{ display: "block", marginTop: 2, fontSize: 10.5, lineHeight: 1.35, fontWeight: 600, color: "rgba(25,50,49,.55)" }}>{line}</span>
-        )}
-      </div>
-    </li>
   );
 }

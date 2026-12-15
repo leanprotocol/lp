@@ -119,3 +119,51 @@ export const NEXT_STEPS = [
   { title: "Sample at home", body: "Redcliffe Labs collects your blood sample." },
   { title: "Doctor and dietitian", body: "They take you through your report and your plan." },
 ];
+
+/* ---------- journey screen (first screen after the form) ----------
+   Copy from the "Lean Protocol journey" design draft. The first step's line
+   is the visitor's own answer to "How much are you planning to lose?", so it
+   is filled in on the page; it cannot be changed there. The Results Promise
+   text follows content/legal/money-back-guarantee.ts: keep the two in step. */
+export const JOURNEY = {
+  goalLabel: "Weight goal set",
+  goalFallback: "Set from your answers",
+  steps: [
+    {
+      key: "test", label: "Metabolic test", desc: "At-home blood collection",
+      more: "Our lab partner collects a blood sample at your home. Your doctor uses the results to review your blood sugar, hormones and other markers of metabolic health.",
+    },
+    {
+      key: "doctor", label: "Doctor consultation", desc: "Discuss your results",
+      more: "In a one-to-one consultation, discuss your health history and goals. Your doctor will explain your options and answer your questions.",
+    },
+    {
+      key: "plan", label: "Personalised plan", desc: "Meals and workouts",
+      more: "Choose a plan with your care team. Your dietitian helps you work with the foods you enjoy, and your coach helps you plan activities around your day.",
+    },
+    {
+      key: "support", label: "6 months of support", desc: "Weekly check-ins",
+      more: "Share how your week went and what got in the way. Your care team can adjust your plan as you go and help you maintain your progress.",
+    },
+  ],
+  cta: "Get my plan",
+  promiseLine: "Results Promise on eligible plans",
+  team: {
+    title: "Talk to our team",
+    body: "Have a question about your test, the programme or pricing? Reach Lean Protocol directly.",
+    whatsapp: "https://wa.me/919650491267",
+    phone: "+91 96504 91267",
+    tel: "+919650491267",
+    email: "support@leanprotocol.in",
+  },
+  promise: {
+    title: "Six-month Results Promise",
+    body: [
+      "Eligible first-time members of a qualifying six-month Super Lean programme can claim a refund of the programme fee if they lose less than 10% of their starting weight.",
+      "A starting BMI of at least 30, clinical approval and all tracking, consultation and adherence requirements apply. Claims must be emailed within 15 days of completing the six months.",
+      "Medicines and separate third-party charges are excluded. Individual results vary.",
+    ],
+    link: "/refund-policy",
+    linkLabel: "Read the full refund policy",
+  },
+};

@@ -465,7 +465,7 @@ export default function MedicalAssessmentFunnel() {
       // unavailable, so a locked-down browser still sees a confirmation.
       try {
         const first = name.trim().split(" ")[0] || "friend";
-        sessionStorage.setItem("lp_ma", JSON.stringify({ name: first, fullName: name.trim(), phone: phoneDigits, fired: false }));
+        sessionStorage.setItem("lp_ma", JSON.stringify({ name: first, fullName: name.trim(), phone: phoneDigits, goal: (answers.target as string) || "", fired: false }));
         window.location.assign("/medical-assessment/thankyou");
         return;
       } catch {
