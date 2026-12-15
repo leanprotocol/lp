@@ -207,6 +207,7 @@ export function CareHow() {
                         fill
                         sizes="27vw"
                         className="object-cover"
+                        style={s.pos ? { objectPosition: s.pos } : undefined}
                       />
                       <div className="absolute left-3.5 top-3.5 rounded-full bg-[#C8D9A7] px-3.5 py-1.5 text-[12.5px] font-extrabold tracking-[0.08em] text-[#193231]">
                         STEP {s.num}
@@ -287,6 +288,7 @@ export function CareHow() {
                 alt={s.title}
                 loading="lazy"
                 className="block aspect-[15/11] h-auto w-full object-cover"
+                style={s.pos ? { objectPosition: s.pos } : undefined}
               />
               <div className="absolute left-3 top-3 rounded-full bg-[#C8D9A7] px-3 py-1 text-[11px] font-extrabold tracking-[0.08em] text-[#193231]">
                 STEP {s.num}
