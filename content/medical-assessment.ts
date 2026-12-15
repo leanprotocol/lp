@@ -20,13 +20,13 @@ export const PACK = [
   {
     key: "consult",
     title: "Doctor and dietitian consultation",
-    body: "Your report explained, and an eating plan built on it.",
+    body: "Doctor consultation for obesity management",
     price: 800,
   },
   {
     key: "coach",
     title: "Senior health coach call",
-    body: "A 20-minute one-on-one call with a certified senior health coach.",
+    body: "Obesity counseling",
     price: 600,
   },
 ] as const;
