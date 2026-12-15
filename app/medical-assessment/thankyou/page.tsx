@@ -1,7 +1,7 @@
 "use client";
 
 /* /medical-assessment/thankyou - the screens after the sign-up form:
-   journey map -> New Year offer (4-minute timer) -> booked / "you are in".
+   journey map -> offer (4-minute timer) -> booked / "you are in".
    Copy and price live in content/medical-assessment.ts.
 
    WHY THIS IS A /thankyou URL. Meta classifies this domain as a health and
@@ -21,7 +21,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  AppButton, ConfettiBurst, Done, GoButton, Header, Icon, MINUS, NewYearLayer, RUPEE, Screen, TICK,
+  AppButton, Done, GoButton, Header, Icon, MINUS, RUPEE, Screen, TICK,
   trackView, whenReady, type PixelWindow,
 } from "../_ui";
 import {
@@ -155,7 +155,7 @@ export default function MedicalAssessmentThankYou() {
         currency: order.currency,
         amount: Math.round(order.amount * 100),
         name: "Lean Protocol",
-        description: "New Year Starter Pack: blood test, doctor and dietitian",
+        description: "Starter Pack: blood test, doctor and dietitian",
         order_id: order.orderId,
         prefill: { name: fullName, contact: phone },
         theme: { color: "#193231" },
@@ -212,10 +212,9 @@ export default function MedicalAssessmentThankYou() {
   return (
     <div className="rv">
       <div className="rv-bg" aria-hidden="true" />
-      <NewYearLayer />
       <Header
         onBack={view === "offer" ? () => go("journey") : undefined}
-        chip={view === "journey" ? "YOUR JOURNEY" : view === "offer" ? "NEW YEAR OFFER" : view === "booked" ? "CONFIRMED" : "ALL SET"}
+        chip={view === "journey" ? "YOUR JOURNEY" : view === "offer" ? "YOUR OFFER" : view === "booked" ? "CONFIRMED" : "ALL SET"}
       />
 
       {view === "journey" && (
@@ -403,7 +402,7 @@ export default function MedicalAssessmentThankYou() {
           <div className="rv-sheet-dim" aria-hidden="true" onClick={() => setTerms(false)} />
           <div className="rv-sheet" role="dialog" aria-modal="true" aria-label="Offer terms and conditions">
             <div aria-hidden="true" style={{ width: 44, height: 4, borderRadius: 4, background: "rgba(25,50,49,.18)", margin: "0 auto 18px" }} />
-            <h2 className="rv-h" style={{ fontSize: 21 }}>New Year offer terms</h2>
+            <h2 className="rv-h" style={{ fontSize: 21 }}>Offer terms</h2>
             <ul style={{ listStyle: "none", margin: "14px 0 0", padding: 0, display: "grid", gap: 11 }}>
               {TERMS.map((t) => (
                 <li key={t.title} style={{ display: "flex", gap: 10, fontSize: 13, lineHeight: 1.5, color: "rgba(25,50,49,.72)" }}>
@@ -429,181 +428,18 @@ export default function MedicalAssessmentThankYou() {
   );
 }
 
-/* ---------- the New Year offer card: price, countdown, burning gold border ---------- */
-
-/* The border is one rounded-rectangle path in a 350x210 box stretched to the
-   card. The sparkler is placed from the same geometry, so the two stay
-   together on every browser. It was lit at the bottom centre (64% along the
-   outline, measured clockwise from the top-left) and burns clockwise; when the
-   timer starts a fifth has already burnt, and the rest (the fuse) burns away
-   with the timer. */
-const BORDER = "M24 2H326A22 22 0 0 1 348 24V186A22 22 0 0 1 326 208H24A22 22 0 0 1 2 186V24A22 22 0 0 1 24 2Z";
-
-function tipXY(f: number): [number, number] {
-  const W = 350, H = 210, a = 2, r = 22, q = (Math.PI * r) / 2;
-  type Seg = [0, number, number, number, number, number] | [1, number, number, number, number];
-  const segs: Seg[] = [
-    [0, a + r, a, 1, 0, W - 2 * a - 2 * r], [1, W - a - r, a + r, -Math.PI / 2, q], [0, W - a, a + r, 0, 1, H - 2 * a - 2 * r],
-    [1, W - a - r, H - a - r, 0, q], [0, W - a - r, H - a, -1, 0, W - 2 * a - 2 * r], [1, a + r, H - a - r, Math.PI / 2, q],
-    [0, a, H - a - r, 0, -1, H - 2 * a - 2 * r], [1, a + r, a + r, Math.PI, q],
-  ];
-  const lenOf = (g: Seg) => (g[0] ? g[4] : (g as [0, number, number, number, number, number])[5]);
-  const P = segs.reduce((n, g) => n + lenOf(g), 0);
-  let d = ((((f % 100) + 100) % 100) / 100) * P;
-  for (const g of segs) {
-    const len = lenOf(g);
-    if (d <= len) {
-      return g[0]
-        ? [g[1] + r * Math.cos(g[3] + d / r), g[2] + r * Math.sin(g[3] + d / r)]
-        : [g[1] + g[3] * d, g[2] + g[4] * d];
-    }
-    d -= len;
-  }
-  return [a + r, a];
-}
-
-/* Sparkler: [angle deg, travel A|B|C, duration s, delay s, length px] */
-const SPARKS: [number, string, number, number, number][] = [
-  [-1, "C", 0.61, -0.52, 15],
-  [14, "C", 0.4, -0.53, 15],
-  [30, "A", 0.37, -0.2, 9],
-  [42, "C", 0.54, -0.39, 15],
-  [62, "C", 0.58, -0.43, 9],
-  [74, "A", 0.36, -0.13, 11],
-  [84, "B", 0.44, -0.39, 11],
-  [97, "C", 0.43, -0.0, 9],
-  [110, "B", 0.47, -0.36, 9],
-  [128, "B", 0.58, -0.34, 9],
-  [132, "A", 0.47, -0.56, 15],
-  [146, "A", 0.61, -0.0, 11],
-  [172, "A", 0.49, -0.65, 15],
-  [179, "C", 0.54, -0.51, 13],
-  [192, "B", 0.45, -0.64, 9],
-  [203, "C", 0.37, -0.04, 15],
-  [217, "C", 0.4, -0.34, 11],
-  [234, "B", 0.38, -0.28, 11],
-  [242, "C", 0.44, -0.58, 11],
-  [259, "C", 0.55, -0.07, 11],
-  [273, "B", 0.34, -0.4, 13],
-  [289, "A", 0.37, -0.38, 11],
-  [298, "B", 0.46, -0.3, 15],
-  [323, "A", 0.62, -0.12, 11],
-  [330, "A", 0.6, -0.16, 11],
-  [341, "C", 0.64, -0.13, 15],
-];
-/* Crackle pops: [left, top, size, duration s, delay s] */
-const POPS: [number, number, number, number, number][] = [
-  [15.4, -16.9, 3, 0.62, -0.09],
-  [-18.5, -3.3, 4, 0.75, -0.33],
-  [8.7, -21.8, 3, 0.57, -0.15],
-  [13.0, 13.2, 3, 0.71, -0.52],
-  [-7.4, 26.0, 4, 0.53, -0.01],
-  [-15.5, 7.2, 3, 0.47, -0.24],
-  [10.6, 6.4, 3, 0.63, -0.28],
-  [-26.2, -17.3, 4, 0.64, -0.3],
-  [10.0, -4.9, 4, 0.7, -0.41],
-  [-14.1, 25.7, 3, 0.48, -0.46],
-  [18.5, -16.8, 4, 0.73, -0.67],
-];
-/* Falling embers: [path A|B, duration s, delay s] */
-const EMBERS: [string, number, number][] = [
-  ["A", 0.86, -0.79],
-  ["B", 1.11, -1.0],
-  ["A", 0.89, -0.91],
-  ["B", 1.09, -0.66],
-  ["A", 0.98, -0.44],
-  ["B", 0.96, -0.7],
-  ["A", 0.74, -0.74],
-];
+/* ---------- the offer card: price and countdown ---------- */
 
 function OfferCard({ left }: { left: number }) {
   const live = left > 0;
-  const fuse = (80 * left) / OFFER_SECONDS;
-  const flame = 164 - fuse;
-  const [tx, ty] = tipXY(flame);
   const mm = Math.floor(left / 60);
   const ss = left % 60;
-  const hidden = live ? "visible" : "hidden";
 
   return (
     <div className="rv-dark" style={{ position: "relative", marginTop: 16, padding: "20px 20px 0" }}>
-      <svg
-        aria-hidden="true" viewBox="0 0 350 210" preserveAspectRatio="none"
-        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible", pointerEvents: "none", filter: "drop-shadow(0 0 3px rgba(233,196,106,.7))" }}
-      >
-        <path d={BORDER} fill="none" stroke="rgba(201,168,76,.16)" strokeWidth="4" />
-        <path
-          d={BORDER} fill="none" stroke="#C9A84C" strokeWidth="4" pathLength={100}
-          style={{
-            strokeDasharray: `${fuse.toFixed(2)} ${(100 - fuse).toFixed(2)}`, strokeDashoffset: (100 - flame).toFixed(2),
-            visibility: hidden, transition: "stroke-dasharray 1s linear, stroke-dashoffset 1s linear",
-          }}
-        />
-        <path
-          d={BORDER} fill="none" stroke="#FFE6A0" strokeWidth="5" strokeLinecap="round" pathLength={100}
-          style={{
-            strokeDasharray: "1.2 98.8", strokeDashoffset: (100 - flame).toFixed(2), visibility: hidden,
-            transition: "stroke-dashoffset 1s linear", animation: "rvFlick .5s ease-in-out infinite",
-          }}
-        />
-      </svg>
       <span aria-hidden="true" style={{ position: "absolute", inset: 0, borderRadius: 24, overflow: "hidden", pointerEvents: "none" }}>
         <span style={{ position: "absolute", right: -50, top: -50, width: 170, height: 170, borderRadius: "50%", border: "1px solid rgba(200,217,167,.22)" }} />
       </span>
-
-      {/* the sparkler riding the burning end */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: "absolute", width: 0, height: 0, zIndex: 4, pointerEvents: "none",
-          left: `${(tx / 3.5).toFixed(2)}%`, top: `${(ty / 2.1).toFixed(2)}%`, visibility: hidden,
-          transition: "left 1s linear, top 1s linear", filter: "drop-shadow(0 0 2px rgba(255,196,80,.9))",
-        }}
-      >
-        <span
-          style={{
-            position: "absolute", left: -30, top: -30, width: 60, height: 60, borderRadius: "50%",
-            background: "radial-gradient(circle, rgba(255,236,170,.85) 0%, rgba(255,190,80,.38) 30%, rgba(255,160,50,.12) 52%, rgba(255,160,50,0) 70%)",
-            animation: "rvHalo .17s ease-in-out infinite alternate",
-          }}
-        />
-        {EMBERS.map(([k, d, dl], i) => (
-          <span
-            key={`e${i}`}
-            style={{
-              position: "absolute", left: -1.25, top: -1.25, width: 2.5, height: 2.5, borderRadius: "50%", background: "#FFB347",
-              boxShadow: "0 0 3px rgba(255,150,40,.9)", animation: `rvEmb${k} ${d}s ease-in ${dl}s infinite`,
-            }}
-          />
-        ))}
-        {SPARKS.map(([ang, k, d, dl, len], i) => (
-          <span key={`s${i}`} style={{ position: "absolute", left: 0, top: 0, transform: `rotate(${ang}deg)` }}>
-            <span
-              style={{
-                position: "absolute", left: 0, top: -1, width: len, height: 2, borderRadius: 1, transformOrigin: "0 50%",
-                background: "linear-gradient(90deg, rgba(255,251,232,0), #FFFBE8 35%, #FFD36B 70%, #FF9F2E)",
-                animation: `rvSpk${k} ${d}s linear ${dl}s infinite`,
-              }}
-            />
-          </span>
-        ))}
-        {POPS.map(([x, y, s, d, dl], i) => (
-          <span
-            key={`p${i}`}
-            style={{
-              position: "absolute", left: x, top: y, width: s, height: s, borderRadius: "50%", background: "#FFFBE8",
-              boxShadow: "0 0 5px 2px rgba(255,190,70,.95)", animation: `rvPop2 ${d}s ease-out ${dl}s infinite`,
-            }}
-          />
-        ))}
-        <span
-          style={{
-            position: "absolute", left: -6, top: -6, width: 12, height: 12, borderRadius: "50%",
-            background: "radial-gradient(circle, #FFFFFF 0%, #FFFFFF 25%, #FFF1B8 45%, rgba(255,200,90,0) 75%)",
-            animation: "rvCore .09s steps(2) infinite",
-          }}
-        />
-      </div>
 
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <span style={{ fontSize: 13, fontWeight: 800, color: "#C8D9A7" }}>Today you pay</span>
@@ -727,8 +563,6 @@ function JourneyMap() {
     </g>
     </svg>
         </div>
-        <ConfettiBurst x={300} y={LINES[6] - 92} scale={0.9} />
-        <ConfettiBurst x={262} y={LINES[6] - 70} scale={0.65} />
         <div className="rv-hop" style={{ position: "absolute", left: 286, top: LINES[6] - 61, zIndex: 2 }}>
           <svg width="27" height="62" viewBox="0 0 44 100" aria-hidden="true"><path d="M15.5 30L9.5 18M28.5 30l6-12" stroke="#C9A84C" strokeWidth="6.2" strokeLinecap="round" />
     <path d="M10.4 19.6L7.4 7.4M33.6 19.6l3-12.2" stroke="#C98E68" strokeWidth="4.4" strokeLinecap="round" />

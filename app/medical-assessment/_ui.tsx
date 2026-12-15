@@ -1,9 +1,7 @@
 "use client";
 
-/* Shared pieces for /medical-assessment and /medical-assessment/thankyou:
-   icons, buttons (with the New Year snow cap), the header, a screen wrapper,
-   the New Year backdrop (still streamers, confetti and 2027) and the
-   analytics helpers.
+/* Shared pieces for /medical-assessment/thankyou (the offer page): icons,
+   buttons, the header, a screen wrapper and the analytics helpers.
    Pure ASCII: symbols are \u escapes (see ARCHITECTURE.md section 12). */
 
 import type { CSSProperties, ReactNode } from "react";
@@ -55,7 +53,6 @@ export function Icon({ name, size = 22, sw = 1.8 }: { name: keyof typeof ICONS; 
   );
 }
 
-export const NY_STAR = "M12 0c.9 6.4 5.6 11.1 12 12-6.4.9-11.1 5.6-12 12-.9-6.4-5.6-11.1-12-12C6.4 11.1 11.1 6.4 12 0z";
 
 /* ---------- buttons ---------- */
 
@@ -106,12 +103,10 @@ export function AppButton({ href }: { href: string }) {
 export function Header({
   onBack,
   chip,
-  newYear = false,
   bars,
 }: {
   onBack?: () => void;
   chip?: string;
-  newYear?: boolean;
   bars?: { total: number; current: number };
 }) {
   return (
@@ -131,14 +126,7 @@ export function Header({
           // eslint-disable-next-line @next/next/no-img-element
           <img className="rv-logo rv-logo-mid" src="/logo-cropped.png" alt="Lean Protocol" />
         )}
-        {newYear ? (
-          <span className="rv-chip rv-chip-ny">
-            <svg width="10" height="10" viewBox="0 0 24 24" aria-hidden="true" style={{ fill: "#C9A84C" }}>
-              <path d={NY_STAR} />
-            </svg>
-            NEW YEAR 2027 OFFER
-          </span>
-        ) : chip ? (
+        {chip ? (
           <span className="rv-chip rv-chip-w">{chip}</span>
         ) : null}
       </div>
@@ -186,62 +174,6 @@ export function Done({ head, body, children }: { head: ReactNode; body: ReactNod
       <p className="rv-p" style={{ fontSize: 16 }}>{body}</p>
       {children}
     </div>
-  );
-}
-
-/* ---------- New Year backdrop ----------
-   Still, with no animation, so it costs nothing after the first paint: curly
-   streamers and confetti drawn by the .rv-ny background (one SVG in
-   medical-assessment.css), plus "Happy New Year 2027" set in the empty space at
-   the bottom of the frame on the short screens (`year`: intro and questions). It sits behind the screens (z-index 1 under 2), so it
-   never covers text, cards or buttons. */
-
-export function NewYearLayer({ year = false }: { year?: boolean }) {
-  return (
-    <div className="rv-ny" aria-hidden="true">
-      {year && (
-        <div className="rv-ny-year">
-          <span className="rv-ny-hny">Happy New Year</span>
-          <span className="rv-ny-num">2027</span>
-        </div>
-      )}
-    </div>
-  );
-}
-
-/* A still confetti burst (journey map, beside the lean goal).
-   [x, y, colour, rotation deg, bar (else dot)] */
-const BURST: [number, number, string, number, boolean][] = [
-  [26.1, -0.5, "#193231", 115, true],
-  [17.1, 9.0, "#193231", 161, false],
-  [17.2, 16.8, "#C8D9A7", 23, true],
-  [1.9, 27.4, "#193231", 115, false],
-  [-5.0, 18.1, "#2D5A4E", 135, true],
-  [-14.9, 28.1, "#2D5A4E", 118, true],
-  [-17.9, 7.8, "#C8D9A7", 163, true],
-  [-17.2, 3.5, "#C9A84C", 104, false],
-  [-24.8, -18.8, "#C9A84C", 80, false],
-  [-10.2, -13.0, "#2D5A4E", 102, true],
-  [-5.2, -16.4, "#2D5A4E", 175, true],
-  [3.5, -32.2, "#193231", 96, false],
-  [10.2, -14.0, "#C8D9A7", 172, true],
-  [18.0, -12.7, "#193231", 30, true],
-];
-
-export function ConfettiBurst({ x, y, scale }: { x: number; y: number; scale: number }) {
-  return (
-    <svg
-      aria-hidden="true" width={84} height={84} viewBox="-42 -42 84 84"
-      style={{ position: "absolute", left: x - 42, top: y - 42, transform: `scale(${scale})`, pointerEvents: "none" }}
-    >
-      {BURST.map(([cx, cy, c, r, bar]) =>
-        bar ? (
-          <rect key={`${cx},${cy}`} x={cx - 3.5} y={cy - 1.8} width={7} height={3.6} rx={1} fill={c} transform={`rotate(${r} ${cx} ${cy})`} />
-        ) : (
-          <circle key={`${cx},${cy}`} cx={cx} cy={cy} r={2.4} fill={c} />
-        ),
-      )}
-    </svg>
   );
 }
 
