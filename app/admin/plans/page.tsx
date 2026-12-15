@@ -84,7 +84,7 @@ export default function PlansPage() {
   const draggedIndexRef = React.useRef<number | null>(null);
   const [reordering, setReordering] = useState(false);
   const [featureInput, setFeatureInput] = useState("");
-  const [activeTab, setActiveTab] = useState<"SEMAGLUTIDE" | "MOUNJARO">("SEMAGLUTIDE");
+  const [activeTab, setActiveTab] = useState<"SEMAGLUTIDE" | "MOUNJARO" | "CARE_PLAN">("SEMAGLUTIDE");
 
   useEffect(() => {
     if (data?.plans) {
@@ -432,6 +432,17 @@ export default function PlansPage() {
         >
           Mounjaro Plans
         </button>
+        {/* Non-GLP-1 care plans sold on /care-plans (medicationType CARE_PLAN) */}
+        <button
+          onClick={() => setActiveTab("CARE_PLAN")}
+          className={`px-6 py-2.5 text-sm font-semibold border-b-2 transition-colors ${
+            activeTab === "CARE_PLAN"
+              ? "border-primary text-primary"
+              : "border-transparent text-gray-500 hover:text-gray-700"
+          }`}
+        >
+          Care Plans
+        </button>
       </div>
 
       {error && (
@@ -482,6 +493,7 @@ export default function PlansPage() {
                 >
                   <option value="SEMAGLUTIDE">Semaglutide</option>
                   <option value="MOUNJARO">Mounjaro</option>
+                  <option value="CARE_PLAN">Care Plan (non-GLP-1)</option>
                 </select>
               </div>
 
@@ -712,7 +724,7 @@ export default function PlansPage() {
       <div className="space-y-4">
         {plans.filter(p => (p.medicationType || "SEMAGLUTIDE") === activeTab).length === 0 ? (
           <div className="text-center py-12 bg-gray-50 rounded-xl">
-            <p className="text-gray-500">No {activeTab === "MOUNJARO" ? "Mounjaro" : "Semaglutide"} plans yet. Click "Add Plan" to create one.</p>
+            <p className="text-gray-500">No {activeTab === "MOUNJARO" ? "Mounjaro" : activeTab === "CARE_PLAN" ? "Care" : "Semaglutide"} plans yet. Click "Add Plan" to create one.</p>
           </div>
         ) : (
           plans.filter(p => (p.medicationType || "SEMAGLUTIDE") === activeTab).map((plan, index) => (
