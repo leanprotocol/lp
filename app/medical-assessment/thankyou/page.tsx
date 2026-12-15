@@ -155,7 +155,7 @@ export default function MedicalAssessmentThankYou() {
         currency: order.currency,
         amount: Math.round(order.amount * 100),
         name: "Lean Protocol",
-        description: "Starter Pack: blood test, doctor and dietitian",
+        description: "Starter Pack: blood test, doctor, dietitian and health coach call",
         order_id: order.orderId,
         prefill: { name: fullName, contact: phone },
         theme: { color: "#193231" },
@@ -284,7 +284,7 @@ export default function MedicalAssessmentThankYou() {
                 {PACK.map((p, i) => (
                   <div key={p.key} style={{ display: "flex", gap: 12, alignItems: "center", padding: "14px 0", borderTop: i ? "1px solid rgba(25,50,49,.07)" : undefined }}>
                     <span style={{ flex: "none", width: 42, height: 42, borderRadius: 14, background: "#EEF2E4", color: "#2D5A4E", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                      <Icon name={p.key === "blood" ? "dropFull" : "steth"} />
+                      <Icon name={p.key === "blood" ? "dropFull" : p.key === "coach" ? "chat" : "steth"} />
                     </span>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <b style={{ display: "block", fontSize: 14.5, lineHeight: 1.3 }}>{p.title}</b>
@@ -488,7 +488,7 @@ const JR = 50;
 type StopIcon = "check" | "plan" | "run" | "chat" | "flag";
 const STOPS: { icon: StopIcon | "photo"; title: string; line: string; state: "done" | "now" | "next" | "goal" }[] = [
   { icon: "check", title: "Eligibility check", line: "Done", state: "done" },
-  { icon: "photo", title: "Health assessment", line: "Blood test, doctor and dietitian consultation", state: "now" },
+  { icon: "photo", title: "Health assessment", line: "Blood test, doctor and dietitian consultation, and a health coach call", state: "now" },
   { icon: "plan", title: "Personalised plan around your assessment", line: "Built by a doctor after assessing your health", state: "next" },
   { icon: "run", title: "Personalised programme", line: "Workouts, diet plans, education and more in one programme", state: "next" },
   { icon: "chat", title: "Regular follow-ups", line: "Daily follow-ups by health coaches", state: "next" },

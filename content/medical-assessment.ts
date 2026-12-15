@@ -1,5 +1,5 @@
-/* Copy, prices and timing for /medical-assessment (the New Year 2027 funnel:
-   questions -> BMI -> sign-up -> journey map -> New Year offer -> booked).
+/* Copy, prices and timing for /medical-assessment (questions -> BMI ->
+   sign-up -> journey map -> offer -> booked).
 
    The price is read by the client AND by both payment routes
    (app/api/medical-assessment/order and /verify), so the amount shown and the
@@ -8,18 +8,26 @@
    Pure ASCII: symbols are \u escapes (see ARCHITECTURE.md section 12). */
 
 /* What the buyer pays today, in rupees. */
-export const OFFER_AMOUNT_INR = 1199;
+export const OFFER_AMOUNT_INR = 1399;
 
-/* The two services in the pack at their standard prices. The struck-through
+/* The three services in the pack at their standard prices. The struck-through
    total (MRP) is their sum. Keep these accurate: a struck price that was never
-   the real price is misleading under consumer law. */
+   the real price is misleading under consumer law. Set on 15 Dec 2026 so the
+   discount sits between 40% and 50%. Note the forms funnel shows this coach
+   call at an MRP of 999 (content/users-next.ts). */
 export const PACK = [
-  { key: "blood", title: "Advanced blood test at home", body: "75+ parameters blood test", price: 1499 },
+  { key: "blood", title: "Advanced blood test at home", body: "75+ parameters blood test", price: 1299 },
   {
     key: "consult",
     title: "Doctor and dietitian consultation",
     body: "Your report explained, and an eating plan built on it.",
-    price: 1000,
+    price: 800,
+  },
+  {
+    key: "coach",
+    title: "Senior health coach call",
+    body: "A 20-minute one-on-one call with a certified senior health coach.",
+    price: 600,
   },
 ] as const;
 
@@ -42,13 +50,13 @@ export const BLOOD_TESTS: { name: string; about: string }[] = [
   { name: "ESR", about: "Inflammation marker" },
 ];
 
-export const PACK_TOTAL_INR = PACK.reduce((n, p) => n + p.price, 0); // 2499
+export const PACK_TOTAL_INR = PACK.reduce((n, p) => n + p.price, 0); // 2699
 export const OFFER_DISCOUNT_INR = PACK_TOTAL_INR - OFFER_AMOUNT_INR; // 1300
 
-/* Shown on the offer card. 1300 / 2499 is 52.02%, so "52% OFF" slightly
+/* Shown on the offer card. 1300 / 2699 is 48.17%, so "48% OFF" slightly
    understates the saving and is the safe figure to display. Update it whenever
    these prices change. */
-export const OFFER_PCT_LABEL = "52% OFF";
+export const OFFER_PCT_LABEL = "48% OFF";
 
 /* How long the offer holds, in seconds. The countdown starts the first time
    the offer screen opens on this device and survives a refresh, so it is a
@@ -70,20 +78,20 @@ export const APP_URL = "https://play.google.com/store/apps/details?id=in.leanpro
 export const TERMS: { title: string; body: string }[] = [
   {
     title: "Offer price",
-    body: "\u20B91,199 for the Starter Pack, inclusive of taxes. The total value of \u20B92,499 is the sum of the standard prices of the two services.",
+    body: "\u20B91,399 for the Starter Pack, inclusive of taxes. The total value of \u20B92,699 is the sum of the standard prices of the three services.",
   },
   {
     title: "Time limit",
-    body: "The \u20B91,199 price is held for 4 minutes from when this page opens. After that, this offer ends.",
+    body: "The \u20B91,399 price is held for 4 minutes from when this page opens. After that, this offer ends.",
   },
   { title: "Who can use it", body: "Once per person, on your first Lean Protocol order. It cannot be combined with other offers." },
   {
     title: "What is included",
-    body: "One home blood sample collection and test by Redcliffe Labs, and a doctor and dietitian consultation on your report. Medicines are not included.",
+    body: "One home blood sample collection and test by Redcliffe Labs, a doctor and dietitian consultation on your report, and a 20-minute call with a senior health coach. Medicines are not included.",
   },
   {
     title: "Booking",
-    body: "Our team calls you to schedule your sample collection. Your consultations are booked once your report is ready.",
+    body: "Our team calls you to schedule your sample collection. Your doctor and dietitian consultation is booked once your report is ready, and your health coach call at a time that suits you.",
   },
   {
     title: "Refunds",
