@@ -20,7 +20,7 @@ export const PACK = [
   {
     key: "consult",
     title: "Doctor and dietitian consultation",
-    body: "Doctor consultation for obesity management",
+    body: "Doctor consultation for obesity management, and a personalised diet plan from a dietitian",
     price: 800,
   },
   {
