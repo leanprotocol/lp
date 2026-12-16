@@ -21,6 +21,7 @@ import {
   hero,
   tiles as tileContent,
   terms,
+  legalLinks,
   disclaimer,
   DEFAULT_TILE,
   careKeyOf,
@@ -327,6 +328,17 @@ export function CareHero({
                     )}
                   </span>
                 </div>
+              ))}
+            </div>
+            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11.5px] font-bold md:mt-4 md:text-[13.5px]">
+              {legalLinks.map((l) => (
+                <a
+                  key={l.href}
+                  href={l.href}
+                  className="text-[#2D5A4E] underline underline-offset-2 hover:text-[#193231]"
+                >
+                  {l.label}
+                </a>
               ))}
             </div>
           </div>

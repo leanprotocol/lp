@@ -139,8 +139,15 @@ export const terms: { text: string; link?: { label: string; href: string } }[] =
   },
   {
     text: "The Six-Month Results Promise applies to your first Lean Pro plan only: if you meet its requirements and lose less than 10% of your starting weight, you get a full refund of the plan fee.",
-    link: { label: "T&C apply", href: "/refund-policy" },
+    link: { label: "T&C apply", href: "/care-plans/refund-policy" },
   },
+];
+
+// Care-plan policies (15 Dec 2026), separate from the GLP-1 programme's pages.
+export const legalLinks = [
+  { label: "Terms and Conditions", href: "/care-plans/terms" },
+  { label: "Refund Policy", href: "/care-plans/refund-policy" },
+  { label: "Privacy Policy", href: "/care-plans/privacy-policy" },
 ];
 
 export const disclaimer =
@@ -269,5 +276,5 @@ export const footer = {
   blurb: "Doctor-led medical weight loss care, planned around you.",
   disclaimer:
     "Treatment decisions are made solely by a licensed physician. Medicines, if prescribed, are supplied by external pharmacy partners and billed separately. Some images may be AI-created. Individual results vary. This programme is not a substitute for medical diagnosis or treatment.",
-  resultsPromiseHref: "/refund-policy",
+  resultsPromiseHref: "/care-plans/refund-policy",
 };

@@ -447,9 +447,9 @@ export function CareFooter() {
   );
   const legal = (cls: string) => (
     <>
-      <Link href="/terms-conditions" className={cls}>Terms & Conditions</Link>
-      <Link href="/privacy-policy" className={cls}>Privacy Policy</Link>
-      <Link href="/refund-policy" className={cls}>Refund Policy</Link>
+      <Link href="/care-plans/terms" className={cls}>Terms & Conditions</Link>
+      <Link href="/care-plans/privacy-policy" className={cls}>Privacy Policy</Link>
+      <Link href="/care-plans/refund-policy" className={cls}>Refund Policy</Link>
       <Link href={footer.resultsPromiseHref} className={cls}>Six-Month Results Promise</Link>
     </>
   );
