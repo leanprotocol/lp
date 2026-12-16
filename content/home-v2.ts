@@ -133,16 +133,24 @@ export const stats = {
 export const pricing = {
   id: "pricing",
   heading: "Simple pricing.",
-  sub: "Doctors, dietitians, diagnostics and delivery included.",
-  /* Presentation only. Price, original price and duration come from the
-     SubscriptionPlan table so the homepage cannot disagree with checkout. */
+  sub: "Doctors, dietitians, blood tests and coaching included.",
+  /* Card order is the order below (Lean Pro in the centre).
+     Presentation only, keyed by care key (careKeyOf in content/care-plans.ts).
+     Prices come from the CARE_PLAN rows of the SubscriptionPlan table - the
+     same rows /care-plans sells - so the homepage cannot disagree with
+     checkout. The doctor-consultation row is not shown here. Changed 16 Dec
+     2026 from the three GLP-1 plans. "Best value": Lean Pro costs less per
+     month than Lean Start (28,998 / 6 vs 18,998 / 3 on 16 Dec 2026); keep
+     that true if prices change. */
   presentation: {
-    "Lean Start":    { rot: "-2.5deg", featured: false },
-    "Lean Champion": { rot: "0deg",    featured: true, ribbon: "Most chosen" },
-    "Lean Pro":      { rot: "2.5deg",  featured: false },
-  } as Record<string, { rot: string; featured: boolean; ribbon?: string }>,
+    assess: { rot: "-2.5deg", featured: false, eyebrow: "STEP ONE", title: "Medical assessment package" },
+    pro:    { rot: "0deg",    featured: true,  ribbon: "Best value", eyebrow: "CARE PLAN FOR 6 MONTHS", title: "Lean Pro" },
+    start:  { rot: "2.5deg",  featured: false, eyebrow: "CARE PLAN FOR 3 MONTHS", title: "Lean Start" },
+  } as Record<string, { rot: string; featured: boolean; ribbon?: string; eyebrow: string; title: string }>,
+  /* Every card's button. */
+  href: "/care-plans",
   cta: "Get started",
-  note: "Medication is included when prescribed, and is dispensed by a licensed third-party pharmacy. GLP-1 only after a doctor's evaluation. Comparison figures are typical retail prices for sourcing the same services separately.",
+  note: "Medicines are not included in the plans or the assessment. If a doctor prescribes them, they are billed separately and dispensed by a licensed third-party pharmacy. Comparison figures are typical retail prices for sourcing the same services separately.",
 };
 
 export const press = {

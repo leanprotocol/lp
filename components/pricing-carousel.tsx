@@ -2,30 +2,44 @@
 
 import { useEffect, useState } from "react"
 import * as C from "@/content/home-v2"
-import { pricingBreakdown, breakdownCopy } from "@/content/pricing-breakdown"
+import { CARE_PLAN_TYPE, careKeyOf } from "@/content/care-plans"
+import {
+  pricingBreakdown,
+  assessmentIncludes,
+  assessmentBlurb,
+  breakdownCopy,
+} from "@/content/pricing-breakdown"
 
 /**
- * Pricing.
+ * Pricing: the medical assessment package and the two care plans (Lean Start
+ * 3 months, Lean Pro 6 months). Changed 16 Dec 2026 from the GLP-1 plans.
  *
- * Prices come from /api/plans, never from the design file. The delivered
- * design hardcoded them as strings, which would let the homepage disagree
- * with checkout the moment someone edits a price in the admin panel.
+ * Prices come from /api/plans?type=CARE_PLAN - the same SubscriptionPlan rows
+ * /care-plans sells - never from this file or the content files, so the
+ * homepage cannot disagree with checkout when a price is edited in
+ * Admin > Plans > Care Plans. Rows are matched to cards with careKeyOf
+ * (duration first, then name), so renaming a plan does not break a card. The
+ * doctor-consultation row is not shown. A card whose row is missing is left
+ * out rather than shown with a made-up price.
  *
- * content/home-v2.ts holds presentation only - the tilt, and which card is
- * featured - keyed by plan name.
- *
- * content/pricing-breakdown.ts holds what the same things cost when sourced
- * separately. Those are third-party retail figures, never anything we bill,
- * so the rule above still holds: the price and the saving are computed from
- * the live plan record, not typed anywhere.
+ * content/home-v2.ts holds presentation (tilt, featured, ribbon, titles).
+ * content/pricing-breakdown.ts holds what each service costs when sourced
+ * separately; the struck total is summed from those lines and the saving is
+ * worked out against the live price.
  */
 type DbPlan = {
   id: string
   name: string
   price: number
-  originalPrice?: number | null
   durationDays?: number | null
-  features?: string[] | null
+}
+
+type Look = {
+  rot: string
+  featured: boolean
+  ribbon?: string
+  eyebrow: string
+  title: string
 }
 
 const inr = (n: number) =>
@@ -37,7 +51,7 @@ export function PricingCarousel() {
 
   useEffect(() => {
     let live = true
-    fetch("/api/plans")
+    fetch(`/api/plans?type=${CARE_PLAN_TYPE}`)
       .then((r) => r.json())
       .then((d) => {
         if (live && d?.success && Array.isArray(d.plans)) setPlans(d.plans)
@@ -49,14 +63,15 @@ export function PricingCarousel() {
     }
   }, [])
 
-  // Order by the presentation map so the featured card sits in the middle,
-  // then append anything the map does not know about.
-  const order = Object.keys(C.pricing.presentation)
-  const sorted = [...plans].sort((a, b) => {
-    const ai = order.indexOf(a.name)
-    const bi = order.indexOf(b.name)
-    return (ai < 0 ? 99 : ai) - (bi < 0 ? 99 : bi)
-  })
+  // One card per key in the presentation map, in its order.
+  const cards = Object.keys(C.pricing.presentation)
+    .map((key) => ({
+      key,
+      plan: plans.find(
+        (p) => careKeyOf({ name: p.name, durationDays: p.durationDays ?? 0 }) === key,
+      ),
+    }))
+    .filter((c): c is { key: string; plan: DbPlan } => Boolean(c.plan))
 
   return (
     <section id={C.pricing.id} className="bg-lp-bg px-7 pb-[110px] pt-[60px]">
@@ -83,23 +98,19 @@ export function PricingCarousel() {
               />
             ))}
           </div>
-        ) : sorted.length === 0 ? (
+        ) : cards.length === 0 ? (
           <p className="text-center text-lp-dark/60">
             Plans are being updated. Please check back shortly.
           </p>
         ) : (
           <div className="grid items-start gap-[26px] [grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))]">
-            {sorted.map((p) => {
-              const look =
-                C.pricing.presentation[p.name] ?? { rot: "0deg", featured: false }
-              const months = p.durationDays ? Math.round(p.durationDays / 30) : null
-              const bd = pricingBreakdown[p.name]
-
-              // Retail total is summed from the lines, never typed.
+            {cards.map(({ key, plan: p }) => {
+              const look = C.pricing.presentation[key] as Look
+              const bd = pricingBreakdown[key]
+              // Self-sourced total is summed from the lines, never typed.
               const retail = bd
                 ? bd.lines.reduce((s, l) => s + l.unit * l.qty, 0)
-                : p.originalPrice ?? null
-
+                : null
               if (
                 process.env.NODE_ENV !== "production" &&
                 bd &&
@@ -107,21 +118,29 @@ export function PricingCarousel() {
               ) {
                 // eslint-disable-next-line no-console
                 console.warn(
-                  `[pricing] ${p.name}: lines sum to ${retail}, expectedTotal says ${bd.expectedTotal}`,
+                  `[pricing] ${key}: lines sum to ${retail}, expectedTotal says ${bd.expectedTotal}`,
                 )
               }
-
+              const savePct =
+                retail && retail > p.price
+                  ? Math.round((1 - p.price / retail) * 100)
+                  : 0
               const fg = look.featured ? "#F9F7F2" : "#1C2B22"
               const muted = look.featured ? "#A8BEB7" : "#6B7873"
               const accent = look.featured ? "#C8D9A7" : "#2D5A4E"
+              const body = look.featured ? "#D8E3D4" : "#4A5751"
               const hair = look.featured
                 ? "1px solid rgba(200,217,167,.18)"
                 : "1px solid rgba(25,50,49,.1)"
-
+              const tick = (
+                <span aria-hidden className="mr-2 font-extrabold" style={{ color: accent }}>
+                  {"\u2713"}
+                </span>
+              )
               return (
                 <div
                   key={p.id}
-                  className="gw-plan relative rounded-[24px] p-6 sm:rounded-[28px] sm:p-[clamp(24px,2.4vw,32px)]"
+                  className="gw-plan relative flex flex-col rounded-[24px] p-6 sm:rounded-[28px] sm:p-[clamp(24px,2.4vw,32px)]"
                   style={{
                     ["--rot" as any]: look.rot,
                     background: look.featured ? "#193231" : "#FFFFFF",
@@ -135,75 +154,58 @@ export function PricingCarousel() {
                   }}
                 >
                   {look.ribbon && (
-                    <div className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-accent px-4 py-1.5 text-[11.5px] font-extrabold tracking-[0.1em] text-dark">
+                    <div className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-accent px-4 py-1.5 text-[11.5px] font-extrabold tracking-[0.1em] text-lp-dark">
                       {look.ribbon.toUpperCase()}
                     </div>
                   )}
-
                   <div
                     className="text-[13px] font-bold tracking-[0.12em]"
                     style={{ color: accent }}
                   >
-                    {months ? `${months} MONTH${months > 1 ? "S" : ""}` : "PLAN"}
+                    {look.eyebrow}
                   </div>
-
                   <div
-                    className="mt-1.5 text-[22px] font-extrabold"
+                    className="mt-1.5 text-[22px] font-extrabold leading-tight"
                     style={{ color: fg }}
                   >
-                    {p.name}
+                    {look.title}
                   </div>
+                  {!bd && (
+                    <p className="m-0 mt-2.5 text-[14.5px] leading-relaxed" style={{ color: muted }}>
+                      {assessmentBlurb}
+                    </p>
+                  )}
 
-                  {bd ? (
-                    <>
-                      <div
-                        className="mt-6 text-[12px] font-bold uppercase tracking-[0.1em]"
-                        style={{ color: muted }}
-                      >
-                        {breakdownCopy.includedHeading}
-                      </div>
-
-                      <ul className="mt-3 grid list-none gap-0 p-0">
-                        {bd.lines.map((l) => (
+                  <div
+                    className="mt-6 text-[12px] font-bold uppercase tracking-[0.1em]"
+                    style={{ color: muted }}
+                  >
+                    {bd ? breakdownCopy.includedHeading : breakdownCopy.assessHeading}
+                  </div>
+                  <ul className="mt-3 grid list-none gap-0 p-0">
+                    {bd
+                      ? bd.lines.map((l) => (
                           <li
                             key={l.label}
                             className="flex items-baseline justify-between gap-3 py-2.5"
                             style={{ borderBottom: hair }}
                           >
-                            <span
-                              className="min-w-0 text-[14.5px] leading-snug"
-                              style={{ color: look.featured ? "#D8E3D4" : "#4A5751" }}
-                            >
-                              <span
-                                aria-hidden
-                                className="mr-2 font-extrabold"
-                                style={{ color: accent }}
-                              >
-                                {"\u2713"}
-                              </span>
+                            <span className="min-w-0 text-[14.5px] leading-snug" style={{ color: body }}>
+                              {tick}
                               {l.label}
                               {l.qtyLabel ? (
-                                <span
-                                  className="ml-1.5 whitespace-nowrap text-[12.5px]"
-                                  style={{ color: muted }}
-                                >
+                                <span className="ml-1.5 whitespace-nowrap text-[12.5px]" style={{ color: muted }}>
                                   {l.qtyLabel}
                                 </span>
                               ) : l.qty > 1 ? (
-                                <span
-                                  className="ml-1.5 whitespace-nowrap text-[12.5px]"
-                                  style={{ color: muted }}
-                                >
+                                <span className="ml-1.5 whitespace-nowrap text-[12.5px]" style={{ color: muted }}>
                                   {l.qty}
                                   {"\u00D7"}
                                   {inr(l.unit)}
                                 </span>
                               ) : null}
                               {l.detail && (
-                                <span
-                                  className="ml-1.5 text-[12.5px] italic"
-                                  style={{ color: muted }}
-                                >
+                                <span className="ml-1.5 text-[12.5px] italic" style={{ color: muted }}>
                                   {l.detail}
                                 </span>
                               )}
@@ -215,56 +217,126 @@ export function PricingCarousel() {
                               {inr(l.unit * l.qty)}
                             </span>
                           </li>
-                        ))}
-
-                        {retail !== null && (
-                          <li className="flex items-baseline justify-between gap-3 pt-3">
-                            <span className="text-[14px]" style={{ color: muted }}>
-                              {breakdownCopy.totalLabel}
-                            </span>
-                            <span className="flex-none text-[15px] tabular-nums">
-                              <span className="line-through" style={{ color: muted }}>
-                                {inr(retail)}
-                              </span>
-                              <span
-                                aria-hidden
-                                className="ml-2 font-extrabold"
-                                style={{ color: accent }}
-                              >
-                                {"\u2192"}
-                              </span>
-                            </span>
+                        ))
+                      : assessmentIncludes.map((label, i) => (
+                          <li
+                            key={label}
+                            className="py-2.5 text-[14.5px] leading-snug"
+                            style={{
+                              borderBottom: i < assessmentIncludes.length - 1 ? hair : undefined,
+                              color: body,
+                            }}
+                          >
+                            {tick}
+                            {label}
                           </li>
-                        )}
-                      </ul>
+                        ))}
+                    {retail !== null && (
+                      <li className="flex items-baseline justify-between gap-3 pt-3">
+                        <span className="text-[14px]" style={{ color: muted }}>
+                          {breakdownCopy.totalLabel}
+                        </span>
+                        <span
+                          className="flex-none text-[15px] tabular-nums line-through"
+                          style={{ color: muted }}
+                        >
+                          {inr(retail)}
+                        </span>
+                      </li>
+                    )}
+                  </ul>
 
-                      <div
-                        className="mt-5 pt-5 text-[16px] font-bold leading-snug"
-                        style={{ borderTop: hair, color: accent }}
-                      >
-                        {breakdownCopy.teaser}
-                      </div>
-                    </>
-                  ) : (
-                    /* No breakdown written for this plan yet - plain price. */
+                  <div>
                     <div
-                      className="mt-5 text-[16px] font-bold leading-snug"
-                      style={{ color: accent }}
+                      className="mt-5 flex items-end justify-between gap-3 pt-5"
+                      style={{ borderTop: hair }}
                     >
-                      {breakdownCopy.teaser}
+                      {bd ? (
+                        /* Care plans: the selling price is not shown here
+                           (decided 16 Dec 2026). The teaser and the saving
+                           send people to /care-plans, where it is. */
+                        <div
+                          className="text-[16px] font-bold leading-snug"
+                          style={{ color: accent }}
+                        >
+                          {breakdownCopy.teaser}
+                        </div>
+                      ) : (
+                        <div>
+                          <div
+                            className="text-[12px] font-bold uppercase tracking-[0.1em]"
+                            style={{ color: muted }}
+                          >
+                            {breakdownCopy.youPay}
+                          </div>
+                          <div
+                            className="mt-1 text-[36px] font-extrabold leading-none tracking-[-0.04em] tabular-nums"
+                            style={{ color: fg }}
+                          >
+                            {inr(p.price)}
+                          </div>
+                        </div>
+                      )}
+                      {savePct > 0 && (
+                        <span className="mb-1 flex-none whitespace-nowrap rounded-full bg-lp-gold px-3 py-1.5 text-[12px] font-extrabold tracking-[0.06em] text-lp-dark">
+                          {`${breakdownCopy.savePrefix} ${savePct}%`.toUpperCase()}
+                        </span>
+                      )}
                     </div>
-                  )}
 
-                  <a
-                    href="https://enquire.leanprotocol.in/"
-                    className="mt-6 block rounded-full px-6 py-4 text-center text-[16.5px] font-extrabold transition-colors"
-                    style={{
-                      background: look.featured ? "#C8D9A7" : "#193231",
-                      color: look.featured ? "#193231" : "#F9F7F2",
-                    }}
-                  >
-                    {breakdownCopy.cta}
-                  </a>
+                    {key === "pro" && (
+                      <div
+                        className="mt-4 flex gap-2.5 rounded-2xl px-3.5 py-3"
+                        style={{
+                          background: look.featured ? "rgba(200,217,167,.1)" : "#EEF2E4",
+                          border: look.featured
+                            ? "1px solid rgba(200,217,167,.28)"
+                            : "1px solid rgba(45,90,78,.15)",
+                        }}
+                      >
+                        <svg
+                          aria-hidden
+                          width="20"
+                          height="20"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke={accent}
+                          strokeWidth="1.9"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          className="mt-px flex-none"
+                        >
+                          <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+                          <path d="M9 12l2 2 4-4" />
+                        </svg>
+                        <div className="text-[13.5px] leading-snug" style={{ color: body }}>
+                          <b className="font-extrabold" style={{ color: fg }}>
+                            {breakdownCopy.guarantee}
+                          </b>
+                          <br />
+                          {breakdownCopy.guaranteeNote}{" "}
+                          <a
+                            href={breakdownCopy.guaranteeLink.href}
+                            className="font-bold underline underline-offset-2"
+                            style={{ color: accent }}
+                          >
+                            {breakdownCopy.guaranteeLink.label}
+                          </a>
+                        </div>
+                      </div>
+                    )}
+
+                    <a
+                      href={C.pricing.href}
+                      className="mt-6 block rounded-full px-6 py-4 text-center text-[16.5px] font-extrabold transition-colors"
+                      style={{
+                        background: look.featured ? "#C8D9A7" : "#193231",
+                        color: look.featured ? "#193231" : "#F9F7F2",
+                      }}
+                    >
+                      {breakdownCopy.cta}
+                    </a>
+                  </div>
                 </div>
               )
             })}
