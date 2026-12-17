@@ -63,6 +63,18 @@ export default function BMIInfo() {
                     </ul>
                 </div>
 
+                {/* BMI vs body fat */}
+                <div className="space-y-4">
+                    <h3 className="font-serif text-2xl text-[#1F302B] flex items-center gap-2">
+                        BMI vs body fat percentage
+                    </h3>
+                    <ul className="space-y-3 text-[#57534E] list-disc pl-5 marker:text-[#1F302B]/30">
+                        <li className="pl-2">A body mass index calculator estimates weight for height; it cannot measure body fat itself. Two people with the same BMI can carry very different amounts of fat.</li>
+                        <li className="pl-2">Body fat percentage needs its own measurement {"\u2013"} bioimpedance scales, skinfold calipers or a DEXA scan, in rough order of accuracy.</li>
+                        <li className="pl-2">The simplest at-home check of where your fat sits is a waist measurement: our <a href="/waist-to-hip-calculator" className="underline">waist-to-hip ratio calculator</a> reads it against the WHO bands.</li>
+                    </ul>
+                </div>
+
                 {/* 3. What else to consider */}
    <div className="space-y-4">
                     <h3 className="font-serif text-2xl text-[#1F302B] flex items-center gap-2">

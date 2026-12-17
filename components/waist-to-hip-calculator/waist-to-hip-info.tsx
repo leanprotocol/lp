@@ -88,7 +88,7 @@ Waist measurement ÷ Hip measurement (use the same unit like cm or inches).
                     <h3 className="font-serif text-2xl text-[#1F302B] flex items-center gap-2">
                         How to Check Your WHR
                     </h3>
-                    <p className="text-[#57534E]">BMI only compares weight and height — it doesn’t consider muscle or fat distribution.</p>
+                    <p className="text-[#57534E]">All you need is a measuring tape and two numbers.</p>
                     <ul className="space-y-3 text-[#57534E] list-disc pl-5 marker:text-[#1F302B]/30">
                         <li className="pl-2">Measure your waist and hips with a measuring tape, standing relaxed.</li>
                         <li className="pl-2">Use an online Waist-to-Hip Ratio calculator (like the Lean Protocol or other health platforms).</li>
@@ -113,6 +113,20 @@ Waist measurement ÷ Hip measurement (use the same unit like cm or inches).
                     </h3>
                     <p className="text-[#57534E]">For women, the lower-risk range sits under 0.80. From 0.80 to 0.84, fat is concentrating at the waist, and 0.85 or above marks abdominal obesity by the WHO definition.</p>
                     <p className="text-[#57534E]">A reading such as 0.82 therefore sits in the middle band: not an emergency, but the fat pattern most linked to insulin resistance in Indian women. The direction the ratio moves over months matters more than any single measurement.</p>
+                </div>
+
+                {/* what a given ratio means */}
+                <div className="space-y-4">
+                    <h3 className="font-serif text-2xl text-[#1F302B] flex items-center gap-2">
+                        What does your exact ratio mean?
+                    </h3>
+                    <ul className="space-y-3 text-[#57534E] list-disc pl-5 marker:text-[#1F302B]/30">
+                        <li className="pl-2"><b>0.70 to 0.79:</b> lower-risk for women; comfortably lower-risk for men.</li>
+                        <li className="pl-2"><b>0.80 to 0.84:</b> for women, fat is concentrating at the waist; still lower-risk for men.</li>
+                        <li className="pl-2"><b>0.85 to 0.89:</b> abdominal obesity for women by the WHO cut-off; for men, close to the 0.90 line and worth watching.</li>
+                        <li className="pl-2"><b>0.90 to 0.99:</b> raised risk for men; well into the high band for women.</li>
+                        <li className="pl-2"><b>1.00 and above:</b> the waist is as big as the hips or bigger {"\u2013"} high risk for anyone. A reading like 1.3 usually means the two measurements were swapped or the tape was not level; measure again, and if it really is above 1.2, mention it to a doctor.</li>
+                    </ul>
                 </div>
 
             </div>

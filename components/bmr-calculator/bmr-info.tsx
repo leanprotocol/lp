@@ -114,9 +114,22 @@ export default function BMRInfo() {
                     <ul className="space-y-3 text-[#57534E] list-disc pl-5 marker:text-[#1F302B]/30">
                         <li className="pl-2">Your BMR times your activity level (the calculator above does this) is your daily energy need: the calories that keep your weight where it is.</li>
                         <li className="pl-2">Eating below that number is what produces weight loss. Most supervised plans sit a few hundred kilocalories under it; bigger cuts mostly cost muscle and rarely last.</li>
+                        <li className="pl-2">On an Indian plate, that gap is easiest to make by trimming refined carbohydrates and added oil while keeping the dal, eggs, paneer, curd and vegetables {"\u2013"} not by skipping meals.</li>
                         <li className="pl-2">Protect the muscle while you cut: protein at every meal and strength exercise twice a week. Our <a href="/protein-calculator" className="underline">protein calculator</a> gives your daily grams.</li>
                         <li className="pl-2">Recalculate as you lose: a lighter body has a lower BMR, which is one reason weight loss slows down over time.</li>
                         <li className="pl-2">A deficit set with a doctor or dietitian beats one set from a formula, especially alongside any medical condition or medication.</li>
+                    </ul>
+                </div>
+
+                {/* using BMR to gain weight */}
+                <div className="space-y-4">
+                    <h3 className="font-serif text-2xl text-[#1F302B] flex items-center gap-2">
+                      Using your BMR to gain weight
+                    </h3>
+                    <ul className="space-y-3 text-[#57534E] list-disc pl-5 marker:text-[#1F302B]/30">
+                        <li className="pl-2">The same arithmetic in reverse: eat a few hundred kilocalories above your daily energy need, steadily rather than in occasional feasts.</li>
+                        <li className="pl-2">Pair the surplus with strength training and enough protein, so what you gain is muscle rather than belly fat.</li>
+                        <li className="pl-2">If you are underweight (BMI below 18.5) or losing weight without trying, see a doctor first {"\u2013"} unplanned weight loss has medical causes that food alone will not fix.</li>
                     </ul>
                 </div>
 
@@ -141,7 +154,7 @@ export default function BMRInfo() {
         
         {/* Label */}
         <h3 className="font-bold text-[#1F302B] text-base mb-8">
-          Formula:
+          The BMR formula in kg (Mifflin-St Jeor):
         </h3>
 
         {/* The Equations */}

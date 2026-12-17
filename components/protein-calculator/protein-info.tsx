@@ -13,6 +13,20 @@ const RANGES = [
   { goal: "Building muscle", range: "1.4 \u2013 2.0 g per kg" },
 ];
 
+/* Grams per day by body weight: staying = 0.83-1.0 g/kg, losing = 1.2-1.6 g/kg.
+   The same figures as RANGES above, rounded - clinical copy, change together. */
+const WEIGHTS = [
+  { kg: "50 kg", stay: "42 \u2013 50 g", lose: "60 \u2013 80 g" },
+  { kg: "55 kg", stay: "46 \u2013 55 g", lose: "66 \u2013 88 g" },
+  { kg: "60 kg", stay: "50 \u2013 60 g", lose: "72 \u2013 96 g" },
+  { kg: "65 kg", stay: "54 \u2013 65 g", lose: "78 \u2013 104 g" },
+  { kg: "70 kg", stay: "58 \u2013 70 g", lose: "84 \u2013 112 g" },
+  { kg: "75 kg", stay: "62 \u2013 75 g", lose: "90 \u2013 120 g" },
+  { kg: "80 kg", stay: "66 \u2013 80 g", lose: "96 \u2013 128 g" },
+  { kg: "90 kg", stay: "75 \u2013 90 g", lose: "108 \u2013 144 g" },
+  { kg: "100 kg", stay: "83 \u2013 100 g", lose: "120 \u2013 160 g" },
+];
+
 /* Rounded from the Indian Food Composition Tables 2017 (National Institute of
    Nutrition), which give protein per 100 g of uncooked food. */
 const FOODS = [
@@ -147,6 +161,32 @@ export default function ProteinInfo() {
                 ))}
                 <p className="p-4 text-sm text-[#57534E]">
                   If your BMI is above 23, use the weight you would have at BMI 23 for your height.
+                </p>
+              </div>
+            </div>
+
+            <div id="by-weight" className="border border-[#1F302B]/10 rounded-2xl bg-white mt-8">
+              <div className="bg-[#1F302B] p-6 text-white rounded-t-2xl">
+                <h3 className="font-serif text-xl">
+                  Protein requirement by body weight
+                </h3>
+              </div>
+              <div className="divide-y divide-[#1F302B]/10">
+                <div className="flex justify-between items-center gap-4 p-4 text-xs font-bold uppercase tracking-wider text-[#5B746F]">
+                  <span>Body weight</span>
+                  <span>Staying / losing weight</span>
+                </div>
+                {WEIGHTS.map((w) => (
+                  <div key={w.kg} className="flex justify-between items-center gap-4 p-4">
+                    <span className="font-bold text-[#1F302B] text-sm">{w.kg}</span>
+                    <span className="flex gap-3">
+                      <span className="font-mono text-[#5B746F] text-sm bg-[#1F302B]/5 px-2 py-1 rounded">{w.stay}</span>
+                      <span className="font-mono text-[#5B746F] text-sm bg-[#1F302B]/5 px-2 py-1 rounded">{w.lose}</span>
+                    </span>
+                  </div>
+                ))}
+                <p className="p-4 text-sm text-[#57534E]">
+                  Building muscle: 1.4 {"\u2013"} 2.0 g per kg. If your BMI is above 23, read the row for the weight you would have at BMI 23 {"\u2013"} our <a href="/ideal-weight-calculator" className="underline">ideal weight calculator</a> gives it, and the calculator above already applies this. Seen figures in pounds? 0.36 g per pound is 0.8 g per kg, and 0.7 g per pound is about 1.5 g per kg.
                 </p>
               </div>
             </div>
