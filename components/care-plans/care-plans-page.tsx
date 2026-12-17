@@ -119,6 +119,10 @@ export function CarePlansPage({ initialPlans }: CarePlansPageProps) {
   );
   const bookAssessment = () => assessPlan && handleBuyNow(assessPlan.id);
   const assessPrice = inr(assessPlan ? assessPlan.price : assessFallback);
+  const assessWas =
+    assessPlan?.originalPrice && assessPlan.originalPrice > assessPlan.price
+      ? inr(assessPlan.originalPrice)
+      : null;
 
   const stickyCta =
     sel?.key === "assess"
@@ -147,6 +151,7 @@ export function CarePlansPage({ initialPlans }: CarePlansPageProps) {
       <ExpertsSection />
       <AssessmentSection
         price={assessPrice}
+        was={assessWas}
         onBook={bookAssessment}
         disabled={isCheckoutLoading || !assessPlan}
       />

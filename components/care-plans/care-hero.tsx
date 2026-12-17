@@ -75,9 +75,16 @@ export function CareHero({
 
   const tiles = tileContent.map((t) => {
     const p = byKey.get(t.key);
+    // MRP: shown struck through only when the admin has set an original
+    // price above the selling price (Admin > Plans > Care Plans).
+    const hasMrp = !!p && !!p.originalPrice && p.originalPrice > p.price;
     return {
       ...t,
       price: inr(p ? p.price : t.fallbackPrice),
+      was: hasMrp ? inr(p!.originalPrice as number) : null,
+      off: hasMrp
+        ? Math.round((1 - p!.price / (p!.originalPrice as number)) * 100) + "%"
+        : null,
       planId: p?.id ?? null,
     };
   });
@@ -140,9 +147,21 @@ export function CareHero({
                 {selTile.tag}
               </span>
             </div>
-            <span className="whitespace-nowrap text-[clamp(30px,3.2vw,52px)] font-extrabold leading-none tracking-[-0.03em] text-[#2D5A4E]">
-              {plansLoading ? "\u00A0" : selTile.price}
-            </span>
+            <div className="flex flex-wrap items-baseline justify-end gap-3 whitespace-nowrap">
+              <span className="text-[clamp(30px,3.2vw,52px)] font-extrabold leading-none tracking-[-0.03em] text-[#2D5A4E]">
+                {plansLoading ? "\u00A0" : selTile.price}
+              </span>
+              {!plansLoading && selTile.was && (
+                <span className="text-[18px] text-[rgba(28,43,34,0.4)] line-through">
+                  {selTile.was}
+                </span>
+              )}
+              {!plansLoading && selTile.off && (
+                <span className="rounded-full bg-[#C9A84C] px-3.5 py-1.5 text-[12.5px] font-extrabold tracking-[0.05em] text-[#0E0E0F]">
+                  {selTile.off} OFF
+                </span>
+              )}
+            </div>
           </div>
         </div>
 
@@ -209,6 +228,18 @@ export function CareHero({
                     >
                       {plansLoading ? "\u2014" : p.price}
                     </div>
+                    {!plansLoading && p.was && (
+                      <div
+                        className={
+                          "mt-1 text-[12.5px] line-through md:mt-[5px] md:text-[15px] " +
+                          (on
+                            ? "text-[rgba(168,190,183,0.85)]"
+                            : "text-[rgba(28,43,34,0.55)]")
+                        }
+                      >
+                        {p.was}
+                      </div>
+                    )}
                     <div
                       className={
                         "mt-1 text-[11.5px] md:mt-[5px] md:text-[13px] " +

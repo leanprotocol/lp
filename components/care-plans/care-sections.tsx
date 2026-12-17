@@ -288,10 +288,12 @@ export function ExpertsSection() {
 // ---------- Assessment offer ----------
 export function AssessmentSection({
   price,
+  was,
   onBook,
   disabled,
 }: {
   price: string;
+  was?: string | null;
   onBook: () => void;
   disabled: boolean;
 }) {
@@ -336,9 +338,16 @@ export function AssessmentSection({
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-3 md:gap-5">
-            <span className="text-[28px] font-extrabold tracking-[-0.02em] text-[#C8D9A7] md:text-[34px]">
-              {price}
-            </span>
+            <div className="flex-none">
+              {was && (
+                <>
+                  <span className="text-[14px] text-[#A8BEB7] line-through md:text-[16px]">{was}</span>{" "}
+                </>
+              )}
+              <span className="text-[28px] font-extrabold tracking-[-0.02em] text-[#C8D9A7] md:text-[34px]">
+                {price}
+              </span>
+            </div>
             <button
               type="button"
               onClick={onBook}
