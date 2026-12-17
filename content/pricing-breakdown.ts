@@ -103,9 +103,10 @@ export const breakdownCopy = {
   teaser: "Want to know our unbelievable pricing?",
   savePrefix: "Save",
   /* Lean Pro only. Keep the condition next to the claim (CONTENT-MAP.md
-     section 6) and in step with content/legal/money-back-guarantee.ts. */
+     section 6) and in step with content/legal/care-plans-refund-policy.ts,
+     the care-plan Refund Policy and Six-Month Results Promise. */
   guarantee: "10% weight loss money-back guarantee",
   guaranteeNote: "On your first six-month plan.",
-  guaranteeLink: { label: "T&C apply", href: "/refund-policy" },
+  guaranteeLink: { label: "T&C apply", href: "/care-plans/refund-policy" },
   cta: "Know more",
 }
