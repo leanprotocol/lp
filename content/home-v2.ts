@@ -18,13 +18,13 @@ export const ARROW = "\u2192";
 export const DASH = "\u2014";
 
 export const hero = {
-  eyebrow: "DOCTOR-LED \u00B7 GLP-1 GUIDED \u00B7 MADE FOR INDIA",
+  eyebrow: "DOCTOR-LED \u00B7 MEDICAL GUIDED \u00B7 MADE FOR INDIA",
   lede:
-    "GLP 1* guided fat loss made affordable for India \u2014 lose up to 22% of body weight* in 6 months.",
+    "Medical guided* fat loss made affordable for India - lose up to 22% of body weight* in 6 months.",
   ctaPrimary: { label: "Get Started", href: "https://enquire.leanprotocol.in/" },
   ctaSecondary: { label: "Chat with Experts", href: "https://wa.link/3s1upf" },
   note:
-    "*GLP-1 only after doctor's evaluation and on the basis of valid prescription. Results vary; medication only when clinically appropriate.",
+    "*Results vary; medication only when clinically appropriate.",
 
   /* Swap these paths for the final artwork. Everything else stays put. */
   bgImage: "/journey/journey2.webp",
@@ -44,7 +44,7 @@ export const hero = {
 export const ticker = [
   "Doctor-guided",
   "Made for India",
-  "GLP-1 backed \u2014 only if eligible & prescribed",
+  "Medically backed",
   "Root causes diagnosis",
   "6-month money back guarantee",
 ];
@@ -55,19 +55,19 @@ export const journey = {
   /* One image per step. Swap the paths here; the component reads nothing else. */
   steps: [
     { n: "01", title: "At-home advanced blood test",
-      body: "A full metabolic and hormone panel, collected at your door.",
+      body: "60+ detailed body markers to pinpoint the factors that might be contributing to your obesity, aka root cause analysis.",
       img: "/journey/journey1.webp" },
-    { n: "02", title: "Consultation with our doctors",
-      body: "An endocrinologist or physician reads your panel with you.",
+    { n: "02", title: "Doctor consultation for root cause analysis",
+      body: "A DM Endocrinologist or MD Internal Medicine doctor who understands your health history and blood panel to suggest the best treatment going forward.",
       img: "/journey/journey2.webp" },
-    { n: "03", title: "Your personalised protocol",
-      body: "Nutrition, activity and - only if prescribed - medication.",
+    { n: "03", title: "Your personalised weight loss protocol",
+      body: "Allied supplements and medications for better results, along with a smart scale delivered right to your doorstep. (Medications only if prescribed by the doctor.)",
       img: "/journey/journey3.webp" },
-    { n: "04", title: "Delivered and supported",
-      body: "Medicines to your door, weekly check-ins, expert support.",
+    { n: "04", title: "Nutritionist and workout support",
+      body: "Dedicated dietitian calls bi-weekly for nutritional support, along with Cult Pass Home for the best workouts.",
       img: "/journey/journey4.webp" },
     { n: "05", title: "Lasting results",
-      body: "Regular review so the change holds past the six months.",
+      body: "Regular review by doctors, health coaches and dietitians for accountability, habit building and sustainable results that you proudly keep.",
       img: "/journey/journey5.webp" },
   ],
   note: "*Results vary. Eligibility, treatment and outcomes depend on individual medical assessment. Medication is prescribed only when clinically appropriate.",
@@ -89,8 +89,6 @@ export const results = {
       src: "/before-after/Pratima, 37 Lost 7Kgs in 2.5 months.jpeg" },
     { name: "Manav, 24",   result: "Lost 20 kg in 5 months*",   isVideo: true,
       src: "/before-after/manav.mp4" },
-    { name: "Kanti, 44",   result: "Lost 8.5 kg in 3 months*",  isVideo: false,
-      src: "/before-after/Kanti, 44 Lost 8.5 Kgs in 3 months.webp" },
     { name: "Ayushi, 22",  result: "Lost 15 kg in 6 months*",   isVideo: true,
       src: "/before-after/ayushi.mp4" },
     { name: "Rohit, 39",   result: "Lost 9.1 kg in 15 weeks*",  isVideo: false,
@@ -117,17 +115,24 @@ export const estimate = {
   tabB: "Compare",
   labelNow: "Today",
   labelNew: "Estimated in 6 months*",
-  note: "*Individual results may vary. Based on average results of Lean Protocol members, not a prediction for any individual.",
+  note: "*Individual results may vary. Based on average results of Lean Protocol members on medicated plans, not a prediction for any individual. (Medication is only prescribed if eligible and is at the sole discretion of the practitioner.)",
 };
 
 export const stats = {
+  /* Each card's mark (*, #, **) has its own line in notes, shown under the
+     cards. Keep a mark and its line together (CONTENT-MAP.md section 6). */
   items: [
-    { value: "18-22%", label: "Average Weight Loss*", tone: "sage" as const },
-    { value: "98%",    label: "Success Rate*",        tone: "cream" as const },
-    { value: "2.6%",   label: "Avg. HbA1C Drop*",     tone: "gold" as const },
-    { value: "6mo",    label: "Money Back Guarantee", tone: "muted" as const },
+    { value: "18-22%", label: "Average Weight Loss*", sub: "(members on 6 months protocol)", tone: "sage" },
+    { value: "98%",    label: "Success Rate#",        tone: "cream" },
+    { value: "2.6%",   label: "Avg. HbA1C Drop**",    tone: "gold" },
+    { value: "6mo",    label: "Money Back Guarantee", tone: "muted" },
+  ] as Array<{ value: string; label: string; sub?: string; tone: "sage" | "cream" | "gold" | "muted" }>,
+  notes: [
+    "*Data based on users on 6+ months medical weight management program.",
+    "#Success means 10%+ weight loss after 6 months.",
+    "**Based on our internal data of diabetic users from Jan 2026 - Dec 2026.",
+    "Results vary and are not guaranteed. The money-back guarantee applies to eligible six-month programme members and is subject to the terms.",
   ],
-  note: "*Results vary and are not guaranteed. Based on internal member data. The money-back guarantee applies to eligible six-month programme members and is subject to the terms.",
 };
 
 export const pricing = {

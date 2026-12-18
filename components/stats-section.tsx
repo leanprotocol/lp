@@ -5,9 +5,9 @@ import * as C from "@/content/home-v2"
 /**
  * Four metric cards on black, tilted in 3D and flattening on hover.
  *
- * The tilt is decorative. Every figure carries an asterisk and the note
- * beneath is the disclaimer those asterisks refer to - the two must not be
- * separated. See CONTENT-MAP.md section 6.
+ * The tilt is decorative. Each figure carries a mark (*, #, **) and the
+ * notes beneath are the disclaimers those marks refer to - the two must not
+ * be separated. See CONTENT-MAP.md section 6.
  */
 const TONE: Record<string, string> = {
   sage: "#C8D9A7",
@@ -48,14 +48,23 @@ export function StatsSection() {
               style={{ transform: "translateZ(24px)" }}
             >
               {st.label}
+              {st.sub && (
+                <span className="mt-1 block text-[10.5px] font-semibold text-accent2/70 sm:text-[12.5px]">
+                  {st.sub}
+                </span>
+              )}
             </div>
           </div>
         ))}
       </div>
 
-      <p className="m-0 mt-[30px] text-center text-[11.5px] text-accent2/55">
-        {C.stats.note}
-      </p>
+      <div className="mt-[30px] text-center text-[11.5px] leading-relaxed text-accent2/55">
+        {C.stats.notes.map((n) => (
+          <p key={n} className="m-0">
+            {n}
+          </p>
+        ))}
+      </div>
 
       <style jsx>{`
         .gw-card {

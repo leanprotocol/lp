@@ -12,9 +12,10 @@
  * fee, a lab's list price. They exist only to be compared against.
  *
  * The price we charge comes from the SubscriptionPlan table (the CARE_PLAN
- * rows, the same rows /care-plans sells) via /api/plans. The care-plan cards
- * do not show it (16 Dec 2026); the saving badge is computed from it and the
- * struck total here. The assessment card shows its live price.
+ * rows, the same rows /care-plans sells) via /api/plans, so editing a price in
+ * Admin > Plans > Care Plans changes the card. Every card shows that live
+ * price (care plans again from 18 Dec 2026), and the saving badge is computed
+ * from it and the struck total here.
  *
  * RULES
  * 1. Numbers only. No currency symbols - the component formats them.
@@ -99,8 +100,7 @@ export const breakdownCopy = {
   assessHeading: "Includes",
   totalLabel: "Self-sourced total",
   youPay: "You pay",
-  /* Care-plan cards show this instead of the price. */
-  teaser: "Want to know our unbelievable pricing?",
+  priceNote: "incl. taxes",
   savePrefix: "Save",
   /* Lean Pro only. Keep the condition next to the claim (CONTENT-MAP.md
      section 6) and in step with content/legal/care-plans-refund-policy.ts,

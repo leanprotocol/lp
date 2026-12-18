@@ -16,7 +16,9 @@ const WeightSlider = dynamic(() => import("@/components/weight-slider").then(m =
 import { MobileStatsCard } from "@/components/mobile-stats-card";
 import { PricingCarousel } from "@/components/pricing-carousel";
 const WeightLossChart = dynamic(() => import("@/components/weight-loss-chart").then(m => ({ default: m.WeightLossChart })))
-import { VideoSection } from "@/components/video-section"
+/* Explainer video hidden 18 Dec 2026. To bring it back, restore this import
+   and the <VideoSection /> line below.
+import { VideoSection } from "@/components/video-section" */
 import { NewsSection } from "@/components/news-section";
 import { TrustedPartners } from "@/components/trusted-partners";
 import type { Metadata } from "next";
@@ -66,8 +68,8 @@ export default function Page() {
       {/* 2  Journey - 560vh sticky scroll */}
       <ParallaxJourney />
 
-      {/* 3  Explainer video */}
-      <VideoSection />
+      {/* 3  Explainer video - hidden 18 Dec 2026 (see the import note above)
+      <VideoSection /> */}
 
       {/* 4  Metric cards */}
       <StatsSection />

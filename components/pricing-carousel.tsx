@@ -14,10 +14,11 @@ import {
  * Pricing: the medical assessment package and the two care plans (Lean Start
  * 3 months, Lean Pro 6 months). Changed 16 Dec 2026 from the GLP-1 plans.
  *
- * Prices come from /api/plans?type=CARE_PLAN - the same SubscriptionPlan rows
- * /care-plans sells - never from this file or the content files, so the
- * homepage cannot disagree with checkout when a price is edited in
- * Admin > Plans > Care Plans. Rows are matched to cards with careKeyOf
+ * Every card shows its live selling price (care plans hidden 16-18 Dec 2026,
+ * shown again from 18 Dec). Prices come from /api/plans?type=CARE_PLAN - the
+ * same SubscriptionPlan rows /care-plans sells - never from this file or the
+ * content files, so the homepage cannot disagree with checkout when a price
+ * is edited in Admin > Plans > Care Plans. Rows are matched to cards with careKeyOf
  * (duration first, then name), so renaming a plan does not break a card. The
  * doctor-consultation row is not shown. A card whose row is missing is left
  * out rather than shown with a made-up price.
@@ -251,32 +252,27 @@ export function PricingCarousel() {
                       className="mt-5 flex items-end justify-between gap-3 pt-5"
                       style={{ borderTop: hair }}
                     >
-                      {bd ? (
-                        /* Care plans: the selling price is not shown here
-                           (decided 16 Dec 2026). The teaser and the saving
-                           send people to /care-plans, where it is. */
+                      <div>
                         <div
-                          className="text-[16px] font-bold leading-snug"
-                          style={{ color: accent }}
+                          className="text-[12px] font-bold uppercase tracking-[0.1em]"
+                          style={{ color: muted }}
                         >
-                          {breakdownCopy.teaser}
+                          {breakdownCopy.youPay}
                         </div>
-                      ) : (
-                        <div>
-                          <div
-                            className="text-[12px] font-bold uppercase tracking-[0.1em]"
-                            style={{ color: muted }}
-                          >
-                            {breakdownCopy.youPay}
-                          </div>
-                          <div
-                            className="mt-1 text-[36px] font-extrabold leading-none tracking-[-0.04em] tabular-nums"
+                        <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
+                          <span
+                            className="text-[36px] font-extrabold leading-none tracking-[-0.04em] tabular-nums"
                             style={{ color: fg }}
                           >
                             {inr(p.price)}
-                          </div>
+                          </span>
+                          {bd && (
+                            <span className="text-[12.5px]" style={{ color: muted }}>
+                              {breakdownCopy.priceNote}
+                            </span>
+                          )}
                         </div>
-                      )}
+                      </div>
                       {savePct > 0 && (
                         <span className="mb-1 flex-none whitespace-nowrap rounded-full bg-lp-gold px-3 py-1.5 text-[12px] font-extrabold tracking-[0.06em] text-lp-dark">
                           {`${breakdownCopy.savePrefix} ${savePct}%`.toUpperCase()}

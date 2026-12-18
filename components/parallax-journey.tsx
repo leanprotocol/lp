@@ -59,7 +59,8 @@ export function ParallaxJourney() {
       style={{ height: `${n * 112}vh` }}
     >
       {/* The image is short on mobile so the copy fits beside it inside one
-          viewport; desktop gets the full-height treatment back. */}
+          viewport; desktop gets the full-height treatment back. Mobile image
+          36vh and copy box 232px since 18 Dec 2026, when the step text grew. */}
       <style jsx>{`
         @media (min-width: 768px) {
           .gw-journey-shot {
@@ -75,7 +76,7 @@ export function ParallaxJourney() {
           <div
             className="gw-journey-shot relative mx-5 min-h-0 overflow-hidden rounded-[22px] bg-[#0E1512] md:ml-[clamp(28px,5vw,70px)] md:mr-0 md:rounded-[30px]"
             style={{
-              height: "min(42vh, 360px)",
+              height: "min(36vh, 340px)",
               boxShadow: "0 40px 90px rgba(0,0,0,.45)",
             }}
           >
@@ -104,7 +105,7 @@ export function ParallaxJourney() {
               THE LEAN PROTOCOL
             </div>
 
-            <div className="relative min-h-[190px] md:min-h-[clamp(230px,34vh,310px)]">
+            <div className="relative min-h-[232px] md:min-h-[clamp(230px,34vh,310px)]">
               {steps.map((s, i) => (
                 <div
                   key={s.n}
