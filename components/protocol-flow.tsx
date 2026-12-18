@@ -410,6 +410,21 @@ export function ProtocolFlow() {
               )}
             </div>
           </div>
+          <p className="m-0 mt-[clamp(22px,2.8vw,30px)] text-center text-[14px] leading-snug text-lp-dark/70 sm:text-[15px]">
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              className="mr-1.5 inline-block h-4 w-4 align-[-3px]"
+              fill="none"
+              stroke="#E5383B"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z" />
+            </svg>
+            {F.labNote}
+          </p>
           <figcaption className="sr-only">{F.caption}</figcaption>
         </figure>
       </div>

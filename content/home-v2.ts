@@ -102,6 +102,8 @@ export const protocolFlow = {
     root: "Root Cause Analysis",
     plan: "6 Months Care Roadmap",
   },
+  /* The line under the box. */
+  labNote: "Your blood test is done by our renowned partner, Redcliffe Labs, or by the best diagnostic lab at your pin code.",
   /* Read by screen readers in place of the picture. */
   caption: "An at-home metabolic blood test opens three tracks: the hormonal and metabolic report goes to a doctor consultation, the medical history to a health coach, and the lifestyle analysis to a dietitian consultation. All three meet in a root cause analysis, which leads to the 6 months care roadmap.",
 };
