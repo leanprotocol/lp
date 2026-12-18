@@ -16,6 +16,8 @@
 // "Six-Month Results Promise" (first six-month plan only), medicines and
 // nutraceuticals billed separately, no guaranteed outcome.
 
+import { experts as homeExperts } from "@/content/home-v2";
+
 export const CARE_PLAN_TYPE = "CARE_PLAN";
 
 export { WA_LINK, SUPPORT_PHONE, SUPPORT_EMAIL, press } from "@/content/campaign";
@@ -206,16 +208,10 @@ export { stories } from "@/content/campaign";
 export const storiesNote =
   "Stories shown are from members of our GLP-1 programme. *Individual results may vary.";
 
-// ---- Experts: MD Internal Medicine doctors and certified dietitians ----
-export const experts = [
-  { name: "Dr. Akhil Konduru", role: "MD (Internal Medicine)", img: "/lp-assets/experts/akhil.jpeg" },
-  { name: "Dr. Siddharth Garg", role: "MD (Internal Medicine)", img: "/lp-assets/experts/siddharth.jpeg" },
-  { name: "Alisha Gupta", role: "Certified Dietitian", img: "/lp-assets/experts/alisha.jpeg" },
-  { name: "Simran Kumawat", role: "Certified Dietitian", img: "/lp-assets/experts/simran.jpeg" },
-  { name: "Richa Sharma", role: "Certified Dietitian", img: "/lp-assets/experts/richa-sharma.jpeg" },
-  { name: "Aparna Tandon", role: "Certified Dietitian", img: "/lp-assets/experts/aparna.jpeg" },
-  { name: "Alka Bharti", role: "Certified Dietitian", img: "/lp-assets/experts/alka.jpeg" },
-];
+// ---- Experts ----
+// The same team, names, roles and photos as the main website's "Meet the
+// experts" section (content/home-v2.ts), so the two never drift apart.
+export const experts = homeExperts.people;
 
 export { brandLogos } from "@/content/campaign";
 

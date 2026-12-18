@@ -230,7 +230,7 @@ export function ExpertsSection() {
       <div className="overflow-hidden">
         <div
           className={"flex w-max gap-3.5 md:gap-5 " + styles.ticker}
-          style={{ "--ticker-dur": "34s" } as React.CSSProperties}
+          style={{ "--ticker-dur": "64s" } as React.CSSProperties}
         >
           {loop.map((ex, i) => (
             <div
