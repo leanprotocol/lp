@@ -80,6 +80,35 @@ export const explainer = {
   points: ["Doctor-guided", "Made for India", "GLP-1 backed (only if eligible & prescribed)"],
 };
 
+/* Section 3 since 18 Dec 2026, in place of the explainer video: the protocol
+   as an animated flowchart (components/protocol-flow.tsx). Step keys are fixed
+   by the chart's layout; change the words, not the keys.
+   EXCEPTION TO RULE 1: priceTag is typed here, not read from the database. No
+   plan row carries it, so keep it in step with what the protocol is sold for. */
+export const protocolFlow = {
+  id: "protocol",
+  headingLead: "How the Lean Protocol",
+  headingAccent: "works.",
+  sub: "Tap any step to trace its path.",
+  replay: "Replay",
+  pause: "Pause",
+  play: "Play",
+  priceTag: 1699,
+  steps: {
+    test: "At-Home Metabolic Blood Test",
+    panel: "Hormonal and Metabolic Report",
+    history: "Medical History",
+    life: "Lifestyle Analysis",
+    doctor: "Doctor Consultation",
+    coach: "Health Coach",
+    diet: "Dietitian Consultation",
+    root: "Root Cause Analysis",
+    plan: "6 Months Care Roadmap",
+  },
+  /* Read by screen readers in place of the picture. */
+  caption: "An at-home metabolic blood test opens three tracks: the hormonal and metabolic report goes to a doctor consultation, the medical history to a health coach, and the lifestyle analysis to a dietitian consultation. All three meet in a root cause analysis, which leads to the 6 months care roadmap.",
+};
+
 export const results = {
   id: "results",
   heading: `Real people. Real results. ${DASH} keep scrolling ${ARROW}`,

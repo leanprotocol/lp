@@ -16,11 +16,12 @@ const WeightSlider = dynamic(() => import("@/components/weight-slider").then(m =
 import { MobileStatsCard } from "@/components/mobile-stats-card";
 import { PricingCarousel } from "@/components/pricing-carousel";
 const WeightLossChart = dynamic(() => import("@/components/weight-loss-chart").then(m => ({ default: m.WeightLossChart })))
-/* Explainer video hidden 18 Dec 2026. To bring it back, restore this import
-   and the <VideoSection /> line below.
+/* Explainer video replaced by the protocol flowchart on 18 Dec 2026. To bring
+   it back, restore this import and the <VideoSection /> line below.
 import { VideoSection } from "@/components/video-section" */
 import { NewsSection } from "@/components/news-section";
 import { TrustedPartners } from "@/components/trusted-partners";
+import { ProtocolFlow } from "@/components/protocol-flow";
 import type { Metadata } from "next";
 
 const SITE = "https://www.leanprotocol.in";
@@ -68,8 +69,9 @@ export default function Page() {
       {/* 2  Journey - 560vh sticky scroll */}
       <ParallaxJourney />
 
-      {/* 3  Explainer video - hidden 18 Dec 2026 (see the import note above)
+      {/* 3  Protocol flowchart - in place of the explainer video since 18 Dec 2026
       <VideoSection /> */}
+      <ProtocolFlow />
 
       {/* 4  Metric cards */}
       <StatsSection />

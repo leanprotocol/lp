@@ -1,0 +1,203 @@
+/* Home page section 3: the Lean Protocol flowchart (components/protocol-flow.tsx).
+   Every class starts with pf- because the connector paths are drawn by script,
+   outside React, so scoped styles cannot reach them. Company colours only:
+   dark green #193231, green #2D5A4E, gold #C9A84C, cream #F9F7F2, muted
+   #A8BEB7; red #E5383B is kept for the blood drop alone. */
+
+.pf-shell {
+  --pf-night: #193231;
+  --pf-green: #2d5a4e;
+  --pf-gold: #c9a84c;
+  --pf-cream: #f9f7f2;
+  --pf-blood: #e5383b;
+  --pf-er: clamp(20px, 5vw, 24px);
+  --pf-tw: clamp(54px, 7.4vw, 82px);
+  position: relative;
+  color: var(--pf-cream);
+  padding: calc(clamp(24px, 3.4vw, 38px) + 10px) clamp(10px, 3.2vw, 40px) calc(clamp(16px, 2.6vw, 28px) + 10px);
+  border: 1px solid rgba(201, 168, 76, 0.6);
+  background:
+    radial-gradient(70% 45% at 50% 0%, rgba(45, 90, 78, 0.75), transparent 70%),
+    radial-gradient(60% 40% at 50% 100%, rgba(201, 168, 76, 0.12), transparent 70%),
+    radial-gradient(rgba(249, 247, 242, 0.07) 1px, transparent 1.2px) 0 0 / 22px 22px,
+    var(--pf-night);
+  box-shadow: 0 40px 90px -30px rgba(25, 50, 49, 0.55);
+}
+.pf-shell::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(249, 247, 242, 0.08);
+  pointer-events: none;
+}
+.pf-cn { position: absolute; width: 20px; height: 20px; border: 2px solid var(--pf-gold); pointer-events: none; }
+.pf-cn.pf-tl { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
+.pf-cn.pf-bl { bottom: -1px; left: -1px; border-right: 0; border-top: 0; }
+.pf-cn.pf-br { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
+
+.pf-chart {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: clamp(6px, 3vw, 40px);
+  row-gap: calc(clamp(28px, 3.8vw, 42px) + 20px);
+}
+.pf-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 0; }
+
+/* the steps */
+.pf-node {
+  --c: var(--pf-gold);
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  text-align: center;
+  padding: clamp(8px, 1vw, 11px) clamp(4px, 1vw, 12px);
+  border-radius: 14px;
+  background: var(--pf-green);
+  border: 1px solid rgba(201, 168, 76, 0.35);
+  box-shadow: inset 0 1px 0 rgba(249, 247, 242, 0.08);
+  color: rgba(249, 247, 242, 0.86);
+  font: inherit;
+  font-weight: 700;
+  font-size: clamp(13px, 1.55vw, 16px);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: color 0.5s, border-color 0.5s, box-shadow 0.6s, transform 0.5s, opacity 0.3s, background 0.6s;
+}
+.pf-node:hover { transform: translateY(-3px); }
+.pf-node:focus-visible { outline: 3px solid var(--pf-gold); outline-offset: 3px; }
+.pf-ic {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: clamp(28px, 2.8vw, 34px);
+  height: clamp(28px, 2.8vw, 34px);
+  border-radius: 50%;
+  color: var(--c);
+  border: 1.5px solid color-mix(in srgb, var(--c) 55%, transparent);
+  background: color-mix(in srgb, var(--c) 10%, transparent);
+  transition: background 0.5s, color 0.5s, box-shadow 0.6s;
+}
+.pf-ic svg { width: 52%; height: 52%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pf-node.pf-lit,
+.pf-focus .pf-node.pf-on {
+  color: var(--pf-cream);
+  border-color: color-mix(in srgb, var(--c) 70%, transparent);
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 35%, transparent), 0 14px 44px -12px color-mix(in srgb, var(--c) 70%, transparent);
+}
+.pf-node.pf-lit .pf-ic,
+.pf-focus .pf-node.pf-on .pf-ic {
+  background: var(--c);
+  color: var(--pf-night);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--c) 75%, transparent);
+}
+.pf-wide {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: min(340px, 52%);
+  font-size: clamp(14px, 1.6vw, 17px);
+  padding-block: clamp(9px, 1.1vw, 12px);
+}
+/* wider screens: icon beside the label keeps every card short */
+@media (min-width: 760px) {
+  .pf-node { flex-direction: row; gap: 11px; text-align: left; }
+}
+
+/* the blood test keeps its red drop and heartbeat */
+#pf-test .pf-ic { --c: var(--pf-blood); }
+#pf-test.pf-lit .pf-ic,
+.pf-focus #pf-test.pf-on .pf-ic { background: var(--pf-cream); color: var(--pf-blood); box-shadow: 0 0 22px rgba(229, 56, 59, 0.55); }
+#pf-test .pf-ic::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 2px solid var(--pf-blood);
+  animation: pf-beat 1.6s ease-out infinite;
+}
+@keyframes pf-beat { 0% { transform: scale(1); opacity: 0.8; } 70%, 100% { transform: scale(1.9); opacity: 0; } }
+#pf-root { border: 1.5px solid var(--pf-gold); }
+/* the roadmap stays white */
+#pf-plan { background: var(--pf-cream); color: var(--pf-night); border-color: var(--pf-cream); box-shadow: none; }
+#pf-plan .pf-ic { background: var(--pf-night); color: var(--pf-gold); border-color: transparent; box-shadow: none; }
+#pf-plan.pf-lit,
+.pf-focus #pf-plan.pf-on {
+  color: var(--pf-night);
+  border-color: var(--pf-gold);
+  box-shadow: 0 0 0 4px rgba(201, 168, 76, 0.18), 0 18px 60px -10px rgba(201, 168, 76, 0.7);
+}
+.pf-focus .pf-node:not(.pf-on) { opacity: 0.25; }
+
+/* connectors: a faint gold track, the gold that fills it, and the light that travels */
+.pf-edge { --c: var(--pf-gold); transition: opacity 0.3s; }
+.pf-trk { fill: none; stroke: var(--c); stroke-opacity: 0.3; stroke-width: 2; marker-end: url(#pf-mdim); }
+.pf-fill { fill: none; stroke: var(--c); stroke-width: 2.6; stroke-linecap: round; }
+.pf-comet { fill: none; stroke: color-mix(in srgb, var(--c) 35%, #f9f7f2); stroke-width: 3.6; stroke-linecap: round; filter: url(#pf-glow); }
+.pf-head { fill: #f9f7f2; filter: url(#pf-glow); }
+.pf-edge.pf-done .pf-fill,
+.pf-focus .pf-edge.pf-on .pf-fill { marker-end: url(#pf-mgold); }
+.pf-focus .pf-edge:not(.pf-on) { opacity: 0.12; }
+.pf-focus .pf-edge.pf-on .pf-fill { stroke-dashoffset: 0 !important; stroke-opacity: 1 !important; }
+.pf-focus .pf-comet,
+.pf-focus .pf-head { opacity: 0 !important; }
+
+/* the price tag, hanging from the frame's corner */
+.pf-eyelet {
+  position: absolute;
+  top: -8px;
+  right: var(--pf-er);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  z-index: 4;
+  background: radial-gradient(circle at 35% 35%, #f9f7f2, #c9a84c 55%, #837941);
+  box-shadow: 0 1px 3px rgba(14, 14, 15, 0.4);
+}
+.pf-tag {
+  position: absolute;
+  top: -1px;
+  right: calc(var(--pf-er) + 7px - var(--pf-tw) / 2);
+  width: var(--pf-tw);
+  z-index: 3;
+  transform-origin: 50% 1px;
+  transform: rotate(-8deg);
+  animation: pf-sway 3.8s ease-in-out infinite;
+  filter: drop-shadow(0 12px 14px rgba(14, 14, 15, 0.45));
+}
+.pf-tag:hover { animation-duration: 1.2s; }
+.pf-tag svg { display: block; width: 100%; height: auto; overflow: visible; }
+@keyframes pf-sway { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(-1deg); } }
+.pf-shine { animation: pf-shine 4.5s ease-in-out infinite; }
+@keyframes pf-shine { 0%, 55% { transform: translateX(-140px); } 85%, 100% { transform: translateX(160px); } }
+.pf-paused .pf-tag,
+.pf-paused .pf-shine,
+.pf-paused #pf-test .pf-ic::after { animation-play-state: paused; }
+
+.pf-btn {
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 1.5px solid #193231;
+  background: transparent;
+  color: #193231;
+  font: inherit;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.pf-btn:hover { background: #193231; color: #f9f7f2; }
+.pf-btn:focus-visible { outline: 3px solid #c9a84c; outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-tag, .pf-shine, #pf-test .pf-ic::after { animation: none; }
+  .pf-node, .pf-ic, .pf-edge { transition: none; }
+}
