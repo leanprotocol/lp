@@ -11,7 +11,9 @@
 const PARTNERS = [
   { src: "/lp-assets/logo-cult.png", alt: "Cult", sub: "For Cult Pass Home" },
   { src: "/lp-assets/logo-redcliffe.png", alt: "Redcliffe Labs", sub: "For Blood Tests" },
-  { src: "/lp-assets/logo-mrmed.jpg", alt: "Mr.Med", sub: "For Medicine Delivery" },
+  /* Text logo since 18 Dec 2026. The tick-only logo-mrmed.jpg is still used
+     on /start, the challenge, course-quiz and workshops pages. */
+  { src: "/lp-assets/logo-mrmed-text.png", alt: "MrMed", sub: "For Medicine Delivery" },
 ];
 
 export function TrustedPartners() {
