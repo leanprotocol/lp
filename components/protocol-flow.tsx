@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState, type ReactNode } from "react"
+import { useEffect, useRef, type ReactNode } from "react"
 import * as C from "@/content/home-v2"
 import "./protocol-flow.css"
 
@@ -11,8 +11,9 @@ import "./protocol-flow.css"
  * The blood test splits into three tracks, each ends in a consultation, the
  * three meet in root cause analysis, and that leads to the 6 months roadmap.
  * When the section scrolls into view, light runs down each track in turn and
- * every step lights up as it arrives; the story holds, then replays. Tapping
- * a step lights its whole path. Reduced motion shows the finished chart, still.
+ * every step lights up as it arrives; the story holds, then replays on its own,
+ * with no controls. Tapping a step lights its whole path. Reduced motion shows
+ * the finished chart, still.
  *
  * The steps are rendered by React once; their lit / on classes, and the
  * connector paths (measured from the cards), are set by the script below, so
@@ -98,35 +99,28 @@ const ICONS: Record<Key, ReactNode> = {
   ),
 }
 
-type Api = { toggleFocus: (k: Key) => void; replay: () => void; togglePause: () => boolean }
+type Api = { toggleFocus: (k: Key) => void }
 
 export function ProtocolFlow() {
   const F = C.protocolFlow
-  const shellRef = useRef<HTMLDivElement>(null)
   const chartRef = useRef<HTMLDivElement>(null)
   const svgRef = useRef<SVGSVGElement>(null)
   const edgesRef = useRef<SVGGElement>(null)
   const api = useRef<Api | null>(null)
-  const [paused, setPaused] = useState(false)
-  const [still, setStill] = useState(false)
 
   useEffect(() => {
-    const shell = shellRef.current
     const chart = chartRef.current
     const svg = svgRef.current
     const gEdges = edgesRef.current
-    if (!shell || !chart || !svg || !gEdges) return
+    if (!chart || !svg || !gEdges) return
 
     const NS = "http://www.w3.org/2000/svg"
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    setStill(reduce)
 
     type EdgeEl = { g: SVGGElement; fill: SVGPathElement; comet: SVGPathElement; head: SVGCircleElement; len: number; stage: number; to: Key }
     let edges: EdgeEl[] = []
     let now0 = 0
-    let t0 = 0
     let running = false
-    let isPaused = false
     let started = false
     let focus: Key | null = null
     let raf = 0
@@ -145,7 +139,7 @@ export function ProtocolFlow() {
 
     const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
     const clamp = (x: number) => Math.max(0, Math.min(1, x))
-    const currentT = () => (reduce ? LOOP : !started ? 0 : isPaused ? t0 : performance.now() - now0)
+    const currentT = () => (reduce ? LOOP : !started ? 0 : (performance.now() - now0) % LOOP)
 
     // Draw the state of the story at time t.
     function paint(t: number) {
@@ -217,14 +211,12 @@ export function ProtocolFlow() {
 
     function frame() {
       if (!running) return
-      if (!isPaused) {
-        let t = performance.now() - now0
-        if (t >= LOOP) {
-          now0 = performance.now()
-          t = 0
-        }
-        paint(t)
+      let t = performance.now() - now0
+      if (t >= LOOP) {
+        now0 = performance.now()
+        t = 0
       }
+      paint(t)
       raf = requestAnimationFrame(frame)
     }
     function play(fromStart: boolean) {
@@ -282,20 +274,6 @@ export function ProtocolFlow() {
         focus = focus === k ? null : k
         markFocus()
       },
-      replay() {
-        focus = null
-        markFocus()
-        if (isPaused) api.current?.togglePause()
-        play(true)
-      },
-      togglePause() {
-        isPaused = !isPaused
-        if (isPaused) t0 = performance.now() - now0
-        else now0 = performance.now() - t0
-        shell!.classList.toggle("pf-paused", isPaused)
-        setPaused(isPaused)
-        return isPaused
-      },
     }
 
     const onKey = (e: KeyboardEvent) => {
@@ -334,33 +312,16 @@ export function ProtocolFlow() {
   return (
     <section id={F.id} className="bg-lp-bg px-4 pb-[clamp(56px,8vw,96px)] pt-[clamp(48px,7vw,80px)]">
       <div className="mx-auto max-w-[1080px]">
-        <div className="mb-[clamp(20px,3vw,30px)] flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-          <div>
-            <h2 className="m-0 font-extrabold leading-[1.05] tracking-[-0.03em] text-lp-dark" style={{ fontSize: "clamp(30px,4vw,54px)" }}>
-              {F.headingLead}{" "}
-              <span className="font-serif italic tracking-normal text-lp-green">{F.headingAccent}</span>
-            </h2>
-            <p className="m-0 mt-2 text-[16px] text-lp-dark/60">{F.sub}</p>
-          </div>
-          {!still && (
-            <div className="flex gap-2.5">
-              <button type="button" className="pf-btn" onClick={() => api.current?.replay()}>
-                {F.replay}
-              </button>
-              <button
-                type="button"
-                className="pf-btn"
-                aria-pressed={paused}
-                onClick={() => setPaused(api.current?.togglePause() ?? false)}
-              >
-                {paused ? F.play : F.pause}
-              </button>
-            </div>
-          )}
+        <div className="mb-[clamp(20px,3vw,30px)]">
+          <h2 className="m-0 font-extrabold leading-[1.05] tracking-[-0.03em] text-lp-dark" style={{ fontSize: "clamp(30px,4vw,54px)" }}>
+            {F.headingLead}{" "}
+            <span className="font-serif italic tracking-normal text-lp-green">{F.headingAccent}</span>
+          </h2>
+          <p className="m-0 mt-2 text-[16px] text-lp-dark/60">{F.sub}</p>
         </div>
 
         <figure className="m-0">
-          <div ref={shellRef} className="pf-shell">
+          <div className="pf-shell">
             <i className="pf-cn pf-tl" />
             <i className="pf-cn pf-bl" />
             <i className="pf-cn pf-br" />

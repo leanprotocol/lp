@@ -90,9 +90,6 @@ export const protocolFlow = {
   headingLead: "How the Lean Protocol",
   headingAccent: "works.",
   sub: "Tap any step to trace its path.",
-  replay: "Replay",
-  pause: "Pause",
-  play: "Play",
   priceTag: 1699,
   steps: {
     test: "At-Home Metabolic Blood Test",
