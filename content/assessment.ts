@@ -214,7 +214,8 @@ export const finalCta = {
   guaranteeTitle: "Money-back guarantee",
   guaranteeSub: "Subject to terms and conditions",
   termsLabel: "Terms & conditions",
-  termsHref: "/terms-conditions",
+  /* The care-plans terms (15 Dec 2026), which cover assessment bookings. */
+  termsHref: "/care-plans/terms",
   billing: "Medicines and supplements, if prescribed, are billed separately.",
 };
 
@@ -256,7 +257,7 @@ export const faqs = {
 export const footer = {
   legal: [
     { label: "Privacy policy", href: "/privacy-policy" },
-    { label: "Terms", href: "/terms-conditions" },
+    { label: "Terms", href: "/care-plans/terms" },
     { label: "Refund policy", href: "/refund-policy" },
   ],
   disclaimer:
