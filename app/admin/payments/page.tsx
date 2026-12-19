@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Loader2, Search, Filter, CreditCard, Copy, Check } from "lucide-react";
+import { Loader2, Search, Filter, CreditCard, Copy, Check, RefreshCw } from "lucide-react";
 
 interface Payment {
   id: string;
@@ -41,6 +41,33 @@ export default function PaymentsPage() {
   useEffect(() => {
     fetchPayments();
   }, []);
+
+  /* Rs 49 payments (coach call, course quiz, /start consult) that never
+     reached TeleCRM - see app/api/admin/payments/sync-49. */
+  const [syncDays, setSyncDays] = useState(14);
+  const [syncing, setSyncing] = useState(false);
+  const [syncMsg, setSyncMsg] = useState<string | null>(null);
+
+  const syncRs49 = async () => {
+    setSyncing(true);
+    setSyncMsg(null);
+    try {
+      const res = await fetch(`/api/admin/payments/sync-49?days=${syncDays}`, { method: "POST" });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok || !d.success) throw new Error(d.error || `Request failed (${res.status})`);
+      const parts = [
+        `Checked ${d.rs49Payments} paid \u20B949 payments from the last ${d.days} days.`,
+        `Marked ${d.markedPaid} leads paid in TeleCRM (coach call ${d.byProduct.coach}, course quiz ${d.byProduct.quiz}, doctor consult ${d.byProduct.start}).`,
+      ];
+      if (d.failed?.length) parts.push(`${d.failed.length} could not be updated: ${d.failed.map((f: { paymentId: string }) => f.paymentId).join(", ")}.`);
+      if (!d.complete) parts.push("Stopped early to stay within the time limit - run it again to finish.");
+      setSyncMsg(parts.join(" "));
+    } catch (e) {
+      setSyncMsg(`Sync failed: ${e instanceof Error ? e.message : "unknown error"}`);
+    } finally {
+      setSyncing(false);
+    }
+  };
 
   const fetchPayments = async () => {
     try {
@@ -99,7 +126,32 @@ export default function PaymentsPage() {
             Track and manage all payment transactions
           </p>
         </div>
+        <div className="flex items-center gap-2">
+          <select
+            value={syncDays}
+            onChange={(e) => setSyncDays(Number(e.target.value))}
+            disabled={syncing}
+            className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700"
+            aria-label="How many days back to sync"
+          >
+            <option value={7}>Last 7 days</option>
+            <option value={14}>Last 14 days</option>
+            <option value={30}>Last 30 days</option>
+          </select>
+          <button
+            type="button"
+            onClick={syncRs49}
+            disabled={syncing}
+            className="inline-flex h-10 items-center gap-2 rounded-xl bg-slate-900 px-4 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-60"
+          >
+            {syncing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+            {syncing ? "Syncing..." : "Sync \u20B949 payments to TeleCRM"}
+          </button>
+        </div>
       </div>
+      {syncMsg && (
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-700">{syncMsg}</div>
+      )}
 
       <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 w-full">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 mb-6">

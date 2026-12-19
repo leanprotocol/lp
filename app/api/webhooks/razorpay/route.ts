@@ -6,6 +6,7 @@ import { razorpayService } from '@/services/payment/razorpay.service';
 import { calculateAndCreateCommission } from '@/services/commission-service';
 import { CommissionStatus, LeadStatus, PaymentStatus } from '@prisma/client';
 import { syncAssessmentPaymentFromWebhook } from '@/lib/assessment-crm';
+import { syncRs49PaymentFromWebhook } from '@/lib/rs49-crm';
 
 export async function POST(request: NextRequest) {
   try {
@@ -159,6 +160,18 @@ export async function POST(request: NextRequest) {
     if (event.event === 'payment.captured') {
       await syncAssessmentPaymentFromWebhook(event.event, event.payload?.payment?.entity).catch((e) =>
         console.error('[Razorpay webhook] assessment CRM sync failed:', e)
+      );
+    }
+
+    // Rs 49 products (coach call, course quiz, /start doctor consult): same
+    // safety net. Their buyers often approve UPI after Checkout has timed out,
+    // or close the tab while in their UPI app, so /verify never runs and the
+    // lead stayed unpaid in TeleCRM. This marks it paid from the order's notes.
+    // Skips every other amount without calling Razorpay, and never fails the
+    // webhook. See lib/rs49-crm.ts.
+    if (event.event === 'payment.captured') {
+      await syncRs49PaymentFromWebhook(event.event, event.payload?.payment?.entity).catch((e) =>
+        console.error('[Razorpay webhook] Rs 49 CRM sync failed:', e)
       );
     }
 

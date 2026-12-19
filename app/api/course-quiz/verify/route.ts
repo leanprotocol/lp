@@ -10,15 +10,15 @@ export const runtime = "nodejs";
  * It does not prove the order was for this product, so the order is read
  * back and both the amount and the source are checked. Amount and phone come
  * from the order, never from the browser.
+ *
+ * The TeleCRM update lives in lib/rs49-crm.ts, shared with the Razorpay
+ * webhook, which marks the lead paid when this route never runs (UPI approved
+ * after Checkout timed out, or the tab closed while the buyer was paying).
  */
 
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
-import Razorpay from "razorpay";
-import { QUIZ_PRICE_INR, QUIZ_ORDER_SOURCE } from "@/content/course-quiz";
-
-const ENT = process.env.TELECRM_ENTERPRISE_ID;
-const TOKEN = process.env.TELECRM_API_TOKEN;
+import { fetchRs49Order, markRs49Paid } from "@/lib/rs49-crm";
 
 export async function POST(request: NextRequest) {
   try {
@@ -43,42 +43,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Payment verification failed" }, { status: 400 });
     }
 
-    const order = (await new Razorpay({ key_id: keyId, key_secret: keySecret }).orders.fetch(orderId)) as unknown as {
-      amount: number | string;
-      notes?: Record<string, string>;
-    };
-    const notes = order.notes || {};
-    if (Number(order.amount) !== QUIZ_PRICE_INR * 100 || notes.source !== QUIZ_ORDER_SOURCE) {
+    const order = await fetchRs49Order(orderId);
+    if (!order || order.product !== "quiz") {
       return NextResponse.json({ error: "This payment does not match the quiz offer" }, { status: 400 });
     }
 
-    const phone = String(notes.phone || "").replace(/\D/g, "");
-    if (phone && ENT && TOKEN) {
-      try {
-        const res = await fetch(`https://next-api.telecrm.in/enterprise/${ENT}/autoupdatelead`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${TOKEN}` },
-          body: JSON.stringify({
-            fields: {
-              phone: `91${phone}`,
-              name: notes.name || undefined,
-              course_payment: "Paid",
-              course_amount: Number(order.amount) / 100,
-              course_paid_on: Date.now(),
-              razorpay_payment_id: paymentId,
-            },
-          }),
-          signal: AbortSignal.timeout(8000),
-        });
-        if (!res.ok) {
-          console.error("[course-quiz verify] TeleCRM rejected:", res.status, (await res.text().catch(() => "")).slice(0, 200));
-        }
-      } catch (e) {
-        /* The payment is real once the signature and order check pass, so the
-           buyer is shown the confirmation regardless and the miss is logged. */
-        console.error("[course-quiz verify] PAID but TeleCRM not updated:", orderId, paymentId, e);
-      }
-    }
+    /* The payment is real once the signature and order check pass, so the
+       buyer is shown the confirmation regardless; a TeleCRM miss is logged. */
+    if (order.phone10) await markRs49Paid(order, paymentId, { paidAt: Date.now(), withActivity: false });
 
     return NextResponse.json({ success: true });
   } catch (error) {

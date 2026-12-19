@@ -16,96 +16,17 @@ export const runtime = "nodejs";
    It does NOT change the lead's pipeline status, and does NOT send `source`
    (which would overwrite the questionnaire attribution).
 
+   The TeleCRM calls live in lib/rs49-crm.ts, shared with the Razorpay
+   webhook, which marks the lead paid when this route never runs (UPI approved
+   after Checkout timed out, or the tab closed while the buyer was paying).
+
    TeleCRM trouble never blocks the buyer: the payment is real once the
    signature and order check pass, so the confirmation is shown regardless and
    any CRM miss is logged. Razorpay keeps the payment either way. */
 
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
-import Razorpay from "razorpay";
-import { COACH_AMOUNT_INR, COACH_ORDER_SOURCE } from "../../../../content/users-next";
-
-const ENTERPRISE = process.env.TELECRM_ENTERPRISE_ID;
-const ASYNC_TOKEN = process.env.TELECRM_API_TOKEN;
-const SYNC_TOKEN = process.env.TELECRM_SYNC_TOKEN;
-const ASYNC_URL = ENTERPRISE ? `https://next-api.telecrm.in/enterprise/${ENTERPRISE}/autoupdatelead` : null;
-const SYNC_BASE = ENTERPRISE ? `https://next.telecrm.in/autoupdate/v2/enterprise/${ENTERPRISE}` : null;
-
-/* TeleCRM field API names, exactly as shown under Lead Fields -> Information. */
-const F = {
-  payment: "coach_call_payment",
-  amount: "coach_call_amount",
-  paidOn: "coach_call_paid_on",
-  paymentId: "razorpay_payment_id",
-} as const;
-
-async function updateLeadFields(phone91: string, paymentId: string, paidAt: number) {
-  if (!ASYNC_URL || !ASYNC_TOKEN) {
-    console.log("[Coach Verify] TeleCRM async not configured");
-    return false;
-  }
-  try {
-    const res = await fetch(ASYNC_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${ASYNC_TOKEN}` },
-      body: JSON.stringify({
-        fields: {
-          phone: phone91,
-          [F.payment]: "Paid",
-          [F.amount]: COACH_AMOUNT_INR,
-          [F.paidOn]: paidAt,
-          [F.paymentId]: paymentId,
-        },
-      }),
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!res.ok) {
-      console.error("[Coach Verify] fields rejected:", res.status, (await res.text().catch(() => "")).slice(0, 300));
-      return false;
-    }
-    return true;
-  } catch (e) {
-    console.error("[Coach Verify] fields push failed:", e);
-    return false;
-  }
-}
-
-async function addPaymentActivity(phone91: string, paymentId: string) {
-  if (!SYNC_BASE || !SYNC_TOKEN) {
-    console.log("[Coach Verify] TELECRM_SYNC_TOKEN not set - payment activity skipped");
-    return false;
-  }
-  const headers = { "Content-Type": "application/json", Authorization: `Bearer ${SYNC_TOKEN}` };
-  try {
-    const sr = await fetch(`${SYNC_BASE}/lead/search?skip=0&limit=1`, {
-      method: "POST",
-      headers,
-      body: JSON.stringify({ fields: { phone: phone91 } }),
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!sr.ok) throw new Error(`search ${sr.status}`);
-    const found = await sr.json();
-    const lead = Array.isArray(found?.data) ? found.data[0] : null;
-    if (!lead?.id) throw new Error("lead not found by phone");
-
-    const ar = await fetch(`${SYNC_BASE}/lead/${encodeURIComponent(lead.id)}/action`, {
-      method: "POST",
-      headers,
-      body: JSON.stringify({
-        actions: [{ type: "PAYMENT", status: "COMPLETED", currency: "INR", amount: String(COACH_AMOUNT_INR) }],
-      }),
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!ar.ok) throw new Error(`action ${ar.status}: ${(await ar.text().catch(() => "")).slice(0, 200)}`);
-    return true;
-  } catch (e) {
-    console.error("[Coach Verify] payment activity failed:", e);
-    return false;
-  }
-}
-
-/* One payment activity per payment, even if verify is called twice. */
-const recentlyLogged = new Map<string, number>();
+import { fetchRs49Order, markRs49Paid } from "@/lib/rs49-crm";
 
 export async function POST(request: NextRequest) {
   try {
@@ -135,31 +56,12 @@ export async function POST(request: NextRequest) {
        does not prove the order was for this product, so read the order back.
        Amount and source were set server-side in coach-order; the phone comes
        from the order too, not from the browser. */
-    const razorpay = new Razorpay({ key_id: keyId, key_secret: keySecret });
-    const order = (await razorpay.orders.fetch(orderId)) as unknown as {
-      amount: number | string;
-      notes?: Record<string, string>;
-    };
-    const notes = order.notes || {};
-    if (Number(order.amount) !== COACH_AMOUNT_INR * 100 || notes.source !== COACH_ORDER_SOURCE) {
+    const order = await fetchRs49Order(orderId);
+    if (!order || order.product !== "coach") {
       return NextResponse.json({ error: "This payment does not match a coach call booking" }, { status: 400 });
     }
 
-    const phone = String(notes.phone || "").replace(/\D/g, "");
-    if (phone) {
-      const phone91 = `91${phone}`;
-      const firstTime = !recentlyLogged.has(paymentId);
-      recentlyLogged.set(paymentId, Date.now());
-      if (recentlyLogged.size > 1000) recentlyLogged.clear();
-
-      const [fieldsOk, activityOk] = await Promise.all([
-        updateLeadFields(phone91, paymentId, Date.now()),
-        firstTime ? addPaymentActivity(phone91, paymentId) : Promise.resolve(true),
-      ]);
-      if (!fieldsOk || !activityOk) {
-        console.error("[Coach Verify] PAID but TeleCRM not fully updated:", { orderId, paymentId, fieldsOk, activityOk });
-      }
-    }
+    if (order.phone10) await markRs49Paid(order, paymentId, { paidAt: Date.now(), withActivity: true });
 
     return NextResponse.json({ success: true });
   } catch (error) {
