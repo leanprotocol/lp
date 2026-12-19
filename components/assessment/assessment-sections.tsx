@@ -22,6 +22,7 @@ import {
 } from "@/content/assessment";
 import { SUPPORT_EMAIL } from "@/content/campaign";
 import { AssessmentFlow } from "./assessment-flow";
+import { ResultsRail } from "./results-rail";
 import {
   ArrowIcon,
   CheckIcon,
@@ -245,43 +246,17 @@ export function ResultsSection() {
   return (
     <section id="results" className="ap-results">
       <div className="ap-wrap ap-results-in">
-        <div className="ap-results-head">
-          <h2 className="ap-h2">
-            {results.titleA} <em>{results.titleAccent}</em>
-          </h2>
-          <p className="ap-results-sub">{results.sub}</p>
-        </div>
-        <div className="ap-people">
-          {results.people.map((p) => (
-            <figure key={p.name} className="ap-person m-0">
-              <div className="ap-person-media">
-                {p.video ? (
-                  <video
-                    src={p.video}
-                    poster={p.poster}
-                    controls
-                    playsInline
-                    preload="none"
-                    aria-label={`${p.name}, ${p.result.replace("*", "")}`}
-                  />
-                ) : (
-                  /* unoptimized: these are already small webp files, and one
-                     file name (Rohit's) is URL-encoded. */
-                  <Image
-                    src={p.image!}
-                    alt={`${p.name}, before and after: ${p.result.replace("*", "")}`}
-                    fill
-                    unoptimized
-                  />
-                )}
-              </div>
-              <figcaption className="ap-person-meta">
-                <b>{p.name}</b>
-                <span>{p.result}</span>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
+        <ResultsRail
+          head={
+            <>
+              <h2 className="ap-h2">
+                {results.titleA} <em>{results.titleAccent}</em>
+              </h2>
+              <p className="ap-results-sub">{results.sub}</p>
+            </>
+          }
+          people={results.people}
+        />
         <p className="ap-results-note">{results.note}</p>
       </div>
     </section>
@@ -302,13 +277,7 @@ export function PartnersSection() {
         <div className="ap-partner-grid">
           {partners.list.map((p) => (
             <div key={p.name} className="ap-partner">
-              <div className="ap-partner-logo">
-                <Image src={p.logo} alt={`${p.name} logo`} width={p.w} height={p.h} />
-              </div>
-              <div>
-                <b>{p.name}</b>
-                <span>{p.text}</span>
-              </div>
+              <Image src={p.logo} alt={p.name} width={p.w} height={p.h} />
             </div>
           ))}
         </div>

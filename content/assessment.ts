@@ -150,20 +150,31 @@ export const steps: Step[] = [
   },
 ];
 
-/* ---- Testimonials (same people and files as the home page results).
-   Rohit's file name has a comma and spaces, so its path is URL-encoded:
-   `next start` does not serve a bare comma in a file name. ---- */
+/* ---- Testimonials: everyone on the site's results sections (home page
+   and campaign page), in the home page order. Results as published there;
+   "Transformation journey" where the site gives no figure. Photos are square
+   and shown whole; videos are portrait and fill the card. ---- */
+export type Person = { name: string; result: string; video?: string; poster?: string; image?: string };
+
 export const results = {
   titleA: "Real people.",
   titleAccent: "Real results.",
   sub: "Every one of these journeys started with the same assessment you are looking at now.",
   note: "*Individual results vary. Treatment, including any medication, depends on each person's medical assessment.",
   people: [
+    { name: "Pratima, 37", result: "Lost 7 kg in 3 months*", image: "/testimonials/pratima.webp" },
     { name: "Manav, 24", result: "Lost 20 kg in 5 months*", video: "/before-after/manav.mp4", poster: "/before-after/manav-poster.jpg" },
     { name: "Ayushi, 22", result: "Lost 15 kg in 6 months*", video: "/before-after/ayushi.mp4", poster: "/before-after/ayushi-poster.jpg" },
-    { name: "Rohit, 39", result: "Lost 9.1 kg in 15 weeks*", image: "/before-after/Rohit%2C%2039%20Lost%209.1%20kg%20in%2015%20weeks.webp" },
+    { name: "Rohit, 39", result: "Lost 9.1 kg in 15 weeks*", image: "/testimonials/rohit.webp" },
+    { name: "Ananya, 20", result: "Lost 14 kg in 7 months*", video: "/before-after/ananya.mp4", poster: "/before-after/ananya-poster.jpg" },
+    { name: "Neema, 46", result: "Lost 10.8 kg in 10 weeks*", image: "/testimonials/neema.webp" },
+    { name: "Atreyee, 28", result: "Lost 12 kg in 2 months*", video: "/before-after/atreyee.mp4", poster: "/before-after/atreyee-poster.jpg" },
     { name: "Shantam, 29", result: "Lost 15.5 kg in 6 months*", image: "/testimonials/shantam.webp" },
-  ] as Array<{ name: string; result: string; video?: string; poster?: string; image?: string }>,
+    { name: "Kanti, 44", result: "Transformation journey", image: "/testimonials/kanti.webp" },
+    { name: "Uday", result: "Transformation journey", video: "/before-after/uday.mp4", poster: "/before-after/uday-poster.jpg" },
+    { name: "Aditya", result: "Transformation journey", video: "/before-after/aditya.mp4", poster: "/before-after/aditya-poster.jpg" },
+    { name: "Roshni", result: "Transformation journey", video: "/before-after/roshni.mp4", poster: "/before-after/roshni-poster.jpg" },
+  ] as Person[],
 };
 
 /* ---- Partners ---- */
@@ -171,10 +182,11 @@ export const partners = {
   titleA: "Our trusted",
   titleAccent: "partners",
   sub: "Every part of your care is handled by people who specialise in it.",
+  /* Logos only; the name is the logo's alt text. */
   list: [
-    { name: "Redcliffe Labs", text: "At-home sample collection and blood tests", logo: "/lp-assets/logo-redcliffe.png", w: 256, h: 102 },
-    { name: "MrMed", text: "Medicine delivery, if your doctor prescribes any", logo: "/lp-assets/logo-mrmed-text.png", w: 211, h: 59 },
-    { name: "Cult", text: "Cult Pass Home workouts", logo: "/lp-assets/logo-cult.png", w: 614, h: 270 },
+    { name: "Redcliffe Labs", logo: "/lp-assets/logo-redcliffe.png", w: 256, h: 102 },
+    { name: "MrMed", logo: "/lp-assets/logo-mrmed-text.png", w: 211, h: 59 },
+    { name: "Cult", logo: "/lp-assets/logo-cult.png", w: 614, h: 270 },
   ],
 };
 
