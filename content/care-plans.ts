@@ -16,7 +16,7 @@
 // "Six-Month Results Promise" (first six-month plan only), medicines and
 // nutraceuticals billed separately, no guaranteed outcome.
 
-import { experts as homeExperts } from "@/content/home-v2";
+import { experts as homeExperts, howWeWork, protocolFlow } from "@/content/home-v2";
 
 export const CARE_PLAN_TYPE = "CARE_PLAN";
 
@@ -166,9 +166,15 @@ export const protocolGraphic = {
 
 // ---- Explainer video (right after the plans) ----
 export const explainerVideo = {
-  src: "/care-plans/explainer.mp4",
-  poster: "/care-plans/explainer-poster.webp",
-  label: "How the Lean Protocol works: a 45-second explainer",
+  // Same video and poster as the home page, so visitors who saw it there
+  // load it from cache.
+  src: howWeWork.videoSrc,
+  poster: howWeWork.poster,
+  label: howWeWork.videoLabel,
+  headingLead: "A quick video on",
+  headingAccent: "how Lean Protocol works.",
+  // Same tag value as the home page (content/home-v2.ts, protocolFlow.priceTag).
+  priceTag: protocolFlow.priceTag,
   fallback: "Your browser cannot play this video.",
   note: "Medicines, if prescribed, are an add-on and billed separately. Individual results vary.",
 };
