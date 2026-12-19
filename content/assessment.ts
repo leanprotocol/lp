@@ -1,0 +1,277 @@
+// content/assessment.ts
+// Copy, price and constants for /assessment, the Rs 1,699 medical assessment
+// landing page (components/assessment). Strings live here, not in components,
+// as on care-plans. The amount charged is ASSESSMENT_AMOUNT_INR, set on the
+// server in /api/assessment/order - nothing the browser sends can change it.
+
+/* ---- Price and order ---- */
+export const ASSESSMENT_AMOUNT_INR = 1699;
+/* Stored in the Razorpay order (and the Checkout notes). /verify, /failed and
+   the Razorpay webhook only act on orders that carry it. */
+export const ASSESSMENT_ORDER_SOURCE = "assessment-1699";
+/* Shown in Razorpay Checkout and sent to TeleCRM with the payment. */
+export const ASSESSMENT_PLAN_LABEL = "Medical Assessment (Rs 1,699)";
+
+/* ---- TeleCRM `source` for each form ---- */
+export const LEAD_SOURCE_POPUP = "assessment-1699-popup";
+export const LEAD_SOURCE_BOOK = "assessment-1699-book";
+export const LEAD_SOURCES = [LEAD_SOURCE_POPUP, LEAD_SOURCE_BOOK] as const;
+export type LeadSource = (typeof LEAD_SOURCES)[number];
+
+/* The corner pop-up opens this long after the page loads, once per visit. */
+export const POPUP_DELAY_MS = 4000;
+
+export const priceLabel = "\u20B91,699";
+
+/* ---- Hero ---- */
+export const hero = {
+  pill: "DOCTOR-LED \u00B7 MEDICALLY BACKED \u00B7 MADE FOR INDIA",
+  titleA: "Find the",
+  titleAccent: "root cause",
+  titleB: "before deciding on a plan.",
+  sub: "One 60+ parameter blood test at home. Three expert consultations. One root cause analysis. Then a 6-month care roadmap built around what is actually driving your weight.",
+  priceTitle: "One-time medical assessment",
+  priceNote: "Medicines, if prescribed, billed separately",
+  cta: "Book my assessment",
+  disclaimer: "Medication only if a doctor finds it clinically appropriate. Results vary.",
+  image: { src: "/assessment/hero-care-team.webp", w: 1122, h: 1402, alt: "Lean Protocol doctor and dietitian" },
+  chipA: { title: "Report in 24 hours", sub: "60+ parameter blood test" },
+  chipB: { title: "One care team", sub: "Doctor \u00B7 Health coach \u00B7 Dietitian" },
+};
+
+export const trust = [
+  { icon: "clock", label: "Report within 24 hours" },
+  { icon: "doctor", label: "DM Endocrinology & MD Internal Medicine doctors" },
+  { icon: "lab", label: "Redcliffe Labs or NABL-accredited labs" },
+  { icon: "home", label: "Sample collected at home" },
+] as const;
+
+/* ---- Explainer video (same file and poster as the home page) ---- */
+export const video = {
+  eyebrow: "45-SECOND EXPLAINER",
+  titleA: "A quick video on",
+  titleAccent: "how we work.",
+  sub: "From one blood test to your 6-month care roadmap.",
+  src: "/lp-assets/how-we-work.mp4",
+  poster: "/lp-assets/how-we-work-poster.webp",
+  label: "Explainer video: how the Lean Protocol medical assessment works",
+  fallback: "Your browser cannot play this video.",
+};
+
+/* ---- Steps ---- */
+export const stepsIntro = {
+  eyebrow: "THE ASSESSMENT, STEP BY STEP",
+  titleA: "One test. Three experts.",
+  titleAccent: "One root cause.",
+};
+
+export type Step = {
+  no: string;
+  eyebrow: string;
+  titleA: string;
+  titleAccent: string;
+  body: string;
+  points: Array<string | { lead: string; text: string }>;
+  image: { src: string; alt: string };
+  chip: string;
+  chipAt: "tl" | "tr" | "bl";
+};
+
+export const steps: Step[] = [
+  {
+    no: "01",
+    eyebrow: "AT HOME \u00B7 60+ PARAMETERS",
+    titleA: "Metabolic",
+    titleAccent: "blood test",
+    body: "Your sample is collected at home by our diagnostics partner, Redcliffe Labs, or tested at a NABL-accredited lab. The report reaches you and your care team within 24 hours.",
+    points: ["No clinic visit, no queue", "Detailed hormonal and metabolic markers", "Your results then split into three tracks, one for each expert"],
+    image: { src: "/assessment/step-1-blood-test.webp", alt: "A phlebotomist collecting a blood sample from the patient on her sofa at home" },
+    chip: "60+ parameters \u00B7 Report in 24 hours",
+    chipAt: "bl",
+  },
+  {
+    no: "02",
+    eyebrow: "HORMONAL & METABOLIC REPORT",
+    titleA: "Doctor",
+    titleAccent: "consultation",
+    body: "A DM Endocrinologist or MD Internal Medicine doctor assesses your hormonal and metabolic report with you, explains what each finding means and flags anything that needs attention.",
+    points: ["One-on-one report assessment by a specialist", "Whether medication is right for you, decided clinically", "Your questions answered in plain language"],
+    image: { src: "/assessment/step-2-doctor-consultation.webp", alt: "The patient on a video consultation with her doctor at home, with her printed report beside the laptop" },
+    chip: "DM Endocrinology \u00B7 MD Internal Medicine",
+    chipAt: "tr",
+  },
+  {
+    no: "03",
+    eyebrow: "MEDICAL HISTORY",
+    titleA: "Health coach",
+    titleAccent: "assessment",
+    body: "Your health coach goes through your medical history in detail: past and current conditions, medicines, family history and what you have already tried to lose weight.",
+    points: ["Your complete medical history in one place", "Regular follow-ups", "A coach who stays with you through the plan"],
+    image: { src: "/assessment/step-3-health-coach.webp", alt: "A health coach taking notes on a video call with the patient" },
+    chip: "Your health coach",
+    chipAt: "tr",
+  },
+  {
+    no: "04",
+    eyebrow: "LIFESTYLE ANALYSIS",
+    titleA: "Dietitian",
+    titleAccent: "consultation",
+    body: "Your dietitian studies how you actually live from day to day: what you eat and when, your work hours, activity and sleep, and the foods you like and dislike.",
+    points: ["Real eating habits, not a calorie guess", "Work, sleep and activity patterns", "Your food preferences and family meals"],
+    image: { src: "/assessment/step-4-dietitian.webp", alt: "The patient showing her everyday thali to her dietitian on a video call" },
+    chip: "Lifestyle analysis",
+    chipAt: "tr",
+  },
+  {
+    no: "05",
+    eyebrow: "ALL THREE, TOGETHER",
+    titleA: "Root cause",
+    titleAccent: "analysis",
+    body: "Your doctor, health coach and dietitian sit together with everything they have learned and agree on what is really driving your weight gain.",
+    points: ["Clinical, medical and lifestyle findings combined", "One shared view of your case, not three opinions", "Explained to you before any plan is made"],
+    image: { src: "/assessment/step-5-root-cause.webp", alt: "A doctor, health coach and dietitian reviewing the patient's case together while she joins by video" },
+    chip: "Doctor \u00B7 Health coach \u00B7 Dietitian",
+    chipAt: "tr",
+  },
+  {
+    no: "06",
+    eyebrow: "YOUR PLAN",
+    titleA: "6-month care",
+    titleAccent: "roadmap",
+    body: "Your care team turns the root cause into a 6-month plan, and each expert owns their part of it.",
+    points: [
+      { lead: "Doctor", text: "prescribes the supplements and medicines you need, only where clinically appropriate." },
+      { lead: "Health coach", text: "builds your protocol around your medical history and follows up with you regularly." },
+      { lead: "Dietitian", text: "creates a personalised diet plan around your routine, likes and dislikes." },
+    ],
+    image: { src: "/assessment/step-6-care-roadmap.webp", alt: "The patient in her kitchen reading her month-by-month care plan on a tablet" },
+    chip: "Your 6-month roadmap",
+    chipAt: "tl",
+  },
+];
+
+/* ---- Testimonials (same people and files as the home page results).
+   Rohit's file name has a comma and spaces, so its path is URL-encoded:
+   `next start` does not serve a bare comma in a file name. ---- */
+export const results = {
+  titleA: "Real people.",
+  titleAccent: "Real results.",
+  sub: "Every one of these journeys started with the same assessment you are looking at now.",
+  note: "*Individual results vary. Treatment, including any medication, depends on each person's medical assessment.",
+  people: [
+    { name: "Manav, 24", result: "Lost 20 kg in 5 months*", video: "/before-after/manav.mp4", poster: "/before-after/manav-poster.jpg" },
+    { name: "Ayushi, 22", result: "Lost 15 kg in 6 months*", video: "/before-after/ayushi.mp4", poster: "/before-after/ayushi-poster.jpg" },
+    { name: "Rohit, 39", result: "Lost 9.1 kg in 15 weeks*", image: "/before-after/Rohit%2C%2039%20Lost%209.1%20kg%20in%2015%20weeks.webp" },
+    { name: "Shantam, 29", result: "Lost 15.5 kg in 6 months*", image: "/testimonials/shantam.webp" },
+  ] as Array<{ name: string; result: string; video?: string; poster?: string; image?: string }>,
+};
+
+/* ---- Partners ---- */
+export const partners = {
+  titleA: "Our trusted",
+  titleAccent: "partners",
+  sub: "Every part of your care is handled by people who specialise in it.",
+  list: [
+    { name: "Redcliffe Labs", text: "At-home sample collection and blood tests", logo: "/lp-assets/logo-redcliffe.png", w: 256, h: 102 },
+    { name: "MrMed", text: "Medicine delivery, if your doctor prescribes any", logo: "/lp-assets/logo-mrmed-text.png", w: 211, h: 59 },
+    { name: "Cult", text: "Cult Pass Home workouts", logo: "/lp-assets/logo-cult.png", w: 614, h: 270 },
+  ],
+};
+
+/* ---- Final CTA and plan card ---- */
+export const finalCta = {
+  titleA: "Find the root cause.",
+  titleAccent: "Follow your roadmap.",
+  sub: "Here is what happens after you book.",
+  after: [
+    "Our care team calls you to confirm your details and book a home collection slot.",
+    "Your sample is collected at home and your report is ready within 24 hours.",
+    "You meet your doctor, health coach and dietitian, and receive your 6-month care roadmap.",
+  ],
+  cardEyebrow: "MEDICAL ASSESSMENT PLAN",
+  oneTime: "one-time",
+  includedTitle: "What's included",
+  included: [
+    "60+ parameter blood test, collected at home",
+    "Report to you and your care team within 24 hours",
+    "Doctor consultation (DM Endocrinology or MD Internal Medicine)",
+    "Health coach review of your medical history",
+    "Dietitian consultation on your lifestyle",
+    "Root cause analysis and 6-month care roadmap",
+  ],
+  guaranteeTitle: "Money-back guarantee",
+  guaranteeSub: "Subject to terms and conditions",
+  termsLabel: "Terms & conditions",
+  termsHref: "/terms-conditions",
+  billing: "Medicines and supplements, if prescribed, are billed separately.",
+};
+
+/* ---- FAQ ---- */
+export const faqs = {
+  eyebrow: "FAQS",
+  titleA: "Questions,",
+  titleAccent: "answered.",
+  sub: "Still unsure about something? Our care team is happy to help before you book.",
+  items: [
+    {
+      q: "What does the \u20B91,699 assessment include?",
+      a: "A 60+ parameter metabolic blood test with home sample collection, a doctor consultation with a DM Endocrinologist or MD Internal Medicine doctor, a health coach review of your medical history, a dietitian consultation on your lifestyle, a root cause analysis by all three, and your 6-month care roadmap. Medicines and supplements, if prescribed, are billed separately.",
+    },
+    {
+      q: "Do I need to visit a clinic?",
+      a: "No. Your blood sample is collected at home by Redcliffe Labs or a partner lab at your pin code, and your consultations happen online. We confirm availability for your pin code when you book.",
+    },
+    {
+      q: "How soon will I get my report?",
+      a: "Your report is usually ready within 24 hours of sample collection. It is shared with you and your care team at the same time.",
+    },
+    {
+      q: "Will I be prescribed GLP-1 medicines?",
+      a: "Only if your doctor finds them clinically appropriate for you. Not everyone needs or is eligible for medication. If medicines are prescribed, they are dispensed by a licensed pharmacy and billed separately.",
+    },
+    {
+      q: "What if I get side effects?",
+      a: "Any medicine can have side effects, and some people feel nausea or discomfort early on. Your doctor explains what to expect, and your care team checks in regularly so side effects can be managed or your plan adjusted.",
+    },
+    {
+      q: "Is my health information private?",
+      a: "Your reports and history are shared only with your care team, used only for your care, and never sold.",
+    },
+  ],
+};
+
+/* ---- Footer ---- */
+export const footer = {
+  legal: [
+    { label: "Privacy policy", href: "/privacy-policy" },
+    { label: "Terms", href: "/terms-conditions" },
+    { label: "Refund policy", href: "/refund-policy" },
+  ],
+  disclaimer:
+    "GLP-1 medicines are prescription-only and are prescribed only when a physician finds them clinically appropriate. Lean Protocol is not affiliated with Novo Nordisk or Eli Lilly. Content on this page is general information, not medical advice. Not an emergency service.",
+  company: "\u00A9 2026 Lean Protocol Private Limited \u00B7 CIN U86201UP2025PTC238980 \u00B7 Sector 63, Noida, Uttar Pradesh",
+};
+
+/* ---- Lead forms ---- */
+export const forms = {
+  popupEyebrow: "\u20B91,699 MEDICAL ASSESSMENT",
+  popupTitle: "Find your root cause. We'll call you to book.",
+  popupSub: "Leave your name and number and our care team will help you book a home collection slot.",
+  popupCta: "Get a call back",
+  thanksTitle: (first: string) => `Thanks, ${first}!`,
+  thanksSub: (phone: string) => `Our care team will call you on ${phone} shortly. Want to book right away?`,
+  thanksCta: "Book & pay \u20B91,699",
+  modalEyebrow: "STEP 1 OF 2 \u00B7 YOUR DETAILS",
+  modalTitle: "Book your \u20B91,699 assessment",
+  modalSub: "Where can our care team reach you? You'll pay securely on the next step.",
+  modalCta: "Continue to payment",
+  consent: "By continuing, you agree that Lean Protocol may call or WhatsApp you about your booking, as described in our",
+  privacyLabel: "Privacy policy",
+  privacyHref: "/privacy-policy",
+  errName: "Please enter your name.",
+  errPhone: "Enter a valid 10-digit mobile number.",
+  paidTitle: "Payment received",
+  paidSub: (phone: string) => `Thank you. Our care team will call you on ${phone} to confirm your details and book your home collection slot.`,
+  paidRef: "Payment reference",
+  paidCta: "Done",
+};

@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma';
 import { razorpayService } from '@/services/payment/razorpay.service';
 import { calculateAndCreateCommission } from '@/services/commission-service';
 import { CommissionStatus, LeadStatus, PaymentStatus } from '@prisma/client';
+import { syncAssessmentPaymentFromWebhook } from '@/lib/assessment-crm';
 
 export async function POST(request: NextRequest) {
   try {
@@ -148,6 +149,17 @@ export async function POST(request: NextRequest) {
           });
         }
       }
+    }
+
+    // Rs 1,699 assessment (/assessment): those orders have no Payment row, so
+    // the branch above skips them. This marks the lead paid in TeleCRM when the
+    // buyer's browser closed before /api/assessment/verify ran. It acts only on
+    // payments whose notes carry the assessment source, and never fails the
+    // webhook.
+    if (event.event === 'payment.captured') {
+      await syncAssessmentPaymentFromWebhook(event.event, event.payload?.payment?.entity).catch((e) =>
+        console.error('[Razorpay webhook] assessment CRM sync failed:', e)
+      );
     }
 
     return NextResponse.json({ success: true });
