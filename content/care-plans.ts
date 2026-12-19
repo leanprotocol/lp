@@ -155,6 +155,24 @@ export const legalLinks = [
 export const disclaimer =
   "Medicines are prescribed solely by a licensed medical practitioner, based on their assessment. Medicine or nutraceuticals might or might not be prescribed. Individual results vary. This programme is not a substitute for medical diagnosis or treatment.";
 
+// ---- Protocol graphic (animated, after the plan selector) ----
+// Artwork: public/care-plans/protocol-graphic.html. Its words are drawn into
+// the SVG, so they cannot be edited here.
+export const protocolGraphic = {
+  src: "/care-plans/protocol-graphic.html",
+  label: "A weight management protocol built for you",
+  note: "Medicines, if prescribed, are an add-on and billed separately. Individual results vary.",
+};
+
+// ---- Explainer video (right after the plans) ----
+export const explainerVideo = {
+  src: "/care-plans/explainer.mp4",
+  poster: "/care-plans/explainer-poster.webp",
+  label: "How the Lean Protocol works: a 45-second explainer",
+  fallback: "Your browser cannot play this video.",
+  note: "Medicines, if prescribed, are an add-on and billed separately. Individual results vary.",
+};
+
 // ---- Metrics (same section as the pro page) ----
 // The figures and the featured story come from the GLP-1 programme
 // (content/campaign.ts), so a visible note says so, as on the stories section.

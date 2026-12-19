@@ -24,6 +24,8 @@ import { useRazorpayCheckout } from "@/hooks/use-razorpay-checkout";
 import { CARE_PLAN_TYPE, careKeyOf, tiles } from "@/content/care-plans";
 import { CareHero, type DbPlan, type CareSelection } from "./care-hero";
 import { CareHow } from "./care-how";
+import { CareProtocolGraphic } from "./care-protocol-graphic";
+import { CareExplainerVideo } from "./care-explainer-video";
 import {
   CareProofSection,
   ExplainerSection,
@@ -142,6 +144,10 @@ export function CarePlansPage({ initialPlans }: CarePlansPageProps) {
         isCheckoutLoading={isCheckoutLoading}
         onSelectedChange={setSel}
       />
+
+      <CareExplainerVideo />
+
+      <CareProtocolGraphic />
 
       <PressStrip />
       <CareProofSection />
