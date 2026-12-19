@@ -18,9 +18,9 @@ import { Metadata } from "next";
    - the app supports treatment a doctor prescribes; it does not prescribe */
 
 const PLAY_URL = "https://play.google.com/store/apps/details?id=in.leanprotocol.patient";
-/* Paste the App Store link when the iPhone listing is live; the App Store
+/* The iPhone listing, live since Dec 2026. The App Store
    buttons stay hidden while this is empty. */
-const APP_STORE_URL = "";
+const APP_STORE_URL = "https://apps.apple.com/in/app/lean-protocol/id6818145413";
 
 const INK = "#1F3029";
 const PEARL = "#F1ECE6";
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://www.leanprotocol.in/glp-tracker-app" },
   title: "GLP Tracker App: Doctor-Led Weight Care in Your Pocket | Lean Protocol",
   description:
-    "The Lean Protocol app for people on doctor-prescribed GLP treatment: log weight and doses, follow your dose plan and diet, watch the course and earn points. Free on Google Play.",
+    "The Lean Protocol app for people on doctor-prescribed GLP treatment: log weight and doses, follow your dose plan and diet, watch the course and earn points. Free on Google Play and the App Store.",
   openGraph: {
     images: ["/og-image.jpg"],
   },
@@ -44,7 +44,7 @@ const SCHEMA = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   name: "Lean Protocol",
-  operatingSystem: "Android",
+  operatingSystem: "Android, iOS",
   applicationCategory: "HealthApplication",
   installUrl: PLAY_URL,
   offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },

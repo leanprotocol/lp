@@ -34,7 +34,7 @@ export const COURSE = {
      appears on its own once there is one. */
   app: {
     playStore: "https://play.google.com/store/apps/details?id=in.leanprotocol.patient",
-    appStore: "",
+    appStore: "https://apps.apple.com/in/app/lean-protocol/id6818145413",
   },
 };
 

@@ -211,6 +211,12 @@ export default function SuccessView() {
                 <span className="lbl"><small>Get it on</small><b>Google Play</b></span>
               </a>
             )}
+            {isReady(COURSE.app.appStore) && (
+              <a className="store" href={COURSE.app.appStore} target="_blank" rel="noopener noreferrer">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F9F7F2" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5" /><path d="M11 18h2" /></svg>
+                <span className="lbl"><small>Download on the</small><b>App Store</b></span>
+              </a>
+            )}
           </div>
           <p className="fine">Questions? Email support@leanprotocol.in</p>
         </div>
