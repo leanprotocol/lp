@@ -108,6 +108,19 @@ export const protocolFlow = {
   caption: "An at-home metabolic blood test opens three tracks: the hormonal and metabolic report goes to a doctor consultation, the medical history to a health coach, and the lifestyle analysis to a dietitian consultation. All three meet in a root cause analysis, which leads to the 6 months care roadmap.",
 };
 
+/* Just before pricing since 19 Dec 2026: the 45 s explainer video in a
+   gold-framed box (components/how-we-work-video.tsx). Its hanging tag shows
+   protocolFlow.priceTag, so the two tags on the page always agree. */
+export const howWeWork = {
+  id: "how-we-work",
+  headingLead: "A quick video on",
+  headingAccent: "how we work.",
+  videoSrc: "/lp-assets/how-we-work.mp4",
+  poster: "/lp-assets/how-we-work-poster.webp",
+  /* Read by screen readers. */
+  videoLabel: "A 45 second video on how the Lean Protocol works: an at-home metabolic blood test, your report in 24 hours, three things we study, three expert consultations, root cause analysis and a scientific roadmap for weight loss.",
+};
+
 export const results = {
   id: "results",
   heading: `Real people. Real results. ${DASH} keep scrolling ${ARROW}`,

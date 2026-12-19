@@ -22,6 +22,7 @@ import { VideoSection } from "@/components/video-section" */
 import { NewsSection } from "@/components/news-section";
 import { TrustedPartners } from "@/components/trusted-partners";
 import { ProtocolFlow } from "@/components/protocol-flow";
+import { HowWeWorkVideo } from "@/components/how-we-work-video";
 import type { Metadata } from "next";
 
 const SITE = "https://www.leanprotocol.in";
@@ -84,6 +85,9 @@ export default function Page() {
 
       {/* 6b  Clinical outcomes chart */}
       <WeightLossChart />
+
+      {/* 6c  How we work - the 45 s explainer video, added 19 Dec 2026 */}
+      <HowWeWorkVideo />
 
       {/* 7  Pricing - prices read live from /api/plans */}
       <div id="pricing">

@@ -1,0 +1,94 @@
+/* The how-we-work video box (components/how-we-work-video.tsx).
+   Same frame and price tag as the protocol flowchart (protocol-flow.css),
+   with its own class names so the two sections never affect each other. */
+
+.hw-shell {
+  --hw-night: #193231;
+  --hw-gold: #c9a84c;
+  --hw-er: clamp(20px, 5vw, 24px);  /* how far the eyelet sits from the right edge */
+  --hw-tw: clamp(54px, 7.4vw, 82px); /* tag width */
+  --hw-r: clamp(18px, 2.4vw, 26px); /* corner radius */
+  --hw-p: clamp(10px, 2.4vw, 28px); /* inner padding */
+  position: relative;
+  padding: 0 var(--hw-p) var(--hw-p);
+  border: 1px solid rgba(201, 168, 76, 0.6);
+  border-radius: var(--hw-r);
+  background:
+    radial-gradient(70% 45% at 50% 0%, rgba(45, 90, 78, 0.75), transparent 70%),
+    radial-gradient(60% 40% at 50% 100%, rgba(201, 168, 76, 0.12), transparent 70%),
+    radial-gradient(rgba(249, 247, 242, 0.07) 1px, transparent 1.2px) 0 0 / 22px 22px,
+    var(--hw-night);
+  /* a soft shadow all round, deeper below */
+  box-shadow:
+    0 2px 6px rgba(25, 50, 49, 0.12),
+    0 14px 30px -8px rgba(25, 50, 49, 0.3),
+    0 40px 80px -24px rgba(25, 50, 49, 0.5);
+}
+.hw-shell::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(249, 247, 242, 0.08);
+  border-radius: calc(var(--hw-r) - 8px);
+  pointer-events: none;
+}
+
+/* gold corner accents, curved to follow the rounded frame (the tag takes the top right) */
+.hw-cn { position: absolute; width: calc(var(--hw-r) + 12px); height: calc(var(--hw-r) + 12px); border: 2px solid var(--hw-gold); pointer-events: none; }
+.hw-cn.hw-tl { top: -1px; left: -1px; border-right: 0; border-bottom: 0; border-top-left-radius: var(--hw-r); }
+.hw-cn.hw-bl { bottom: -1px; left: -1px; border-right: 0; border-top: 0; border-bottom-left-radius: var(--hw-r); }
+.hw-cn.hw-br { bottom: -1px; right: -1px; border-left: 0; border-top: 0; border-bottom-right-radius: var(--hw-r); }
+
+/* the heading band: tall enough that the hanging tag ends above the video,
+   and kept clear of the tag on the right */
+.hw-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: calc(var(--hw-tw) * 1.49 + 14px);
+  padding: clamp(18px, 2.6vw, 30px) calc(var(--hw-er) + var(--hw-tw) / 2 + 20px) clamp(14px, 2vw, 22px) clamp(4px, 1vw, 12px);
+}
+
+.hw-video {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: clamp(10px, 1.4vw, 16px);
+  background: #071f20;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px rgba(249, 247, 242, 0.1), 0 18px 40px -18px rgba(0, 0, 0, 0.6);
+}
+
+/* the price tag, hanging from the frame's corner */
+.hw-eyelet {
+  position: absolute;
+  top: -8px;
+  right: var(--hw-er);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  z-index: 4;
+  background: radial-gradient(circle at 35% 35%, #f9f7f2, #c9a84c 55%, #837941);
+  box-shadow: 0 1px 3px rgba(14, 14, 15, 0.4);
+}
+.hw-tag {
+  position: absolute;
+  top: -1px;
+  right: calc(var(--hw-er) + 7px - var(--hw-tw) / 2);
+  width: var(--hw-tw);
+  z-index: 3;
+  transform-origin: 50% 1px;
+  transform: rotate(-8deg);
+  animation: hw-sway 3.8s ease-in-out infinite;
+  filter: drop-shadow(0 12px 14px rgba(14, 14, 15, 0.45));
+}
+.hw-tag:hover { animation-duration: 1.2s; }
+.hw-tag svg { display: block; width: 100%; height: auto; overflow: visible; }
+@keyframes hw-sway { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(-1deg); } }
+.hw-shine { animation: hw-shine 4.5s ease-in-out infinite; }
+@keyframes hw-shine { 0%, 55% { transform: translateX(-140px); } 85%, 100% { transform: translateX(160px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hw-tag, .hw-shine { animation: none; }
+}
