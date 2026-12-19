@@ -192,13 +192,11 @@ export const googleReviews = {
   srLabel: "Rated 4.7 out of 5 from 39 Google reviews. Opens Google Maps.",
   href: "https://maps.google.com/?cid=4788214182328946993",
   shots: [
-    { src: "/care-plans/review-ansh-kaushik.png", w: 725, h: 268, alt: "5-star Google review by Ansh Kaushik: Been with Lean Protocol for about 4 months and it is the first thing that has actually worked for me. The support side is what kept me going." },
-    { src: "/challenge/reviews/review-vishwas.png", w: 882, h: 247, alt: "5-star Google review by Vishwas: Great experience with Lean Protocol. The team is knowledgeable, responsive and focused on helping clients achieve their goals." },
-    { src: "/challenge/reviews/review-3-paddhati-jha.png", w: 842, h: 231, alt: "5-star Google review by Paddhati Jha: The biggest change for me was my cravings reduced. Now snacking is much more under control." },
-    { src: "/challenge/reviews/review-reema-updated.png", w: 895, h: 217, alt: "5-star Google review by Reema Tikadar: Had a positive experience overall. The guidance is practical and effective; you just need to be disciplined in following it." },
-    { src: "/challenge/reviews/review-4-atharva.png", w: 832, h: 242, alt: "5-star Google review by Atharva: Really supportive staff, assisted me with all my queries." },
-    { src: "/challenge/reviews/review-2-saniya-tiwari.png", w: 870, h: 192, alt: "5-star Google review by Saniya Tiwari: Good experience overall. You need to be consistent, but the guidance is solid." },
-    { src: "/challenge/reviews/review-5-shrestha-gupta.png", w: 862, h: 257, alt: "5-star Google review by Shrestha Gupta: Lost 14 kg in 5 months. Thanks especially to Surya mam." },
+    { src: "/care-plans/review-ansh-kaushik.webp", w: 760, h: 395, alt: "5-star Google review by Ansh Kaushik: Been with Lean Protocol for about 4 months and it is the first thing that has actually worked for me. Lost weight without feeling miserable. The support side is what kept me going." },
+    { src: "/care-plans/review-vishwas.webp", w: 760, h: 313, alt: "5-star Google review by Vishwas: Great experience with Lean Protocol. The team is knowledgeable, responsive and focused on helping clients achieve their goals." },
+    { src: "/care-plans/review-saurav-jha.webp", w: 760, h: 360, alt: "5-star Google review by Saurav Jha: Started this after a friend recommended it. Lost around 4.5 kg so far, and not starving like in other diets." },
+    { src: "/care-plans/review-swastik-srivastava.webp", w: 760, h: 311, alt: "5-star Google review by Swastik Srivastava: Reviewing after 4 months of use. Lost nothing in the first month, then the dosage was escalated and now 8 kg down. Somewhat satisfied." },
+    { src: "/care-plans/review-ujjawal-singh.webp", w: 760, h: 438, alt: "5-star Google review by Ujjawal Singh: They help with diet well. When you feel nauseous you might feel helpless; the doctor gives antacids and PPIs. My body took a while to adjust." },
   ],
   note: "Screenshots of public Google reviews; review text is unedited. Reviews come from members across our programmes. Individual results vary.",
 };
