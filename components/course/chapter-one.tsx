@@ -218,7 +218,7 @@ export default function ChapterOne() {
               </p>
             </a>
             <a
-              href="/course"
+              href="/course/how-do-glp-1-medicines-work"
               className="rounded-2xl border border-[#E3DACB] bg-white p-5 text-right no-underline"
             >
               <p className="text-xs font-extrabold tracking-widest text-[#5a5f58]">
