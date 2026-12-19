@@ -152,8 +152,8 @@ export const steps: Step[] = [
 
 /* ---- Testimonials: everyone on the site's results sections (home page
    and campaign page), in the home page order. Results as published there;
-   "Transformation journey" where the site gives no figure. Photos are square
-   and shown whole; videos are portrait and fill the card. ---- */
+   "Transformation journey" where the site gives no figure. Photos and videos
+   both fill a 4:5 card. ---- */
 export type Person = { name: string; result: string; video?: string; poster?: string; image?: string };
 
 export const results = {

@@ -154,9 +154,8 @@
 .ap-person { flex: 0 0 calc((100% - 60px) / 4); margin: 0; scroll-snap-align: start; border-radius: 22px; overflow: hidden; background: var(--ap-ink); border: 1px solid rgba(249, 247, 242, 0.08); }
 .ap-person-media { position: relative; width: 100%; aspect-ratio: 4 / 5; background: #23463D; }
 .ap-person-media video, .ap-person-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
-/* Before-and-after photos are square: shown whole, never cropped. */
-.ap-person-photo { background: #0E1311; }
-.ap-person-photo img { object-fit: contain; }
+/* Photos are square and fill the 4:5 card like the videos: a small trim at
+   each side, which keeps everyone in each before-and-after in frame. */
 .ap-person-meta { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 4px; }
 .ap-person-meta b { font-size: 18px; font-weight: 800; }
 .ap-person-meta span { font-size: 14px; font-weight: 600; color: var(--ap-sage); }
