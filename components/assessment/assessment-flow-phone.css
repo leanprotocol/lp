@@ -1,0 +1,132 @@
+/* components/assessment/assessment-flow-phone.css
+   The flowchart on phones (assessment-flow-phone.tsx), from the mobile draft:
+   a dark green panel with gold corners, five columns of icons (blood test |
+   three findings | three experts | root cause | roadmap) with labels under
+   them, connectors drawn by the script, the caption card, and the hanging
+   price tag. Sized in container units so it fits 320-820 px without scrolling. */
+
+.afm {
+  --afm-night: #193231;
+  --afm-green: #2D5A4E;
+  --afm-on: #F9F7F2;
+  --afm-dim: #A8BEB7;
+  --afm-gold: #C9A84C;
+  --afm-blood: #E5383B;
+  --afm-cream: #F9F7F2;
+}
+.afm-hint { margin: 0 0 18px; text-align: center; font-size: 14px; font-weight: 600; color: var(--afm-dim); }
+
+/* the panel */
+.afm-shell {
+  --afm-r: 22px; --afm-tw: 52px; --afm-er: 18px;
+  position: relative; color: var(--afm-on); border-radius: var(--afm-r); padding: 24px 12px 12px;
+  border: 1px solid rgba(201, 168, 76, 0.6);
+  background:
+    radial-gradient(80% 40% at 50% 0%, rgba(45, 90, 78, 0.75), transparent 70%),
+    radial-gradient(70% 35% at 50% 100%, rgba(201, 168, 76, 0.12), transparent 70%),
+    radial-gradient(rgba(249, 247, 242, 0.07) 1px, transparent 1.2px) 0 0 / 20px 20px,
+    var(--afm-night);
+  box-shadow: 0 2px 6px rgba(14, 14, 15, 0.12), 0 14px 30px -8px rgba(14, 14, 15, 0.3), 0 34px 60px -24px rgba(14, 14, 15, 0.5);
+}
+.afm-shell::before { content: ""; position: absolute; inset: 7px; border: 1px solid rgba(249, 247, 242, 0.08); border-radius: calc(var(--afm-r) - 7px); pointer-events: none; }
+.afm-cn { position: absolute; width: calc(var(--afm-r) + 10px); height: calc(var(--afm-r) + 10px); border: 2px solid var(--afm-gold); pointer-events: none; }
+.afm-tl { top: -1px; left: -1px; border-right: 0; border-bottom: 0; border-top-left-radius: var(--afm-r); }
+.afm-bl { bottom: -1px; left: -1px; border-right: 0; border-top: 0; border-bottom-left-radius: var(--afm-r); }
+.afm-br { bottom: -1px; right: -1px; border-left: 0; border-top: 0; border-bottom-right-radius: var(--afm-r); }
+
+/* five columns, left to right */
+.afm-chartbox { container-type: inline-size; }
+.afm-chart {
+  --afm-ti: 36px; --afm-bi: 46px; --afm-col: 62px;
+  position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(3, auto);
+  row-gap: 44px; align-items: center; justify-items: center; padding-bottom: 38px;
+}
+@supports (width: 1cqw) {
+  .afm-chart { --afm-ti: clamp(30px, 10.6cqw, 40px); --afm-bi: clamp(40px, 13.8cqw, 50px); --afm-col: calc(100cqw / 5); }
+}
+.afm-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 0; }
+
+/* a step is its icon; the label hangs underneath and the tap area covers both */
+.afm-node {
+  --afm-c: var(--afm-gold); --afm-s: var(--afm-ti);
+  position: relative; z-index: 1; width: var(--afm-s); height: var(--afm-s); padding: 0; border: 0; background: none; color: inherit;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; transition: opacity 0.3s, transform 0.45s;
+}
+.afm-node::after { content: ""; position: absolute; left: 50%; top: -6px; width: var(--afm-col); height: calc(100% + 46px); transform: translateX(-50%); }
+.afm-node:focus-visible { outline: none; }
+.afm-node:focus-visible .afm-ic { outline: 3px solid var(--afm-gold); outline-offset: 3px; }
+.afm-ic {
+  position: absolute; inset: 0; display: grid; place-items: center; border-radius: 50%; color: var(--afm-c);
+  background: var(--afm-green); border: 1.5px solid color-mix(in srgb, var(--afm-c) 45%, transparent); box-shadow: inset 0 1px 0 rgba(249, 247, 242, 0.08);
+  transition: background 0.5s, color 0.5s, border-color 0.5s, box-shadow 0.6s;
+}
+.afm-ic svg { width: 50%; height: 50%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.afm-lb {
+  position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); width: calc(var(--afm-col) - 2px);
+  text-align: center; font-size: 11px; line-height: 1.2; font-weight: 700; letter-spacing: -0.005em; color: rgba(249, 247, 242, 0.66);
+  pointer-events: none; transition: color 0.5s;
+}
+.afm-solo { --afm-s: var(--afm-bi); }
+.afm-solo .afm-ic { border-radius: 30%; }
+.afm-solo .afm-lb { font-size: 11.5px; }
+.afm-node.afm-lit, .afm-focus .afm-node.afm-on { transform: translateY(-2px); }
+.afm-node.afm-lit .afm-ic, .afm-focus .afm-node.afm-on .afm-ic { background: var(--afm-c); color: var(--afm-night); border-color: var(--afm-c); box-shadow: 0 0 20px color-mix(in srgb, var(--afm-c) 70%, transparent); }
+.afm-node.afm-lit .afm-lb, .afm-focus .afm-node.afm-on .afm-lb { color: var(--afm-on); }
+.afm-focus .afm-node:not(.afm-on) { opacity: 0.28; }
+
+.afm-node[data-k="test"] .afm-ic { color: var(--afm-blood); border-color: rgba(229, 56, 59, 0.55); background: color-mix(in srgb, var(--afm-blood) 12%, var(--afm-green)); }
+.afm-node[data-k="test"] .afm-ic::after { content: ""; position: absolute; inset: -2px; border-radius: inherit; border: 2px solid var(--afm-blood); animation: afmbeat 1.6s ease-out infinite; }
+.afm-node[data-k="test"].afm-lit .afm-ic, .afm-focus .afm-node[data-k="test"].afm-on .afm-ic { background: var(--afm-cream); color: var(--afm-blood); border-color: var(--afm-cream); box-shadow: 0 0 22px rgba(229, 56, 59, 0.55); }
+@keyframes afmbeat { 0% { transform: scale(1); opacity: 0.8; } 70%, 100% { transform: scale(1.7); opacity: 0; } }
+.afm-node[data-k="root"] .afm-ic { border: 1.5px solid var(--afm-gold); }
+.afm-node[data-k="plan"] .afm-ic { background: var(--afm-cream); color: var(--afm-night); border-color: var(--afm-cream); box-shadow: none; }
+.afm-node[data-k="plan"] .afm-lb { color: var(--afm-on); }
+.afm-node[data-k="plan"].afm-lit .afm-ic, .afm-focus .afm-node[data-k="plan"].afm-on .afm-ic { background: var(--afm-cream); color: var(--afm-night); border-color: var(--afm-gold); box-shadow: 0 0 0 4px rgba(201, 168, 76, 0.22), 0 0 28px rgba(201, 168, 76, 0.75); }
+
+/* connectors: a faint track, the colour that fills it, and the light that travels */
+.afm-trk { fill: none; stroke: var(--afm-gold); stroke-opacity: 0.3; stroke-width: 1.8; marker-end: url(#afm-mdim); }
+.afm-fill { fill: none; stroke: var(--afm-gold); stroke-width: 2.2; stroke-linecap: round; }
+.afm-comet { fill: none; stroke: #EBDDB1; stroke-width: 3.2; stroke-linecap: round; filter: url(#afm-glow); }
+.afm-head { fill: #F9F7F2; filter: url(#afm-glow); }
+.afm-edge { transition: opacity 0.3s; }
+.afm-edge.afm-done .afm-fill, .afm-focus .afm-edge.afm-on .afm-fill { marker-end: url(#afm-mgold); }
+.afm-focus .afm-edge:not(.afm-on) { opacity: 0.12; }
+.afm-focus .afm-edge.afm-on .afm-fill { stroke-dashoffset: 0 !important; stroke-opacity: 1 !important; }
+.afm-focus .afm-comet, .afm-focus .afm-head { opacity: 0 !important; }
+
+/* the caption card names each step as the light reaches it */
+.afm-cap { min-height: 132px; margin-top: 2px; padding: 14px 4px 2px; border-top: 1px solid rgba(201, 168, 76, 0.22); }
+.afm-caprow { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.afm-capstep { font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--afm-gold); }
+.afm-dots { display: flex; align-items: center; gap: 7px; }
+.afm-dots button { position: relative; width: 8px; height: 8px; padding: 0; border: 0; border-radius: 99px; background: rgba(249, 247, 242, 0.25); cursor: pointer; transition: width 0.35s, background 0.35s; -webkit-tap-highlight-color: transparent; }
+.afm-dots button::after { content: ""; position: absolute; inset: -9px -4px; }
+.afm-dots button[aria-current="step"] { width: 22px; background: var(--afm-gold); }
+.afm-dots button:focus-visible { outline: 2px solid var(--afm-gold); outline-offset: 3px; }
+.afm-captitle { margin: 8px 0 3px; font-size: 17px; line-height: 1.25; font-weight: 800; letter-spacing: -0.015em; color: var(--afm-on); }
+.afm-captext { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--afm-dim); }
+.afm-swap .afm-captitle { animation: afmcapin 0.45s ease both; }
+.afm-swap .afm-captext { animation: afmcapin 0.45s 0.06s ease both; }
+@keyframes afmcapin { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+
+/* the price tag */
+.afm-eyelet {
+  position: absolute; top: -7px; right: var(--afm-er); width: 13px; height: 13px; border-radius: 50%; z-index: 4;
+  background: radial-gradient(circle at 35% 35%, #F9F7F2, #C9A84C 55%, #837941); box-shadow: 0 1px 3px rgba(14, 14, 15, 0.4);
+}
+.afm-tag {
+  position: absolute; top: -1px; right: calc(var(--afm-er) + 6.5px - var(--afm-tw) / 2); width: var(--afm-tw); z-index: 3;
+  transform-origin: 50% 1px; transform: rotate(-8deg); animation: afmsway 3.8s ease-in-out infinite; filter: drop-shadow(0 10px 12px rgba(14, 14, 15, 0.45));
+}
+@keyframes afmsway { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(-1deg); } }
+.afm-tag svg { display: block; width: 100%; height: auto; overflow: visible; }
+.afm-tag text { font-family: inherit; font-weight: 800; }
+.afm-shine { transform-box: view-box; transform: translateX(-140px); animation: afmshine 4.5s ease-in-out infinite; }
+@keyframes afmshine { 0%, 55% { transform: translateX(-140px); } 85%, 100% { transform: translateX(160px); } }
+
+.afm-note { margin: 20px 6px 0; text-align: center; font-size: 13.5px; line-height: 1.45; color: #C4D3CE; }
+.afm-note svg { display: inline-block; width: 14px; height: 14px; margin-right: 5px; vertical-align: -2px; fill: none; stroke: var(--afm-blood); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+@media (prefers-reduced-motion: reduce) {
+  .afm *, .afm *::before, .afm *::after { animation: none !important; transition: none !important; }
+}
