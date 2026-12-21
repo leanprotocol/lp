@@ -8,8 +8,8 @@
 // loop); reduced motion shows the finished chart, still.
 //
 // The markup is generated (assessment-flow-markup.ts) and injected once - a
-// desktop chart, and a wider-spaced one that phones swipe through. This file
-// only adds tap-to-trace: tapping a step lights its whole path and dims the
+// desktop chart and a compact phone chart, each scaled to fit its frame, so
+// neither scrolls sideways. This file adds that fit and tap-to-trace: tapping a step lights its whole path and dims the
 // rest; tapping it again, or Escape, clears it. Same rule as the home page
 // flowchart (components/protocol-flow.tsx), done with classes so React never
 // re-renders the chart.
@@ -95,12 +95,13 @@ function useTrace(ref: React.RefObject<HTMLDivElement | null>) {
   }, [ref]);
 }
 
-/* The desktop chart is drawn 1070 px wide. On narrower laptops and tablets
-   (821-1150 px) it is scaled down to fit its frame, so the last step is never
-   cut off; phones get their own chart, which is swiped. CSS zoom (not a
-   transform) so the layout shrinks with it. */
+/* Drawn widths of the two charts (tools: flow.py DESKTOP and PHONE). Each is
+   scaled down to fit its frame, so the last step is never cut off and
+   nothing scrolls sideways. CSS zoom (not a transform) so the layout shrinks
+   with it. */
 const DESK_W = 1070;
-function useFitWidth(ref: React.RefObject<HTMLDivElement | null>) {
+const PHONE_W = 500;
+function useFitWidth(ref: React.RefObject<HTMLDivElement | null>, drawnWidth: number) {
   useEffect(() => {
     const host = ref.current?.querySelector<HTMLElement>(".af-host");
     const box = host?.parentElement;
@@ -109,13 +110,13 @@ function useFitWidth(ref: React.RefObject<HTMLDivElement | null>) {
       const cs = getComputedStyle(box);
       const avail = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
       if (avail <= 0) return;
-      host.style.zoom = String(Math.min(1, avail / DESK_W));
+      host.style.zoom = String(Math.min(1, avail / drawnWidth));
     };
     const ro = new ResizeObserver(fit);
     ro.observe(box);
     fit();
     return () => ro.disconnect();
-  }, [ref]);
+  }, [ref, drawnWidth]);
 }
 
 export function AssessmentFlow() {
@@ -123,7 +124,8 @@ export function AssessmentFlow() {
   const phone = useRef<HTMLDivElement>(null);
   useTrace(desk);
   useTrace(phone);
-  useFitWidth(desk);
+  useFitWidth(desk, DESK_W);
+  useFitWidth(phone, PHONE_W);
 
   return (
     <figure className="m-0">

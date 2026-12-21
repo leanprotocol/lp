@@ -265,24 +265,7 @@ export function StepsSection() {
 
 /* ---------------- Results ---------------- */
 export function ResultsSection() {
-  return (
-    <section id="results" className="ap-results">
-      <div className="ap-wrap ap-results-in">
-        <ResultsRail
-          head={
-            <>
-              <h2 className="ap-h2">
-                {results.titleA} <em>{results.titleAccent}</em>
-              </h2>
-              <p className="ap-results-sub">{results.sub}</p>
-            </>
-          }
-          people={results.people}
-        />
-        <p className="ap-results-note">{results.note}</p>
-      </div>
-    </section>
-  );
+  return <ResultsRail />;
 }
 
 /* ---------------- Partners ---------------- */

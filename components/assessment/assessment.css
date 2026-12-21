@@ -141,19 +141,21 @@
 .ap-ticks b { color: #E3CD8A; }
 
 /* ---- Results ---- */
-.ap-results { background: var(--ap-deep); color: var(--ap-paper); }
-.ap-results-in { display: flex; flex-direction: column; gap: 28px; padding-top: 64px; padding-bottom: 64px; }
-.ap-results-head { display: flex; flex-wrap: wrap; gap: 16px 48px; align-items: flex-end; justify-content: space-between; }
+/* Results: an ordinary scrollable row until the script switches on film
+   mode (.ap-film), where the section pins and scrolling moves the strip. */
+.ap-results { position: relative; scroll-margin-top: var(--ap-head, 68px); background: var(--ap-deep); color: var(--ap-paper); --ap-side: max(24px, calc((100vw - 1200px) / 2 + 24px)); }
+.ap-film-pin { display: flex; flex-direction: column; justify-content: center; gap: 26px; padding: 64px 0; box-sizing: border-box; }
+.ap-film .ap-film-pin { position: sticky; top: var(--ap-head, 68px); height: calc(100vh - var(--ap-head, 68px)); height: calc(100svh - var(--ap-head, 68px)); padding: 28px 0; overflow: hidden; }
+.ap-results-head { width: 100%; display: flex; flex-wrap: wrap; gap: 12px 48px; align-items: flex-end; justify-content: space-between; }
 .ap-results h2 em { color: var(--ap-sage); }
-.ap-results-sub { max-width: 420px; font-size: 16px; line-height: 1.6; color: var(--ap-dim); }
-.ap-results-title { flex: 1 1 520px; min-width: 0; display: flex; flex-wrap: wrap; gap: 16px 48px; align-items: flex-end; justify-content: space-between; }
-.ap-rail-nav { display: flex; gap: 10px; }
-.ap-rail-nav button { width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid rgba(249, 247, 242, 0.35); background: transparent; color: var(--ap-paper); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: border-color 0.15s, opacity 0.15s; }
-.ap-rail-nav button:hover:not(:disabled) { border-color: var(--ap-sage); color: var(--ap-sage); }
-.ap-rail-nav button:disabled { opacity: 0.3; cursor: default; }
-.ap-people { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
-.ap-people::-webkit-scrollbar { display: none; }
-.ap-person { flex: 0 0 calc((100% - 60px) / 4); margin: 0; scroll-snap-align: start; border-radius: 22px; overflow: hidden; background: var(--ap-ink); border: 1px solid rgba(249, 247, 242, 0.08); }
+.ap-results-sub { max-width: 440px; font-size: 16px; line-height: 1.6; color: var(--ap-dim); }
+.ap-film-hint { white-space: nowrap; font-weight: 700; color: var(--ap-sage); }
+.ap-film-view { width: 100%; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; scroll-padding-left: var(--ap-side); }
+.ap-film-view::-webkit-scrollbar { display: none; }
+.ap-film .ap-film-view { overflow: hidden; scroll-snap-type: none; }
+.ap-people { display: flex; gap: 20px; width: max-content; padding: 2px var(--ap-side) 4px; will-change: transform; }
+/* Sized so heading, card and note fit the pinned screen. */
+.ap-person { flex: none; width: min(300px, 22vw, calc((100svh - var(--ap-head, 68px) - 300px) * 0.8)); min-width: 200px; margin: 0; scroll-snap-align: start; border-radius: 22px; overflow: hidden; background: var(--ap-ink); border: 1px solid rgba(249, 247, 242, 0.08); }
 .ap-person-media { position: relative; width: 100%; aspect-ratio: 4 / 5; background: #23463D; }
 .ap-person-media video, .ap-person-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
 /* Photos are square and fill the 4:5 card like the videos: a small trim at
@@ -161,7 +163,7 @@
 .ap-person-meta { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 4px; }
 .ap-person-meta b { font-size: 18px; font-weight: 800; }
 .ap-person-meta span { font-size: 14px; font-weight: 600; color: var(--ap-sage); }
-.ap-results-note { font-size: 13px; color: var(--ap-dim); text-align: center; }
+.ap-results-note { font-size: 13px; line-height: 1.5; color: var(--ap-dim); text-align: center; }
 
 /* ---- Partners ---- */
 .ap-partners { background: var(--ap-cream); }
@@ -357,12 +359,17 @@
   .ap-step-body { font-size: 16px; line-height: 1.6; }
   .ap-ticks { font-size: 15px; }
 
-  .ap-results-in { gap: 20px; padding-top: 48px; padding-bottom: 44px; }
-  .ap-results-sub { font-size: 15px; }
-  .ap-rail-nav { display: none; }
-  .ap-people { gap: 14px; margin: 0 -20px; padding: 2px 20px 6px; scroll-padding-left: 20px; }
-  .ap-person { flex: 0 0 236px; }
-  .ap-results-note { font-size: 12px; line-height: 1.5; text-align: left; }
+  .ap-results { --ap-side: 20px; }
+  .ap-film-pin { gap: 18px; padding: 48px 0 44px; }
+  /* Leaves room for the booking bar fixed at the bottom of the screen. */
+  .ap-film .ap-film-pin { padding: 18px 0 calc(84px + env(safe-area-inset-bottom)); }
+  .ap-results-sub { font-size: 15px; line-height: 1.5; }
+  .ap-people { gap: 14px; }
+  .ap-person { width: min(236px, 64vw, calc((100svh - var(--ap-head, 61px) - 380px) * 0.8)); min-width: 170px; border-radius: 18px; }
+  .ap-person-meta { padding: 12px 14px 14px; }
+  .ap-person-meta b { font-size: 16px; }
+  .ap-person-meta span { font-size: 13px; }
+  .ap-results-note { font-size: 12px; text-align: left; }
 
   .ap-partners-in { gap: 22px; padding-top: 44px; padding-bottom: 44px; }
   .ap-partners h2 { font-size: 30px; }

@@ -309,7 +309,7 @@ export function AssessmentPage() {
         <BookSection onBook={book} busy={busy} />
         {/* The care-plans strip, unchanged; the wrapper adds the space below it. */}
         <div className="ap-reviews">
-          <CareGoogleReviews />
+          <CareGoogleReviews tickerOnMobile />
         </div>
         <FaqSection />
       </main>
