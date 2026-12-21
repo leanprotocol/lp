@@ -16,7 +16,8 @@ export const runtime = "nodejs";
  * A misspelt name is dropped by TeleCRM without an error.
  */
 
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
+import { metaContext, readLeadEventId, sendMetaLead } from "@/lib/meta-capi";
 import { QUIZ_LEAD_SOURCE, QUIZ_PER_RUN } from "@/content/course-quiz";
 import { readTouch, unpaidChannel } from "@/lib/lead-touch";
 
@@ -97,6 +98,15 @@ export async function POST(request: NextRequest) {
     if (!res.ok) {
       console.error("[course-quiz lead] TeleCRM rejected:", res.status, (await res.text().catch(() => "")).slice(0, 200));
       return NextResponse.json({ error: "Could not save your details. Please try again." }, { status: 502 });
+    }
+
+    // The server copy of this Lead for Meta's Conversions API (lib/meta-capi.ts), sent after the
+    // response so the form is not kept waiting. Only with the form's event ID,
+    // which the browser Lead also carries, so Meta counts the lead once.
+    const metaEventId = readLeadEventId(b.meta_event_id);
+    if (metaEventId) {
+      const ctx = metaContext(request);
+      after(() => sendMetaLead(ctx, { eventId: metaEventId, phone10: phone, name, fbclid: clip(b.fbclid), pageUrl: clip(b.page_url, 1000) }));
     }
 
     return NextResponse.json({ success: true, full });

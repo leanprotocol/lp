@@ -21,6 +21,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { COACH_AMOUNT_INR } from "@/content/users-next";
+import { newLeadEventId } from "@/lib/meta-pixel";
 
 const RUPEE = "\u20b9";
 const LEAD_SOURCE = "talk-to-health-coach";
@@ -237,6 +238,9 @@ export default function CoachFunnel() {
     if (!leadReady || busy) return;
     setBusy(true); setError(null);
     try {
+      // One ID for this lead, shared by the browser Lead and the server copy
+      // sent to Meta by /api/users/lead, so Meta counts it once.
+      const metaEventId = newLeadEventId();
       const res = await fetch("/api/users/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -256,11 +260,12 @@ export default function CoachFunnel() {
           consent_marketing: marketing ? "Yes" : "No",
           consent_recorded_at: new Date().toISOString(),
           ...attribution.current,
+          meta_event_id: metaEventId,
         }),
       });
       const d = await res.json().catch(() => ({}));
       if (!res.ok || !d?.success) throw new Error(d?.error || "Could not save your details. Please try again.");
-      try { (window as unknown as { fbq?: (...a: unknown[]) => void }).fbq?.("track", "Lead"); } catch { }
+      try { (window as unknown as { fbq?: (...a: unknown[]) => void }).fbq?.("track", "Lead", {}, { eventID: metaEventId }); } catch { }
       setStep(S.OFFER);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not save your details. Please try again.");

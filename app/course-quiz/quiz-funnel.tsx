@@ -27,6 +27,7 @@ import {
   type QuizQuestion,
 } from "@/content/course-quiz";
 import { COURSE } from "@/content/course";
+import { newLeadEventId } from "@/lib/meta-pixel";
 
 const RUPEE = "\u20b9";
 const inr = (n: number) => RUPEE + n.toLocaleString("en-IN");
@@ -171,18 +172,21 @@ export default function QuizFunnel() {
     setBusy(true); setError(null);
     try {
       /* The lead first, always. An abandoned payment is still a lead. */
+      /* One ID for this lead, shared by the browser Lead and the server copy
+         sent to Meta by /api/course-quiz/lead, so Meta counts it once. */
+      const metaEventId = newLeadEventId();
       const lead = await fetch("/api/course-quiz/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: name.trim(), phone, score, marketing, ...attribution.current,
+          name: name.trim(), phone, score, marketing, ...attribution.current, meta_event_id: metaEventId,
         }),
       });
       const ld = await lead.json().catch(() => ({}));
       if (!lead.ok || !ld?.success) throw new Error(ld?.error || "Could not save your details. Please try again.");
 
       /* Lead on submit, before Razorpay opens, so an abandoned payment still counts. */
-      try { (window as unknown as { fbq?: (...a: unknown[]) => void }).fbq?.("track", "Lead"); } catch { }
+      try { (window as unknown as { fbq?: (...a: unknown[]) => void }).fbq?.("track", "Lead", {}, { eventID: metaEventId }); } catch { }
 
       if (fullMarks) { setShowPop(false); setStep(S.DONE); setBusy(false); return; }
 

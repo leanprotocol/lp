@@ -11,7 +11,8 @@ export const runtime = "nodejs";
    page_url, referrer, consent_contact, consent_recorded_at.
    source is "assessment-1699-popup" or "assessment-1699-book". */
 
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
+import { metaContext, readLeadEventId, sendMetaLead } from "@/lib/meta-capi";
 import { LEAD_SOURCES, LEAD_SOURCE_BOOK, type LeadSource } from "@/content/assessment";
 import { crmConfigured, pushLeadFields } from "@/lib/assessment-crm";
 import { readTouch, unpaidChannel } from "@/lib/lead-touch";
@@ -75,6 +76,15 @@ export async function POST(request: NextRequest) {
 
     if (!ok) {
       return NextResponse.json({ error: "Could not save your details. Please try again." }, { status: 502 });
+    }
+
+    // The server copy of this Lead for Meta's Conversions API (lib/meta-capi.ts), sent after the
+    // response so the form is not kept waiting. Only with the form's event ID,
+    // which the browser Lead also carries, so Meta counts the lead once.
+    const metaEventId = readLeadEventId(body.meta_event_id);
+    if (metaEventId) {
+      const ctx = metaContext(request);
+      after(() => sendMetaLead(ctx, { eventId: metaEventId, phone10, name, fbclid, pageUrl: clip(body.page_url, 1000) }));
     }
     return NextResponse.json({ success: true });
   } catch (error) {

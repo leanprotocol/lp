@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Instrument_Serif, Manrope } from "next/font/google";
-import { META_PIXEL_ID } from "@/lib/meta-pixel";
+import { META_PIXEL_ID, pixelInitJs } from "@/lib/meta-pixel";
 import "./medical-assessment.css";
 
 /* /medical-assessment - the New Year 2027 funnel (questions, BMI, sign-up,
@@ -98,7 +98,7 @@ n.queue=[];t=b.createElement(e);t.async=!0;
 t.src=v;s=b.getElementsByTagName(e)[0];
 s.parentNode.insertBefore(t,s)}(window, document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '${META_PIXEL_ID}');
+${pixelInitJs("lp_ma")}
 fbq('track', 'PageView');`}
       </Script>
       <noscript>

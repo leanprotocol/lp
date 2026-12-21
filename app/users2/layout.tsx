@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Script from "next/script";
-import { META_PIXEL_ID } from "@/lib/meta-pixel";
+import { META_PIXEL_ID, pixelInitJs } from "@/lib/meta-pixel";
 import "./users2.css";
 
 /* Google tags - scoped to the /users funnel only, not the main site.
@@ -111,7 +111,7 @@ n.queue=[];t=b.createElement(e);t.async=!0;
 t.src=v;s=b.getElementsByTagName(e)[0];
 s.parentNode.insertBefore(t,s)}(window, document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '${META_PIXEL_ID}');
+${pixelInitJs("lp_thanks")}
 fbq('track', 'PageView');`}
       </Script>
       <noscript>

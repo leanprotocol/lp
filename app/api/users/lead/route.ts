@@ -1,7 +1,8 @@
 export const runtime = 'nodejs';
 
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse, after } from 'next/server';
 import { readTouch, unpaidChannel } from '@/lib/lead-touch';
+import { metaContext, readLeadEventId, sendMetaLead } from '@/lib/meta-capi';
 
 const TELECRM_ENTERPRISE_ID = process.env.TELECRM_ENTERPRISE_ID;
 const TELECRM_API_TOKEN = process.env.TELECRM_API_TOKEN;
@@ -125,6 +126,15 @@ export async function POST(request: NextRequest) {
         { error: 'Could not save your details. Please try again.' },
         { status: 502 }
       );
+    }
+
+    // The server copy of this Lead for Meta's Conversions API (lib/meta-capi.ts), sent after the
+    // response so the form is not kept waiting. Only with the form's event ID,
+    // which the browser Lead also carries, so Meta counts the lead once.
+    const metaEventId = readLeadEventId(body.meta_event_id);
+    if (metaEventId) {
+      const ctx = metaContext(request);
+      after(() => sendMetaLead(ctx, { eventId: metaEventId, phone10: phoneDigitsOnly, name: name.trim(), fbclid, pageUrl: page_url }));
     }
 
     return NextResponse.json({ success: true });

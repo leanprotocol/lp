@@ -13,6 +13,7 @@
      9 register | 10 done                                                   */
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { newLeadEventId } from "@/lib/meta-pixel";
 
 const ARROW = "\u2192";
 const TICK = "\u2713";
@@ -454,6 +455,9 @@ export default function UsersFunnel() {
     setSending(true);
     setSendError(null);
     try {
+      // One ID for this lead, shared by the browser Lead and the server copy
+      // sent to Meta by /api/users/lead, so Meta counts it once.
+      const metaEventId = newLeadEventId();
       const res = await fetch("/api/users/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -480,6 +484,7 @@ export default function UsersFunnel() {
           ...campaign.current,
           page_url: landingUrl.current || (typeof window !== "undefined" ? window.location.href : ""),
           referrer: typeof document !== "undefined" ? document.referrer : "",
+          meta_event_id: metaEventId,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -494,7 +499,7 @@ export default function UsersFunnel() {
       // unavailable, so a locked-down browser still sees a confirmation.
       try {
         const first = name.trim().split(" ")[0] || "friend";
-        sessionStorage.setItem("lp_thanks", JSON.stringify({ name: first, fullName: name.trim(), phone: phoneDigits, fired: false }));
+        sessionStorage.setItem("lp_thanks", JSON.stringify({ name: first, fullName: name.trim(), phone: phoneDigits, eid: metaEventId, fired: false }));
         window.location.assign(
           window.location.pathname.startsWith("/users") ? "/users/thankyou" : "/thankyou",
         );
@@ -520,7 +525,7 @@ export default function UsersFunnel() {
         // somebody actually finished. Until now they were optimising against
         // arrivals, so every cost-per-lead figure in those dashboards was a
         // cost per page view.
-        w.fbq?.("track", "Lead");
+        w.fbq?.("track", "Lead", {}, { eventID: metaEventId });
         w.gtag?.("event", "generate_lead", { currency: "INR" });
       } catch {
         // A blocked or missing pixel must never break the thank-you screen.

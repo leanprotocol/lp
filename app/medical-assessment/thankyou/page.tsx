@@ -33,7 +33,7 @@ import { JourneyScreen } from "./journey";
 const KEY = "lp_ma";
 /* goal: the answer to "How much are you planning to lose?" ("5-10 kg"),
    shown on the journey screen. */
-type Stored = { name?: string; fullName?: string; phone?: string; goal?: string; fired?: boolean };
+type Stored = { name?: string; fullName?: string; phone?: string; goal?: string; eid?: string; fired?: boolean };
 type View = "journey" | "offer" | "booked" | "later";
 
 const inr = (n: number) => `${RUPEE}${n.toLocaleString("en-IN")}`;
@@ -107,7 +107,8 @@ export default function MedicalAssessmentThankYou() {
     });
     // Suppressed by Meta while the domain is health-restricted. Kept so it
     // starts counting the moment a review lifts the restriction.
-    whenReady(() => typeof w.fbq === "function", () => { w.fbq?.("track", "Lead"); });
+    // Same event ID as the server copy of this Lead, so Meta counts it once.
+    whenReady(() => typeof w.fbq === "function", () => { w.fbq?.("track", "Lead", {}, stored?.eid ? { eventID: stored.eid } : {}); });
     whenReady(() => typeof w.gtag === "function", () => { w.gtag?.("event", "generate_lead", { currency: "INR" }); });
   }, []);
 

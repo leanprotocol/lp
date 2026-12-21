@@ -44,6 +44,7 @@ import {
 } from "./assessment-sections";
 import { DetailsModal, LeadPopup, PaidModal, type Lead } from "./lead-forms";
 import "./assessment.css";
+import { newLeadEventId } from "@/lib/meta-pixel";
 
 const LEAD_KEY = "lp_assessment_lead";
 const POP_KEY = "lp_assessment_pop_closed";
@@ -167,16 +168,19 @@ export function AssessmentPage() {
   const sendLead = useCallback(async (l: Lead, source: LeadSource): Promise<string | null> => {
     setSending(true);
     try {
+      // One ID for this lead, shared by the browser Lead and the server copy
+      // sent to Meta by /api/assessment/lead, so Meta counts it once.
+      const metaEventId = newLeadEventId();
       const res = await fetch("/api/assessment/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: l.name, phone: l.phone, source, ...attribution.current }),
+        body: JSON.stringify({ name: l.name, phone: l.phone, source, ...attribution.current, meta_event_id: metaEventId }),
       });
       const d = await res.json().catch(() => ({}));
       if (!res.ok || !d?.success) return d?.error || "Could not save your details. Please try again.";
       setLead(l);
       session.set(LEAD_KEY, JSON.stringify(l));
-      track((w) => w.fbq?.("track", "Lead"));
+      track((w) => w.fbq?.("track", "Lead", {}, { eventID: metaEventId }));
       track((w) => w.gtag?.("event", "generate_lead", { form: source }));
       return null;
     } catch {
