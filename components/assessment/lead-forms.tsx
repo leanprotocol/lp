@@ -10,7 +10,8 @@
 // The page (assessment-page.tsx) owns the state; these only draw it.
 
 import { useEffect, useId, useRef, useState } from "react";
-import { forms, priceLabel } from "@/content/assessment";
+import { forms, priceLabel, LEGAL } from "@/content/assessment";
+import { AgreeLine } from "./assessment-sections";
 import { CloseIcon, TickIcon, ArrowIcon } from "./assessment-icons";
 
 export type Lead = { name: string; phone: string };
@@ -34,9 +35,12 @@ function LeadFields({
   busy,
   initial,
   autoFocus,
+  agree,
   onSubmit,
 }: {
   tone: "dark" | "light";
+  /** The details step before payment also shows the Terms line. */
+  agree?: boolean;
   cta: React.ReactNode;
   busy: boolean;
   initial?: Lead | null;
@@ -134,11 +138,12 @@ function LeadFields({
       </button>
       <p className="ap-consent">
         {forms.consent}{" "}
-        <a href={forms.privacyHref} target="_blank" rel="noopener">
+        <a href={LEGAL.privacy} target="_blank" rel="noopener">
           {forms.privacyLabel}
         </a>
         .
       </p>
+      {agree && <AgreeLine className="ap-consent" />}
     </form>
   );
 }
@@ -178,6 +183,7 @@ export function LeadPopup({
             {forms.thanksCta}
             <ArrowIcon />
           </button>
+          <AgreeLine className="ap-consent" />
         </>
       ) : (
         <>
@@ -247,6 +253,7 @@ export function DetailsModal({
         busy={busy}
         initial={initial}
         autoFocus
+        agree
         onSubmit={onSubmit}
       />
     </Dialog>

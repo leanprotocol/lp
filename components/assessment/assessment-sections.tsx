@@ -17,10 +17,11 @@ import {
   finalCta,
   faqs,
   footer,
+  forms,
   priceLabel,
+  LEGAL,
   type Step,
 } from "@/content/assessment";
-import { SUPPORT_EMAIL } from "@/content/campaign";
 import { AssessmentFlow } from "./assessment-flow";
 import { ResultsRail } from "./results-rail";
 import {
@@ -58,6 +59,24 @@ function Brand() {
         LEAN <i>P</i>ROTOCOL
       </span>
     </>
+  );
+}
+
+/* Terms s1: the Terms and Refund Policy are shown before payment, so booking
+   accepts them. Opens in a new tab, so the page and any form stay as they are. */
+export function AgreeLine({ className = "" }: { className?: string }) {
+  return (
+    <p className={"ap-agree " + className}>
+      {forms.agreeLead}{" "}
+      <Link href={LEGAL.terms} target="_blank" rel="noopener">
+        Terms
+      </Link>{" "}
+      and{" "}
+      <Link href={LEGAL.refund} target="_blank" rel="noopener">
+        Refund Policy
+      </Link>
+      .
+    </p>
   );
 }
 
@@ -105,7 +124,10 @@ export function AssessmentHero({ onBook, busy }: BookProps) {
           <div>
             <BookButton onBook={onBook} busy={busy} className="ap-btn-sage ap-btn-lg" />
           </div>
-          <p className="ap-hero-disclaimer">{hero.disclaimer}</p>
+          <div className="ap-hero-disclaimer">
+            <p>{hero.disclaimer}</p>
+            <AgreeLine />
+          </div>
         </div>
 
         <div className="ap-hero-art">
@@ -327,16 +349,22 @@ export function BookSection({ onBook, busy }: BookProps) {
               <ShieldIcon stroke="#C9A84C" />
             </span>
             <span>
-              <b>{finalCta.guaranteeTitle}</b>
-              <small>{finalCta.guaranteeSub}</small>
+              <b>{finalCta.refundTitle}</b>
+              <small>
+                {finalCta.refundSub}{" "}
+                <Link href={LEGAL.refund} target="_blank" rel="noopener">
+                  {finalCta.refundLink}
+                </Link>
+              </small>
             </span>
           </div>
           <BookButton onBook={onBook} busy={busy} className="ap-btn-night ap-btn-lg" />
-          <Link href={finalCta.termsHref} target="_blank" rel="noopener" className="ap-btn ap-btn-outline">
+          <Link href={LEGAL.terms} target="_blank" rel="noopener" className="ap-btn ap-btn-outline">
             <DocIcon />
             {finalCta.termsLabel}
           </Link>
           <p className="ap-card-note">{finalCta.billing}</p>
+          <AgreeLine className="ap-card-note" />
         </div>
       </div>
     </section>
@@ -364,7 +392,17 @@ export function FaqSection() {
                   <PlusIcon stroke="#193231" />
                 </span>
               </summary>
-              <p>{f.a}</p>
+              <p>
+                {f.a}
+                {f.link && (
+                  <>
+                    {" "}
+                    <Link href={f.link.href} target="_blank" rel="noopener">
+                      {f.link.label}
+                    </Link>
+                  </>
+                )}
+              </p>
             </details>
           ))}
         </div>
@@ -388,11 +426,16 @@ export function AssessmentFooter() {
                 {l.label}
               </Link>
             ))}
-            <a href={"mailto:" + SUPPORT_EMAIL}>{SUPPORT_EMAIL}</a>
+            <a href={"mailto:" + LEGAL.email}>{LEGAL.email}</a>
+            <a href={LEGAL.phoneHref}>{LEGAL.phone}</a>
           </div>
         </div>
         <p>{footer.disclaimer}</p>
-        <p>{footer.company}</p>
+        <p>
+          {footer.company}
+          <br />
+          {footer.grievance}
+        </p>
       </div>
     </footer>
   );
