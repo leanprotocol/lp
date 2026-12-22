@@ -145,7 +145,7 @@ export const proof = [
 export const featuredStory = {
   image: "/before-after/atreyee-desktop.webp",
   imageMobile: "/before-after/atreyee-mobile.webp",
-  badge: "Lost 6 Kgs*",
+  badge: "Lost 20 Kgs*",
   quote:
     "I was about to buy a GLP-1 program that would cost me a bit less and thank god I did not. My wedding approached and I wanted to lose weight quickly. Thanks to their constant motivation and nudging I lost more than I thought I would.",
   name: "\u2014 Atreyee",
@@ -171,7 +171,7 @@ export const stories = [
   { type: "video" as const, src: "/before-after/ananya.mp4", name: "Ananya", result: "Transformation journey" },
   { type: "video" as const, src: "/before-after/aditya.mp4", name: "Aditya", result: "Transformation journey" },
   { type: "video" as const, src: "/before-after/roshni.mp4", name: "Roshni", result: "Transformation journey" },
-  { type: "video" as const, src: "/before-after/atreyee.mp4", name: "Atreyee, 28", result: "Lost 6 Kgs*" },
+  { type: "video" as const, src: "/before-after/atreyee.mp4", name: "Atreyee, 28", result: "Lost 20 Kgs*" },
   { type: "photo" as const, src: "/testimonials/shantam.webp", name: "Shantam, 29", result: "Transformation journey" },
 ];
 

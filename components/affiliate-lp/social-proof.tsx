@@ -119,7 +119,7 @@ export function SocialProof() {
             <div className="w-full md:w-[55%] flex flex-col">
               {/* Primary Stat Banner */}
               <div className="bg-lp-green text-white p-8 md:p-12 flex flex-col justify-center space-y-2">
-                <h3 className="font-serif text-3xl md:text-4xl leading-tight">Lost 6 Kgs</h3>
+                <h3 className="font-serif text-3xl md:text-4xl leading-tight">Lost 20 Kgs</h3>
               </div>
 
               {/* Detailed Testimonial Block */}

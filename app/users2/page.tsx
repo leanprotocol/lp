@@ -72,7 +72,7 @@ const QUESTIONS: Question[] = [
 const STORIES = [
   { name: "Shantam, 29", result: "Lost 15.5 kg in 6 months*", img: "/testimonials/shantam.webp",
     quote: "" },
-  { name: "Atreyee, 28", result: "Lost 6 kg*", img: "/before-after/atreyee-before-after.jpeg",
+  { name: "Atreyee, 28", result: "Lost 20 kg in 6 months*", img: "/before-after/atreyee-before-after.jpeg",
     quote: "My wedding approached and I lost more than I thought I would." },
   { name: "Rohit, 39", result: "Lost 9.1 kg in 15 weeks*", img: "/testimonials/rohit.webp",
     quote: "They fixed my protein before they touched anything else." },

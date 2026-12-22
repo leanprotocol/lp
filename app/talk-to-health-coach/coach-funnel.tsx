@@ -58,7 +58,7 @@ const TEAM = [
 const STORIES = [
   { name: "Pratima, 37", result: "Lost 7 kg in 2.5 months*", img: "/testimonials/pratima.webp",
     quote: "The first month I barely noticed. By the third my clothes did." },
-  { name: "Atreyee, 28", result: "Lost 6 kg*", img: "/before-after/atreyee-before-after.jpeg",
+  { name: "Atreyee, 28", result: "Lost 20 kg in 6 months*", img: "/before-after/atreyee-before-after.jpeg",
     quote: "My wedding approached and I lost more than I thought I would." },
   { name: "Neema, 46", result: "Lost 10.8 kg in 4 months*", img: "/testimonials/neema.webp",
     quote: "At 46 I thought it was too late. The plan proved me wrong." },
