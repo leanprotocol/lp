@@ -134,7 +134,7 @@
 .ap-step-no span { font-size: 12px; font-weight: 700; letter-spacing: 0.18em; color: var(--ap-sage); }
 .ap-step h3 { font-size: clamp(28px, 3vw, 38px); line-height: 1.12; font-weight: 800; letter-spacing: -0.03em; }
 .ap-step h3 em { color: var(--ap-gold); }
-.ap-step-body { font-size: 17px; line-height: 1.65; color: var(--ap-mist); }
+.ap-step .ap-ticks { gap: 14px; font-size: 17px; line-height: 1.5; }
 .ap-ticks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 16px; line-height: 1.5; }
 .ap-ticks li { display: flex; gap: 12px; align-items: flex-start; }
 .ap-ticks svg { flex: none; margin-top: 2px; }
@@ -356,7 +356,7 @@
   .ap-step-no b { font-size: 40px; }
   .ap-step-no span { font-size: 11px; letter-spacing: 0.16em; }
   .ap-step h3 { font-size: 26px; line-height: 1.15; }
-  .ap-step-body { font-size: 16px; line-height: 1.6; }
+  .ap-step .ap-ticks { gap: 12px; font-size: 16px; }
   .ap-ticks { font-size: 15px; }
 
   .ap-results { --ap-side: 20px; }

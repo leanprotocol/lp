@@ -119,7 +119,7 @@ export type Step = {
   eyebrow: string;
   titleA: string;
   titleAccent: string;
-  body: string;
+  /* Bullets only, beside the step's image. */
   points: Array<string | { lead: string; text: string }>;
   image: { src: string; alt: string };
   chip: string;
@@ -132,8 +132,7 @@ export const steps: Step[] = [
     eyebrow: "AT HOME \u00B7 60+ PARAMETERS",
     titleA: "Metabolic",
     titleAccent: "blood test",
-    body: "In supported locations, your sample is collected at home by our diagnostics partner, Redcliffe Labs, or a NABL-accredited lab at your pin code. The report usually reaches you and your care team within 24 hours.",
-    points: ["No clinic visit, no queue", "Detailed hormonal and metabolic markers", "Your results then split into three tracks, one for each expert"],
+    points: ["Sample collected at home by Redcliffe Labs or a NABL-accredited lab, in supported locations", "No clinic visit, no queue", "Detailed hormonal and metabolic markers", "Your results then split into three tracks, one for each expert"],
     image: { src: "/assessment/step-1-blood-test.webp", alt: "A phlebotomist collecting a blood sample from the patient on her sofa at home" },
     chip: "60+ parameters \u00B7 Report usually in 24 hours",
     chipAt: "bl",
@@ -143,8 +142,7 @@ export const steps: Step[] = [
     eyebrow: "HORMONAL & METABOLIC REPORT",
     titleA: "Doctor",
     titleAccent: "consultation",
-    body: "A DM Endocrinologist or MD Internal Medicine doctor assesses your hormonal and metabolic report with you, explains what each finding means and flags anything that needs attention.",
-    points: ["One-on-one report assessment by a specialist", "Whether medication is right for you, decided clinically", "Your questions answered in plain language"],
+    points: ["Each finding explained, and anything that needs attention flagged", "One-on-one report assessment by a specialist", "Whether medication is right for you, decided clinically", "Your questions answered in plain language"],
     image: { src: "/assessment/step-2-doctor-consultation.webp", alt: "The patient on a video consultation with her doctor at home, with her printed report beside the laptop" },
     chip: "DM Endocrinology \u00B7 MD Internal Medicine",
     chipAt: "tr",
@@ -154,8 +152,7 @@ export const steps: Step[] = [
     eyebrow: "MEDICAL HISTORY",
     titleA: "Health coach",
     titleAccent: "assessment",
-    body: "Your health coach goes through your medical history in detail: past and current conditions, medicines, family history and what you have already tried to lose weight.",
-    points: ["Your complete medical history in one place", "Regular follow-ups", "Programme guidance (a coach does not diagnose or prescribe)"],
+    points: ["Past and current conditions, medicines, family history and what you have tried before", "Your complete medical history in one place", "Regular follow-ups", "Programme guidance (a coach does not diagnose or prescribe)"],
     image: { src: "/assessment/step-3-health-coach.webp", alt: "A health coach taking notes on a video call with the patient" },
     chip: "Your health coach",
     chipAt: "tr",
@@ -165,8 +162,7 @@ export const steps: Step[] = [
     eyebrow: "LIFESTYLE ANALYSIS",
     titleA: "Dietitian",
     titleAccent: "consultation",
-    body: "Your dietitian studies how you actually live from day to day: what you eat and when, your work hours, activity and sleep, and the foods you like and dislike.",
-    points: ["Real eating habits, not a calorie guess", "Work, sleep and activity patterns", "Your food preferences and family meals"],
+    points: ["Your day-to-day routine, including when you eat", "Real eating habits, not a calorie guess", "Work, sleep and activity patterns", "Your food preferences and family meals"],
     image: { src: "/assessment/step-4-dietitian.webp", alt: "The patient showing her everyday thali to her dietitian on a video call" },
     chip: "Lifestyle analysis",
     chipAt: "tr",
@@ -176,8 +172,9 @@ export const steps: Step[] = [
     eyebrow: "ALL THREE, TOGETHER",
     titleA: "Root cause",
     titleAccent: "analysis",
-    body: "Your doctor, health coach and dietitian sit together with everything they have learned and agree on the factors most likely driving your weight gain. A blood panel cannot explain every cause, so your doctor may ask for more information or tests.",
-    points: ["Clinical, medical and lifestyle findings combined", "One shared view of your case, not three opinions", "Explained to you before any plan is made"],
+    points: [
+      "Agreement on the factors most likely driving your weight gain (a blood panel can't explain every cause, so your doctor may ask for more tests)",
+      "Clinical, medical and lifestyle findings combined", "One shared view of your case, not three opinions", "Explained to you before any plan is made"],
     image: { src: "/assessment/step-5-root-cause.webp", alt: "A doctor, health coach and dietitian reviewing the patient's case together while she joins by video" },
     chip: "Doctor \u00B7 Health coach \u00B7 Dietitian",
     chipAt: "tr",
@@ -187,8 +184,8 @@ export const steps: Step[] = [
     eyebrow: "YOUR PLAN",
     titleA: "6-month care",
     titleAccent: "roadmap",
-    body: "Your care team turns the root cause into a 6-month plan, and each expert owns their part of it.",
     points: [
+      "One plan for the next 6 months, built on your root cause",
       { lead: "Doctor", text: "prescribes supplements and medicines only where clinically appropriate. These are billed separately, and you choose your pharmacy." },
       { lead: "Health coach", text: "builds your protocol around your medical history and follows up with you regularly." },
       { lead: "Dietitian", text: "creates a personalised diet plan around your routine, likes and dislikes." },

@@ -224,7 +224,6 @@ function StepRow({ s, index }: { s: Step; index: number }) {
         <h3>
           {s.titleA} <em>{s.titleAccent}</em>
         </h3>
-        <p className="ap-step-body">{s.body}</p>
         <ul className="ap-ticks">
           {s.points.map((p) => (
             <li key={typeof p === "string" ? p : p.lead}>
