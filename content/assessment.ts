@@ -43,7 +43,6 @@ export const hero = {
   titleA: "Find the",
   titleAccent: "root cause",
   titleB: "before deciding on a plan.",
-  sub: "One 60+ parameter blood test at home. Three expert consultations. One root cause analysis. Then a 6-month care roadmap built around what your care team finds.",
   priceTitle: "One-time medical assessment",
   priceNote: "Medicines, if prescribed, billed separately",
   cta: "Book my assessment",

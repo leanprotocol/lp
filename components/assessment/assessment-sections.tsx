@@ -112,7 +112,6 @@ export function AssessmentHero({ onBook, busy }: BookProps) {
           <h1>
             {hero.titleA} <em>{hero.titleAccent}</em> {hero.titleB}
           </h1>
-          <p className="ap-hero-sub">{hero.sub}</p>
           <div className="ap-price-row">
             <span className="ap-price">{priceLabel}</span>
             <span className="ap-price-rule" aria-hidden="true" />
