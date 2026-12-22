@@ -2,7 +2,7 @@ export const runtime = 'nodejs';
 
 import { NextRequest, NextResponse, after } from 'next/server';
 import { readTouch, unpaidChannel } from '@/lib/lead-touch';
-import { metaContext, readLeadEventId, sendMetaLead } from '@/lib/meta-capi';
+import { metaContext, noteMissingLeadEventId, readLeadEventId, sendMetaLead } from '@/lib/meta-capi';
 
 const TELECRM_ENTERPRISE_ID = process.env.TELECRM_ENTERPRISE_ID;
 const TELECRM_API_TOKEN = process.env.TELECRM_API_TOKEN;
@@ -135,6 +135,8 @@ export async function POST(request: NextRequest) {
     if (metaEventId) {
       const ctx = metaContext(request);
       after(() => sendMetaLead(ctx, { eventId: metaEventId, phone10: phoneDigitsOnly, name: name.trim(), fbclid, pageUrl: page_url }));
+    } else {
+      noteMissingLeadEventId('users');
     }
 
     return NextResponse.json({ success: true });

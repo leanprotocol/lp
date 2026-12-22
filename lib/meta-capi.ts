@@ -23,8 +23,15 @@
 // events to Events Manager > Test events instead of counting them.
 //
 // Meta trouble never blocks a lead: everything here logs and returns false.
+//
+// Every attempt leaves one line in the Vercel logs, starting "[Meta CAPI]":
+// "Lead sent" with Meta's reply (events_received, fbtrace_id), "Lead
+// rejected" with Meta's error, "Lead not sent", "META_CAPI_TOKEN not set", or
+// "no event ID from the ... form" when a lead route had nothing to send.
+// To check the token without a real lead, an admin can send one test Lead to
+// Events Manager > Test events: /api/admin/meta-capi-test?code=TEST12345.
 
-import { createHash } from "crypto";
+import { createHash, randomUUID } from "crypto";
 import type { NextRequest } from "next/server";
 import { META_PIXEL_ID } from "@/lib/meta-pixel";
 
@@ -47,6 +54,36 @@ export function metaContext(request: NextRequest): MetaRequestContext {
     fbc: request.cookies.get("_fbc")?.value || undefined,
     referer: h.get("referer") || undefined,
   };
+}
+
+/** Logged by a lead route that saved a lead but got no event ID from the
+ *  form (a page loaded before 21 Dec 2026, or an old copy of the form). */
+export function noteMissingLeadEventId(form: string): void {
+  console.log(LOG, `no event ID from the ${form} form - server Lead not sent`);
+}
+
+type MetaReply = { events_received?: number; messages?: unknown[]; fbtrace_id?: string };
+
+/** One POST to the dataset's events endpoint. Throws only on network failure
+ *  or timeout; the caller catches. */
+async function postEvents(token: string, body: Record<string, unknown>): Promise<{ status: number; reply: MetaReply | null; text: string }> {
+  const res = await fetch(
+    `https://graph.facebook.com/${GRAPH_VERSION}/${META_PIXEL_ID}/events?access_token=${encodeURIComponent(token)}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(8000),
+    }
+  );
+  const text = await res.text().catch(() => "");
+  let reply: MetaReply | null = null;
+  try {
+    reply = JSON.parse(text) as MetaReply;
+  } catch {
+    /* not JSON */
+  }
+  return { status: res.status, reply, text };
 }
 
 /** The event ID the form sent, or null if it is missing or malformed. */
@@ -87,7 +124,10 @@ export async function sendMetaLead(
     console.log(LOG, "META_CAPI_TOKEN not set - server Lead not sent");
     return false;
   }
-  if (!/^[6-9]\d{9}$/.test(lead.phone10)) return false;
+  if (!/^[6-9]\d{9}$/.test(lead.phone10)) {
+    console.log(LOG, "no valid phone - server Lead not sent", { event_id: lead.eventId });
+    return false;
+  }
 
   const phone = `91${lead.phone10}`;
   const { fn, ln } = nameParts(lead.name || "");
@@ -123,22 +163,65 @@ export async function sendMetaLead(
   if (testCode) body.test_event_code = testCode;
 
   try {
-    const res = await fetch(
-      `https://graph.facebook.com/${GRAPH_VERSION}/${META_PIXEL_ID}/events?access_token=${encodeURIComponent(token)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-        signal: AbortSignal.timeout(8000),
-      }
-    );
-    if (!res.ok) {
-      console.error(LOG, "Lead rejected:", res.status, (await res.text().catch(() => "")).slice(0, 300));
+    const { status, reply, text } = await postEvents(token, body);
+    if (status < 200 || status >= 300) {
+      console.error(LOG, "Lead rejected:", status, text.slice(0, 300));
       return false;
     }
+    console.log(
+      LOG,
+      "Lead sent:",
+      JSON.stringify({
+        event_id: lead.eventId,
+        events_received: reply?.events_received ?? null,
+        messages: reply?.messages ?? [],
+        fbtrace_id: reply?.fbtrace_id ?? null,
+        test_event_code: testCode ? true : false,
+      })
+    );
     return true;
   } catch (e) {
     console.error(LOG, "Lead not sent:", e);
     return false;
+  }
+}
+
+/** One test Lead for Events Manager > Test events, for
+ *  /api/admin/meta-capi-test. Sent only with a test code, so it never counts
+ *  as a lead. The phone is made up; the browser and address are the admin's.
+ *  Returns Meta's reply so the admin can see it. */
+export async function sendMetaTestLead(
+  ctx: MetaRequestContext,
+  testCode: string
+): Promise<{ tokenSet: boolean; status?: number; reply?: unknown; error?: string }> {
+  const token = process.env.META_CAPI_TOKEN;
+  if (!token) return { tokenSet: false, error: "META_CAPI_TOKEN not set" };
+  const body: Record<string, unknown> = {
+    test_event_code: testCode,
+    data: [
+      {
+        event_name: "Lead",
+        event_time: Math.floor(Date.now() / 1000),
+        event_id: `test.${randomUUID()}`,
+        action_source: "website",
+        event_source_url: "https://forms.leanprotocol.in/",
+        user_data: {
+          ph: [sha256("919000000000")],
+          external_id: [sha256("lp-capi-test")],
+          country: [sha256("in")],
+          ...(ctx.ip ? { client_ip_address: ctx.ip } : {}),
+          ...(ctx.userAgent ? { client_user_agent: ctx.userAgent } : {}),
+          ...(ctx.fbp ? { fbp: ctx.fbp } : {}),
+        },
+      },
+    ],
+  };
+  try {
+    const { status, reply, text } = await postEvents(token, body);
+    console.log(LOG, "test Lead:", status, text.slice(0, 300));
+    return { tokenSet: true, status, reply: reply ?? text.slice(0, 500) };
+  } catch (e) {
+    console.error(LOG, "test Lead not sent:", e);
+    return { tokenSet: true, error: e instanceof Error ? e.message : String(e) };
   }
 }

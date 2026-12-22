@@ -12,7 +12,7 @@ export const runtime = "nodejs";
    source is "assessment-1699-popup" or "assessment-1699-book". */
 
 import { NextRequest, NextResponse, after } from "next/server";
-import { metaContext, readLeadEventId, sendMetaLead } from "@/lib/meta-capi";
+import { metaContext, noteMissingLeadEventId, readLeadEventId, sendMetaLead } from "@/lib/meta-capi";
 import { LEAD_SOURCES, LEAD_SOURCE_BOOK, type LeadSource } from "@/content/assessment";
 import { crmConfigured, pushLeadFields } from "@/lib/assessment-crm";
 import { readTouch, unpaidChannel } from "@/lib/lead-touch";
@@ -85,6 +85,8 @@ export async function POST(request: NextRequest) {
     if (metaEventId) {
       const ctx = metaContext(request);
       after(() => sendMetaLead(ctx, { eventId: metaEventId, phone10, name, fbclid, pageUrl: clip(body.page_url, 1000) }));
+    } else {
+      noteMissingLeadEventId("assessment");
     }
     return NextResponse.json({ success: true });
   } catch (error) {

@@ -17,7 +17,7 @@ export const runtime = "nodejs";
  */
 
 import { NextRequest, NextResponse, after } from "next/server";
-import { metaContext, readLeadEventId, sendMetaLead } from "@/lib/meta-capi";
+import { metaContext, noteMissingLeadEventId, readLeadEventId, sendMetaLead } from "@/lib/meta-capi";
 import { QUIZ_LEAD_SOURCE, QUIZ_PER_RUN } from "@/content/course-quiz";
 import { readTouch, unpaidChannel } from "@/lib/lead-touch";
 
@@ -107,6 +107,8 @@ export async function POST(request: NextRequest) {
     if (metaEventId) {
       const ctx = metaContext(request);
       after(() => sendMetaLead(ctx, { eventId: metaEventId, phone10: phone, name, fbclid: clip(b.fbclid), pageUrl: clip(b.page_url, 1000) }));
+    } else {
+      noteMissingLeadEventId("course quiz");
     }
 
     return NextResponse.json({ success: true, full });
