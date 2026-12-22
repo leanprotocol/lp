@@ -37,6 +37,7 @@ import {
   ExplainerVideo,
   FaqSection,
   PartnersSection,
+  ReviewsCta,
   ResultsSection,
   StepsSection,
   StickyBar,
@@ -307,9 +308,10 @@ export function AssessmentPage() {
         <ResultsSection />
         <PartnersSection />
         <BookSection onBook={book} busy={busy} />
-        {/* The care-plans strip, unchanged; the wrapper adds the space below it. */}
+        {/* The care-plans reviews, every card shown at once; then a booking button. */}
         <div className="ap-reviews">
-          <CareGoogleReviews tickerOnMobile />
+          <CareGoogleReviews list />
+          <ReviewsCta onBook={book} busy={busy} />
         </div>
         <FaqSection />
       </main>

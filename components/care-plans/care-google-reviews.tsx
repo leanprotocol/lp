@@ -5,12 +5,12 @@ import styles from "@/components/campaign/campaign.module.css";
 
 type Shot = (typeof googleReviews.shots)[number];
 
-function ReviewCard({ s, mobile, compact = false }: { s: Shot; mobile: boolean; compact?: boolean }) {
+function ReviewCard({ s, mobile, list = false }: { s: Shot; mobile: boolean; list?: boolean }) {
   return (
     <figure
       className={
         "m-0 flex-none overflow-hidden rounded-2xl bg-[#2D2E33] shadow-[0_10px_26px_rgba(25,50,49,0.12)] md:rounded-[20px] " +
-        (mobile ? "w-[84vw] max-w-[360px] snap-start" : compact ? "w-[300px] md:w-[400px]" : "w-[400px]")
+        (list ? "w-full max-w-[480px] md:w-[400px]" : mobile ? "w-[84vw] max-w-[360px] snap-start" : "w-[400px]")
       }
     >
       <img
@@ -29,10 +29,10 @@ function ReviewCard({ s, mobile, compact = false }: { s: Shot; mobile: boolean; 
 // Google rating plus real review screenshots, placed just above the FAQ.
 // One row: swipe on mobile, slow ticker on desktop (paused on hover,
 // still for reduced motion), the same pattern as the stories section.
-// tickerOnMobile (used by /assessment) runs the ticker on phones too, with
-// 300 px cards; with reduced motion that row can be scrolled instead.
-// /care-plans leaves it off, so its phones keep the swipe row.
-export function CareGoogleReviews({ tickerOnMobile = false }: { tickerOnMobile?: boolean } = {}) {
+// list (used by /assessment) shows every card at once instead, with no
+// movement: one after another on phones, side by side and wrapping (three to
+// a row on wide screens) from tablets up. /care-plans leaves it off.
+export function CareGoogleReviews({ list = false }: { list?: boolean } = {}) {
   const r = googleReviews;
   return (
     <section
@@ -76,34 +76,37 @@ export function CareGoogleReviews({ tickerOnMobile = false }: { tickerOnMobile?:
         </a>
       </div>
 
-      {/* Mobile: manual snap swipe */}
-      {!tickerOnMobile && (
-        <div
-          className={
-            "mt-6 flex snap-x snap-mandatory items-stretch gap-3.5 overflow-x-auto px-4 md:hidden " + styles.noScrollbar
-          }
-        >
+      {list ? (
+        /* Every card at once: stacked on phones, wrapping rows from tablets up */
+        <div className="mx-auto mt-6 flex max-w-[1360px] flex-col items-center gap-3.5 px-4 md:mt-9 md:flex-row md:flex-wrap md:items-start md:justify-center md:gap-5 md:px-7">
           {r.shots.map((s) => (
-            <ReviewCard key={s.src} s={s} mobile />
+            <ReviewCard key={s.src} s={s} mobile={false} list />
           ))}
         </div>
-      )}
+      ) : (
+        <>
+          {/* Mobile: manual snap swipe */}
+          <div
+            className={
+              "mt-6 flex snap-x snap-mandatory items-stretch gap-3.5 overflow-x-auto px-4 md:hidden " + styles.noScrollbar
+            }
+          >
+            {r.shots.map((s) => (
+              <ReviewCard key={s.src} s={s} mobile />
+            ))}
+          </div>
 
-      {/* Desktop (and phones with tickerOnMobile): one-line ticker, paused on hover */}
-      <div className={tickerOnMobile ? "motion-reduce:overflow-x-auto " + styles.noScrollbar : undefined}>
-        <div
-          className={
-            (tickerOnMobile ? "mt-6 flex gap-3.5 md:mt-9 md:gap-5" : "mt-9 hidden gap-5 md:flex") +
-            " w-max items-stretch " +
-            styles.ticker
-          }
-          style={{ "--ticker-dur": "50s" } as React.CSSProperties}
-        >
-          {[...r.shots, ...r.shots].map((s, i) => (
-            <ReviewCard key={s.src + i} s={s} mobile={false} compact={tickerOnMobile} />
-          ))}
-        </div>
-      </div>
+          {/* Desktop: one-line ticker, paused on hover */}
+          <div
+            className={"mt-9 hidden w-max items-stretch gap-5 md:flex " + styles.ticker}
+            style={{ "--ticker-dur": "50s" } as React.CSSProperties}
+          >
+            {[...r.shots, ...r.shots].map((s, i) => (
+              <ReviewCard key={s.src + i} s={s} mobile={false} />
+            ))}
+          </div>
+        </>
+      )}
 
       <p className="mx-auto mt-4 max-w-[900px] px-4 text-center text-[11.5px] leading-relaxed text-[rgba(28,43,34,0.55)] md:mt-5 md:text-[13px]">
         {r.note}

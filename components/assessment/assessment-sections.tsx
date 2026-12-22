@@ -106,27 +106,14 @@ export function AssessmentHeader({ onBook, busy }: BookProps) {
 export function AssessmentHero({ onBook, busy }: BookProps) {
   return (
     <section id="top" className="ap-hero">
+      {/* Three parts: heading, image, booking. Laptops: heading over booking
+          on the left, image on the right. Narrower: heading, image, booking. */}
       <div className="ap-wrap ap-hero-in">
-        <div className="ap-hero-copy">
+        <div className="ap-hero-top">
           <div className="ap-pill">{hero.pill}</div>
           <h1>
             {hero.titleA} <em>{hero.titleAccent}</em> {hero.titleB}
           </h1>
-          <div className="ap-price-row">
-            <span className="ap-price">{priceLabel}</span>
-            <span className="ap-price-rule" aria-hidden="true" />
-            <span className="ap-price-note">
-              <b>{hero.priceTitle}</b>
-              <span>{hero.priceNote}</span>
-            </span>
-          </div>
-          <div>
-            <BookButton onBook={onBook} busy={busy} className="ap-btn-sage ap-btn-lg" />
-          </div>
-          <div className="ap-hero-disclaimer">
-            <p>{hero.disclaimer}</p>
-            <AgreeLine />
-          </div>
         </div>
 
         <div className="ap-hero-art">
@@ -155,6 +142,24 @@ export function AssessmentHero({ onBook, busy }: BookProps) {
               <b>{hero.chipB.title}</b>
               <small>{hero.chipB.sub}</small>
             </span>
+          </div>
+        </div>
+
+        <div className="ap-hero-buy">
+          <div className="ap-price-row">
+            <span className="ap-price">{priceLabel}</span>
+            <span className="ap-price-rule" aria-hidden="true" />
+            <span className="ap-price-note">
+              <b>{hero.priceTitle}</b>
+              <span>{hero.priceNote}</span>
+            </span>
+          </div>
+          <div>
+            <BookButton onBook={onBook} busy={busy} className="ap-btn-sage ap-btn-lg" />
+          </div>
+          <div className="ap-hero-disclaimer">
+            <p>{hero.disclaimer}</p>
+            <AgreeLine />
           </div>
         </div>
       </div>
@@ -349,6 +354,16 @@ export function BookSection({ onBook, busy }: BookProps) {
         </div>
       </div>
     </section>
+  );
+}
+
+/* ---------------- After the Google reviews ---------------- */
+export function ReviewsCta({ onBook, busy }: BookProps) {
+  return (
+    <div className="ap-wrap ap-reviews-cta">
+      <BookButton onBook={onBook} busy={busy} className="ap-btn-night ap-btn-lg" />
+      <AgreeLine />
+    </div>
   );
 }
 
