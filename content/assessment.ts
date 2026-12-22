@@ -257,6 +257,14 @@ export const finalCta = {
 /* ---- FAQ ---- */
 export type Faq = { q: string; a: string; link?: { label: string; href: string } };
 
+/* Google reviews: the five from content/care-plans.ts plus these, on this
+   page only. Screenshots cropped like the others, 760 px wide. */
+export const moreGoogleReviews = [
+  { src: "/care-plans/review-paddhati-jha.webp", w: 760, h: 314, alt: "5-star Google review by Paddhati Jha: The biggest change for me was my cravings reduced. Earlier I used to snack all the time. Now it's much more under control." },
+  { src: "/care-plans/review-kanishka-yadav.webp", w: 760, h: 364, alt: "5-star Google review by Kanishka Yadav: Great company! Well structured plan to help me get in good shape. Professional and knowledgeable staff. Would recommend to everyone who wishes to lose some weight." },
+  { src: "/care-plans/review-visakha-goswami.webp", w: 760, h: 317, alt: "5-star Google review by Visakha Goswami: Plans are practical, not like those fancy diets with hard-to-find foods. Just regular ghar ka khana with some changes." },
+];
+
 export const faqs = {
   eyebrow: "FAQS",
   titleA: "Questions,",

@@ -31,8 +31,9 @@ function ReviewCard({ s, mobile, list = false }: { s: Shot; mobile: boolean; lis
 // still for reduced motion), the same pattern as the stories section.
 // list (used by /assessment) shows every card at once instead, with no
 // movement: one after another on phones, side by side and wrapping (three to
-// a row on wide screens) from tablets up. /care-plans leaves it off.
-export function CareGoogleReviews({ list = false }: { list?: boolean } = {}) {
+// a row on wide screens) from tablets up, followed by any extra cards that
+// page passes. /care-plans uses neither.
+export function CareGoogleReviews({ list = false, extra = [] }: { list?: boolean; extra?: Shot[] } = {}) {
   const r = googleReviews;
   return (
     <section
@@ -79,7 +80,7 @@ export function CareGoogleReviews({ list = false }: { list?: boolean } = {}) {
       {list ? (
         /* Every card at once: stacked on phones, wrapping rows from tablets up */
         <div className="mx-auto mt-6 flex max-w-[1360px] flex-col items-center gap-3.5 px-4 md:mt-9 md:flex-row md:flex-wrap md:items-start md:justify-center md:gap-5 md:px-7">
-          {r.shots.map((s) => (
+          {[...r.shots, ...extra].map((s) => (
             <ReviewCard key={s.src} s={s} mobile={false} list />
           ))}
         </div>

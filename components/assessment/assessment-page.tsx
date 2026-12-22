@@ -25,6 +25,7 @@ import {
   ASSESSMENT_PLAN_LABEL,
   LEAD_SOURCE_BOOK,
   LEAD_SOURCE_POPUP,
+  moreGoogleReviews,
   POPUP_DELAY_MS,
   type LeadSource,
 } from "@/content/assessment";
@@ -310,7 +311,7 @@ export function AssessmentPage() {
         <BookSection onBook={book} busy={busy} />
         {/* The care-plans reviews, every card shown at once; then a booking button. */}
         <div className="ap-reviews">
-          <CareGoogleReviews list />
+          <CareGoogleReviews list extra={moreGoogleReviews} />
           <ReviewsCta onBook={book} busy={busy} />
         </div>
         <FaqSection />
