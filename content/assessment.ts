@@ -78,38 +78,26 @@ export const stepsIntro = {
   titleAccent: "One root cause.",
 };
 
-/* Flowchart on phones (components/assessment/assessment-flow-phone.tsx):
-   short labels under the icons, and the caption card under the chart. The
-   caption follows the five stages as the light travels; a tapped step shows
-   its own caption. Wording follows the step rows below. */
+/* Flowchart on phones (components/assessment/assessment-flow-phone.tsx),
+   read top to bottom: the blood test, three things we study, the three
+   experts who go through them with you, root cause analysis, then the
+   roadmap. */
 export const flowPhone = {
-  hint: "Tap any step to trace its path.",
+  kicker: "Your journey",
   labels: {
-    test: "Home blood test",
-    panel: "Hormone report",
+    test: "At-home blood test",
+    panel: "Hormonal & metabolic report",
     history: "Medical history",
     life: "Lifestyle analysis",
-    doctor: "Doctor",
+    doctor: "Doctor consultation",
     coach: "Health coach",
-    diet: "Dietitian",
+    diet: "Dietitian consultation",
     root: "Root cause analysis",
-    plan: "6-month roadmap",
+    plan: "6-month care roadmap",
   },
-  stages: [
-    { title: "At-Home Metabolic Blood Test", text: "A 60+ parameter blood test, with your sample collected at home in supported locations." },
-    { title: "Three things we study", text: "Your hormonal and metabolic report, your medical history and your lifestyle." },
-    { title: "Three experts, one team", text: "Your doctor, health coach and dietitian each go through one part with you." },
-    { title: "Root Cause Analysis", text: "All three findings come together to show the factors most likely driving your weight." },
-    { title: "6 Months Care Roadmap", text: "Your care team turns the root cause into a plan for the next 6 months, and each expert owns their part of it." },
-  ],
-  steps: {
-    panel: { title: "Hormonal and Metabolic Report", text: "How your hormones and metabolism affect your weight. Your doctor takes you through it." },
-    history: { title: "Medical History", text: "Your past conditions, medicines and family history. Your health coach takes you through it." },
-    life: { title: "Lifestyle Analysis", text: "How you eat, sleep and move each day. Your dietitian takes you through it." },
-    doctor: { title: "Doctor Consultation", text: "A specialist doctor goes through your hormonal and metabolic report with you." },
-    coach: { title: "Health Coach", text: "A health coach goes over your medical history with you." },
-    diet: { title: "Dietitian Consultation", text: "A dietitian looks at your daily habits with you." },
-  },
+  /* For screen readers, in place of the drawing. */
+  summary:
+    "How the Lean Protocol works, top to bottom: an at-home metabolic blood test; then your hormonal and metabolic report with a doctor, your medical history with a health coach, and your lifestyle analysis with a dietitian; all three meet in a root cause analysis, which leads to your 6-month care roadmap.",
   labNote: "Your blood test is done by our renowned partner, Redcliffe Labs, or by the best diagnostic lab at your pin code.",
 };
 
