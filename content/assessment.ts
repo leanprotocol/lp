@@ -202,7 +202,7 @@ export const partners = {
   /* Logos only; the name is the logo's alt text. */
   list: [
     { name: "Redcliffe Labs", logo: "/lp-assets/logo-redcliffe.png", w: 256, h: 102 },
-    { name: "MrMed", logo: "/lp-assets/logo-mrmed-text.png", w: 211, h: 59 },
+    { name: "MrMed", logo: "/lp-assets/logo-mrmed-icon.png", w: 166, h: 135 },
     { name: "Cult", logo: "/lp-assets/logo-cult.png", w: 614, h: 270 },
   ],
 };
