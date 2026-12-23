@@ -52,7 +52,6 @@
 .ap-btn-night { background: var(--ap-night); color: var(--ap-paper); }
 .ap-btn-night:hover { background: #22433f; }
 .ap-btn-lg { min-height: 56px; padding: 0 30px; font-size: 16px; }
-.ap-btn-outline { background: transparent; border: 1.5px solid var(--ap-night); color: var(--ap-night); min-height: 48px; font-size: 15px; }
 
 /* ---- Header ---- */
 .ap-header { position: sticky; top: 0; z-index: 40; background: var(--ap-deep); border-bottom: 1px solid rgba(201, 168, 76, 0.18); }
@@ -89,7 +88,7 @@
 .ap-price-note b { font-weight: 700; color: var(--ap-paper); }
 .ap-hero-disclaimer { display: flex; flex-direction: column; gap: 4px; font-size: 13px; line-height: 1.5; color: var(--ap-dim); }
 .ap-agree a { text-decoration: underline !important; text-underline-offset: 2px; }
-.ap-guarantee small a, .ap-faq details p a { text-decoration: underline !important; text-underline-offset: 2px; color: #2D5A4E; font-weight: 600; }
+.ap-faq details p a { text-decoration: underline !important; text-underline-offset: 2px; color: #2D5A4E; font-weight: 600; }
 .ap-hero-art { width: 100%; max-width: 720px; min-width: 0; justify-self: center; position: relative; display: flex; justify-content: center; }
 
 /* Hero explainer (hero-video.tsx): 16:9 from 821 px up, the 9:16 reel on
@@ -123,12 +122,6 @@
 .ap-hv-bar { flex: 1; height: 3px; border-radius: 3px; background: rgba(249, 247, 242, 0.22); overflow: hidden; }
 .ap-hv-bar i { display: block; height: 100%; width: 0; background: var(--ap-gold); }
 .ap-hv.is-on .ap-hv-play { z-index: 0; }
-
-/* ---- Trust strip ---- */
-.ap-trust { background: #152A29; border-top: 1px solid rgba(201, 168, 76, 0.3); color: var(--ap-paper); }
-.ap-trust-in { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px 32px; padding-top: 24px; padding-bottom: 24px; }
-.ap-trust-item { display: flex; gap: 12px; align-items: center; font-size: 15px; font-weight: 600; }
-.ap-trust-item svg { flex: none; }
 
 .ap-head-c { text-align: center; display: flex; flex-direction: column; gap: 14px; align-items: center; }
 
@@ -212,13 +205,7 @@
 .ap-card-label { font-size: 14px; font-weight: 700; }
 .ap-card .ap-ticks { gap: 9px; font-size: 14px; line-height: 1.45; }
 .ap-card .ap-ticks li { gap: 10px; }
-.ap-guarantee { display: flex; align-items: center; gap: 12px; margin-top: 4px; padding: 12px 14px; border-radius: 14px; background: #EEF3E4; border: 1px solid var(--ap-sage); }
-.ap-guarantee > span:first-child { flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--ap-night); display: flex; align-items: center; justify-content: center; }
-.ap-guarantee > span:last-child { display: flex; flex-direction: column; gap: 1px; }
-.ap-guarantee b { font-size: 15px; font-weight: 800; color: var(--ap-night); }
-.ap-guarantee small { font-size: 13px; color: var(--ap-muted); }
 .ap-card .ap-btn-lg { width: 100%; margin-top: 6px; }
-.ap-card .ap-btn-outline { width: 100%; gap: 8px; }
 .ap-card-note { margin-top: 2px !important; font-size: 13px; line-height: 1.5; color: var(--ap-muted); text-align: center; }
 .ap-card .ap-agree { margin-top: -6px !important; }
 
@@ -343,10 +330,6 @@
   .ap-hero-art { max-width: none; margin-top: 4px; }
   .ap-hv-wide { display: none; }
   .ap-hv-tall { display: block; }
-
-  .ap-trust-in { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; padding-top: 20px; padding-bottom: 20px; }
-  .ap-trust-item { align-items: flex-start; gap: 10px; font-size: 13.5px; line-height: 1.35; }
-  .ap-trust-item svg { width: 18px; height: 18px; margin-top: 1px; }
 
   .ap-steps-in { gap: 36px; padding-top: 48px; padding-bottom: 48px; }
   .ap-steps .ap-eyebrow { font-size: 11px; }

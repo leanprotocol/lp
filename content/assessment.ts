@@ -61,13 +61,6 @@ export const heroVideo = {
   tall: { src: "/assessment/explainer-reel.mp4", poster: "/assessment/explainer-reel-poster.webp", w: 720, h: 1280 },
 };
 
-export const trust = [
-  { icon: "clock", label: "Report usually within 24 hours" },
-  { icon: "doctor", label: "DM Endocrinology & MD Internal Medicine doctors" },
-  { icon: "lab", label: "Redcliffe Labs or NABL-accredited labs" },
-  { icon: "home", label: "Home sample collection in supported locations" },
-] as const;
-
 /* ---- Steps ---- */
 export const stepsIntro = {
   eyebrow: "THE ASSESSMENT, STEP BY STEP",
@@ -116,7 +109,7 @@ export const steps: Step[] = [
     eyebrow: "AT HOME \u00B7 60+ PARAMETERS",
     titleA: "Metabolic",
     titleAccent: "blood test",
-    points: ["Sample collected at home by Redcliffe Labs or a NABL-accredited lab, in supported locations", "No clinic visit, no queue", "Detailed hormonal and metabolic markers", "Your results then split into three tracks, one for each expert"],
+    points: ["60+ parameter blood test", "Sample collected at home by the closest NABL-accredited lab", "Your report is shared with you and your care team in under 24 hours"],
     image: { src: "/assessment/step-1-blood-test.webp", alt: "A phlebotomist collecting a blood sample from the patient on her sofa at home" },
     chip: "60+ parameters \u00B7 Report usually in 24 hours",
     chipAt: "bl",
@@ -126,7 +119,7 @@ export const steps: Step[] = [
     eyebrow: "HORMONAL & METABOLIC REPORT",
     titleA: "Doctor",
     titleAccent: "consultation",
-    points: ["Each finding explained, and anything that needs attention flagged", "One-on-one report assessment by a specialist", "Whether medication is right for you, decided clinically", "Your questions answered in plain language"],
+    points: ["The right treatment, suggested by your doctor based on your reports", "Assessment done only by MD Internal Medicine doctors and DM Endocrinologists"],
     image: { src: "/assessment/step-2-doctor-consultation.webp", alt: "The patient on a video consultation with her doctor at home, with her printed report beside the laptop" },
     chip: "DM Endocrinology \u00B7 MD Internal Medicine",
     chipAt: "tr",
@@ -134,9 +127,9 @@ export const steps: Step[] = [
   {
     no: "03",
     eyebrow: "MEDICAL HISTORY",
-    titleA: "Health coach",
-    titleAccent: "assessment",
-    points: ["Past and current conditions, medicines, family history and what you have tried before", "Your complete medical history in one place", "Regular follow-ups", "Programme guidance (a coach does not diagnose or prescribe)"],
+    titleA: "Health",
+    titleAccent: "coach",
+    points: ["A thorough assessment based on you and your family history", "Regular follow-ups", "A structured routine developed as per your schedule and work life"],
     image: { src: "/assessment/step-3-health-coach.webp", alt: "A health coach taking notes on a video call with the patient" },
     chip: "Your health coach",
     chipAt: "tr",
@@ -146,7 +139,7 @@ export const steps: Step[] = [
     eyebrow: "LIFESTYLE ANALYSIS",
     titleA: "Dietitian",
     titleAccent: "consultation",
-    points: ["Your day-to-day routine, including when you eat", "Real eating habits, not a calorie guess", "Work, sleep and activity patterns", "Your food preferences and family meals"],
+    points: ["Diet based on you and your family's routine", "Thorough analysis of work, sleep and other activity patterns", "Diet that supports your weight management journey"],
     image: { src: "/assessment/step-4-dietitian.webp", alt: "The patient showing her everyday thali to her dietitian on a video call" },
     chip: "Lifestyle analysis",
     chipAt: "tr",
@@ -156,9 +149,7 @@ export const steps: Step[] = [
     eyebrow: "ALL THREE, TOGETHER",
     titleA: "Root cause",
     titleAccent: "analysis",
-    points: [
-      "Agreement on the factors most likely driving your weight gain (a blood panel can't explain every cause, so your doctor may ask for more tests)",
-      "Clinical, medical and lifestyle findings combined", "One shared view of your case, not three opinions", "Explained to you before any plan is made"],
+    points: ["Thorough assessment by all three experts", "Assessed by three obesity experts"],
     image: { src: "/assessment/step-5-root-cause.webp", alt: "A doctor, health coach and dietitian reviewing the patient's case together while she joins by video" },
     chip: "Doctor \u00B7 Health coach \u00B7 Dietitian",
     chipAt: "tr",
@@ -168,12 +159,7 @@ export const steps: Step[] = [
     eyebrow: "YOUR PLAN",
     titleA: "6-month care",
     titleAccent: "roadmap",
-    points: [
-      "One plan for the next 6 months, built on your root cause",
-      { lead: "Doctor", text: "prescribes supplements and medicines only where clinically appropriate. These are billed separately, and you choose your pharmacy." },
-      { lead: "Health coach", text: "builds your protocol around your medical history and follows up with you regularly." },
-      { lead: "Dietitian", text: "creates a personalised diet plan around your routine, likes and dislikes." },
-    ],
+    points: ["A structured roadmap built on your root cause", "A plan that is scientifically and clinically backed, to give you the best chance of good results"],
     image: { src: "/assessment/step-6-care-roadmap.webp", alt: "The patient in her kitchen reading her month-by-month care plan on a tablet" },
     chip: "Your 6-month roadmap",
     chipAt: "tl",
@@ -181,7 +167,8 @@ export const steps: Step[] = [
 ];
 
 /* ---- Testimonials: everyone on the site's results sections (home page
-   and campaign page), in the home page order. Results as published there;
+   and campaign page), in the home page order. Results as published there
+   (Roshni's from the /start page; Atreyee's updated to 22 kg on this page);
    "Transformation journey" where the site gives no figure. Photos and videos
    both fill a 4:5 card. ---- */
 export type Person = { name: string; result: string; video?: string; poster?: string; image?: string };
@@ -198,12 +185,11 @@ export const results = {
     { name: "Rohit, 39", result: "Lost 9.1 kg in 15 weeks*", image: "/testimonials/rohit.webp" },
     { name: "Ananya, 20", result: "Lost 14 kg in 7 months*", video: "/before-after/ananya.mp4", poster: "/before-after/ananya-poster.jpg" },
     { name: "Neema, 46", result: "Lost 10.8 kg in 4 months*", image: "/testimonials/neema.webp" },
-    { name: "Atreyee, 28", result: "Lost 20 kg in 6 months*", video: "/before-after/atreyee.mp4", poster: "/before-after/atreyee-poster.jpg" },
+    { name: "Atreyee, 28", result: "Lost 22 kg in 6 months*", video: "/before-after/atreyee.mp4", poster: "/before-after/atreyee-poster.jpg" },
     { name: "Shantam, 29", result: "Lost 15.5 kg in 6 months*", image: "/testimonials/shantam.webp" },
-    { name: "Kanti, 44", result: "Transformation journey", image: "/testimonials/kanti.webp" },
     { name: "Uday", result: "Transformation journey", video: "/before-after/uday.mp4", poster: "/before-after/uday-poster.jpg" },
     { name: "Aditya", result: "Transformation journey", video: "/before-after/aditya.mp4", poster: "/before-after/aditya-poster.jpg" },
-    { name: "Roshni", result: "Transformation journey", video: "/before-after/roshni.mp4", poster: "/before-after/roshni-poster.jpg" },
+    { name: "Roshni, 23", result: "Lost 15 kg in 6 months*", video: "/before-after/roshni.mp4", poster: "/before-after/roshni-poster.jpg" },
   ] as Person[],
 };
 
@@ -227,8 +213,8 @@ export const finalCta = {
   sub: "Here is what happens after you book.",
   after: [
     "Our care team calls you to confirm your details and book a home collection slot.",
-    "Your sample is collected at home in supported locations, and your report is usually ready within 24 hours.",
-    "You meet your doctor, health coach and dietitian, and receive your 6-month care roadmap.",
+    "Your sample is collected at home, and your report is ready within 24 hours.",
+    "Your detailed report is generated within 72 hours.",
   ],
   cardEyebrow: "MEDICAL ASSESSMENT PLAN",
   oneTime: "one-time",
@@ -241,13 +227,6 @@ export const finalCta = {
     "Dietitian consultation on your lifestyle",
     "Root cause analysis and 6-month care roadmap",
   ],
-  /* Refund Policy s1: a full refund before any part is provided, booked or
-     ordered. (The 10% Results Promise is for the first six-month care plan
-     only and excludes assessments, so it is not offered here.) */
-  refundTitle: "Full refund if you cancel early",
-  refundSub: "Before your test is booked or any part is provided.",
-  refundLink: "Refund policy",
-  termsLabel: "Terms & conditions",
   billing: "Medicines and supplements, if prescribed, are billed separately.",
 };
 

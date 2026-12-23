@@ -8,7 +8,6 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   hero,
-  trust,
   stepsIntro,
   steps,
   results,
@@ -27,13 +26,7 @@ import { ResultsRail } from "./results-rail";
 import {
   ArrowIcon,
   CheckIcon,
-  ClockIcon,
-  DocIcon,
-  DoctorIcon,
-  HomeIcon,
-  LabIcon,
   PlusIcon,
-  ShieldIcon,
 } from "./assessment-icons";
 
 type BookProps = { onBook: () => void; busy?: boolean };
@@ -136,27 +129,6 @@ export function AssessmentHero({ onBook, busy }: BookProps) {
             <AgreeLine />
           </div>
         </div>
-      </div>
-    </section>
-  );
-}
-
-/* ---------------- Trust strip ---------------- */
-const TRUST_ICONS = { clock: ClockIcon, doctor: DoctorIcon, lab: LabIcon, home: HomeIcon } as const;
-
-export function TrustStrip() {
-  return (
-    <section className="ap-trust" aria-label="Why people book the assessment">
-      <div className="ap-wrap ap-trust-in">
-        {trust.map((t) => {
-          const Icon = TRUST_ICONS[t.icon];
-          return (
-            <div key={t.label} className="ap-trust-item">
-              <Icon size={22} stroke="#C9A84C" />
-              <span>{t.label}</span>
-            </div>
-          );
-        })}
       </div>
     </section>
   );
@@ -280,25 +252,7 @@ export function BookSection({ onBook, busy }: BookProps) {
               </li>
             ))}
           </ul>
-          <div className="ap-guarantee">
-            <span>
-              <ShieldIcon stroke="#C9A84C" />
-            </span>
-            <span>
-              <b>{finalCta.refundTitle}</b>
-              <small>
-                {finalCta.refundSub}{" "}
-                <Link href={LEGAL.refund} target="_blank" rel="noopener">
-                  {finalCta.refundLink}
-                </Link>
-              </small>
-            </span>
-          </div>
           <BookButton onBook={onBook} busy={busy} className="ap-btn-night ap-btn-lg" />
-          <Link href={LEGAL.terms} target="_blank" rel="noopener" className="ap-btn ap-btn-outline">
-            <DocIcon />
-            {finalCta.termsLabel}
-          </Link>
           <p className="ap-card-note">{finalCta.billing}</p>
           <AgreeLine className="ap-card-note" />
         </div>

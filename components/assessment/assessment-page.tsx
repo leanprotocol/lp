@@ -41,7 +41,6 @@ import {
   ResultsSection,
   StepsSection,
   StickyBar,
-  TrustStrip,
 } from "./assessment-sections";
 import { DetailsModal, LeadPopup, PaidModal, type Lead } from "./lead-forms";
 import "./assessment.css";
@@ -302,7 +301,6 @@ export function AssessmentPage() {
       <AssessmentHeader onBook={book} busy={busy} />
       <main>
         <AssessmentHero onBook={book} busy={busy} />
-        <TrustStrip />
         <StepsSection />
         <ResultsSection />
         <PartnersSection />
