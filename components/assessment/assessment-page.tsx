@@ -35,7 +35,6 @@ import {
   AssessmentHeader,
   AssessmentHero,
   BookSection,
-  ExplainerVideo,
   FaqSection,
   PartnersSection,
   ReviewsCta,
@@ -304,7 +303,6 @@ export function AssessmentPage() {
       <main>
         <AssessmentHero onBook={book} busy={busy} />
         <TrustStrip />
-        <ExplainerVideo />
         <StepsSection />
         <ResultsSection />
         <PartnersSection />

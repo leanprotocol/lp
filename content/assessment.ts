@@ -47,9 +47,18 @@ export const hero = {
   priceNote: "Medicines, if prescribed, billed separately",
   cta: "Book my assessment",
   disclaimer: "Medicines only if your doctor finds them clinically appropriate, and billed separately. Results vary.",
-  image: { src: "/assessment/hero-care-team.webp", w: 1122, h: 1402, alt: "Lean Protocol doctor and dietitian" },
-  chipA: { title: "Report usually in 24 hours", sub: "60+ parameter blood test" },
-  chipB: { title: "One care team", sub: "Doctor \u00B7 Health coach \u00B7 Dietitian" },
+};
+
+/* Hero explainer, in place of the photo: the 16:9 video beside the headline
+   from 821 px up, and a 9:16 reel (recomposed from the same video) on phones.
+   Both stop at 40 s, before the end card, on a background matched to the
+   hero's green. */
+export const heroVideo = {
+  label: "See how it works",
+  sub: "40-second explainer",
+  ariaLabel: "Explainer video: how the Lean Protocol medical assessment works",
+  wide: { src: "/assessment/explainer-wide.mp4", poster: "/assessment/explainer-wide-poster.webp", w: 1280, h: 720 },
+  tall: { src: "/assessment/explainer-reel.mp4", poster: "/assessment/explainer-reel-poster.webp", w: 720, h: 1280 },
 };
 
 export const trust = [
@@ -58,18 +67,6 @@ export const trust = [
   { icon: "lab", label: "Redcliffe Labs or NABL-accredited labs" },
   { icon: "home", label: "Home sample collection in supported locations" },
 ] as const;
-
-/* ---- Explainer video (same file and poster as the home page) ---- */
-export const video = {
-  eyebrow: "45-SECOND EXPLAINER",
-  titleA: "A quick video on",
-  titleAccent: "how we work.",
-  sub: "From one blood test to your 6-month care roadmap.",
-  src: "/lp-assets/how-we-work.mp4",
-  poster: "/lp-assets/how-we-work-poster.webp",
-  label: "Explainer video: how the Lean Protocol medical assessment works",
-  fallback: "Your browser cannot play this video.",
-};
 
 /* ---- Steps ---- */
 export const stepsIntro = {

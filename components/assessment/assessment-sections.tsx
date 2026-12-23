@@ -9,7 +9,6 @@ import Link from "next/link";
 import {
   hero,
   trust,
-  video,
   stepsIntro,
   steps,
   results,
@@ -23,6 +22,7 @@ import {
   type Step,
 } from "@/content/assessment";
 import { AssessmentFlow } from "./assessment-flow";
+import { HeroVideo } from "./hero-video";
 import { ResultsRail } from "./results-rail";
 import {
   ArrowIcon,
@@ -33,9 +33,7 @@ import {
   HomeIcon,
   LabIcon,
   PlusIcon,
-  PriceTag,
   ShieldIcon,
-  TeamIcon,
 } from "./assessment-icons";
 
 type BookProps = { onBook: () => void; busy?: boolean };
@@ -106,8 +104,9 @@ export function AssessmentHeader({ onBook, busy }: BookProps) {
 export function AssessmentHero({ onBook, busy }: BookProps) {
   return (
     <section id="top" className="ap-hero">
-      {/* Three parts: heading, image, booking. Laptops: heading over booking
-          on the left, image on the right. Narrower: heading, image, booking. */}
+      {/* Three parts: heading, explainer video, booking. Laptops: heading over
+          booking on the left, the 16:9 video on the right. Narrower: heading,
+          video (the 9:16 reel on phones), booking. */}
       <div className="ap-wrap ap-hero-in">
         <div className="ap-hero-top">
           <div className="ap-pill">{hero.pill}</div>
@@ -117,32 +116,7 @@ export function AssessmentHero({ onBook, busy }: BookProps) {
         </div>
 
         <div className="ap-hero-art">
-          <Image
-            src={hero.image.src}
-            alt={hero.image.alt}
-            width={hero.image.w}
-            height={hero.image.h}
-            sizes="(max-width: 820px) 100vw, 480px"
-            priority
-          />
-          <div className="ap-chip ap-chip-a">
-            <span className="ap-chip-ic">
-              <ClockIcon stroke="#193231" strokeWidth={2.2} />
-            </span>
-            <span>
-              <b>{hero.chipA.title}</b>
-              <small>{hero.chipA.sub}</small>
-            </span>
-          </div>
-          <div className="ap-chip ap-chip-b">
-            <span className="ap-chip-ic">
-              <TeamIcon stroke="#C9A84C" />
-            </span>
-            <span>
-              <b>{hero.chipB.title}</b>
-              <small>{hero.chipB.sub}</small>
-            </span>
-          </div>
+          <HeroVideo />
         </div>
 
         <div className="ap-hero-buy">
@@ -183,30 +157,6 @@ export function TrustStrip() {
             </div>
           );
         })}
-      </div>
-    </section>
-  );
-}
-
-/* ---------------- Explainer video ---------------- */
-export function ExplainerVideo() {
-  return (
-    <section id="video" className="ap-video">
-      <div className="ap-wrap ap-video-in">
-        <div className="ap-head-c">
-          <div className="ap-eyebrow">{video.eyebrow}</div>
-          <h2>
-            {video.titleA} <em>{video.titleAccent}</em>
-          </h2>
-          <p className="ap-video-sub">{video.sub}</p>
-        </div>
-        <div className="ap-frame">
-          <video src={video.src} poster={video.poster} controls playsInline preload="metadata" aria-label={video.label}>
-            {video.fallback}
-          </video>
-          <span className="ap-eyelet" aria-hidden="true" />
-          <PriceTag price={priceLabel} uid="ap-vtag" />
-        </div>
       </div>
     </section>
   );
