@@ -17,6 +17,7 @@ import {
   footer,
   forms,
   priceLabel,
+  cta2,
   LEGAL,
   type Step,
 } from "@/content/assessment";
@@ -265,17 +266,30 @@ export function BookSection({ onBook, busy }: BookProps) {
 export function ReviewsCta({ onBook, busy }: BookProps) {
   return (
     <div className="ap-wrap ap-reviews-cta">
-      {/* The price, as in the hero, before the button. */}
-      <div className="ap-price-row">
-        <span className="ap-price">{priceLabel}</span>
-        <span className="ap-price-rule" aria-hidden="true" />
-        <span className="ap-price-note">
-          <b>{hero.priceTitle}</b>
-          <span>{hero.priceNote}</span>
-        </span>
+      {/* One card: the image, then the price (as in the hero), the button and the agreement line. */}
+      <div className="ap-cta2">
+        <div className="ap-cta2-art">
+          <Image
+            src={cta2.image.src}
+            alt={cta2.image.alt}
+            width={cta2.image.w}
+            height={cta2.image.h}
+            sizes="(max-width: 820px) 100vw, 560px"
+          />
+        </div>
+        <div className="ap-cta2-body">
+          <div className="ap-price-row">
+            <span className="ap-price">{priceLabel}</span>
+            <span className="ap-price-rule" aria-hidden="true" />
+            <span className="ap-price-note">
+              <b>{hero.priceTitle}</b>
+              <span>{hero.priceNote}</span>
+            </span>
+          </div>
+          <BookButton onBook={onBook} busy={busy} className="ap-btn-night ap-btn-lg" />
+          <AgreeLine />
+        </div>
       </div>
-      <BookButton onBook={onBook} busy={busy} className="ap-btn-night ap-btn-lg" />
-      <AgreeLine />
     </div>
   );
 }

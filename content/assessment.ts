@@ -168,7 +168,7 @@ export const steps: Step[] = [
 
 /* ---- Testimonials: everyone on the site's results sections (home page
    and campaign page), in the home page order. Results as published there
-   (Roshni's from the /start page; Uday's as given by the team; Atreyee's
+   (Roshni's from the /start page; Uday's and Aditya's as given by the team; Atreyee's
    updated to 22 kg on this page);
    "Transformation journey" where the site gives no figure. Photos and videos
    both fill a 4:5 card. ---- */
@@ -188,8 +188,8 @@ export const results = {
     { name: "Neema, 46", result: "Lost 10.8 kg in 4 months*", image: "/testimonials/neema.webp" },
     { name: "Atreyee, 28", result: "Lost 22 kg in 6 months*", video: "/before-after/atreyee.mp4", poster: "/before-after/atreyee-poster.jpg" },
     { name: "Shantam, 29", result: "Lost 15.5 kg in 6 months*", image: "/testimonials/shantam.webp" },
-    { name: "Uday", result: "Lost 12 kg in 5 months*", video: "/before-after/uday.mp4", poster: "/before-after/uday-poster.jpg" },
-    { name: "Aditya", result: "Transformation journey", video: "/before-after/aditya.mp4", poster: "/before-after/aditya-poster.jpg" },
+    { name: "Uday", result: "Lost 10 kg in 6 months*", video: "/before-after/uday.mp4", poster: "/before-after/uday-poster.jpg" },
+    { name: "Aditya", result: "Lost 12 kg in 5 months*", video: "/before-after/aditya.mp4", poster: "/before-after/aditya-poster.jpg" },
     { name: "Roshni, 23", result: "Lost 15 kg in 6 months*", video: "/before-after/roshni.mp4", poster: "/before-after/roshni-poster.jpg" },
   ] as Person[],
 };
@@ -241,6 +241,11 @@ export const moreGoogleReviews = [
   { src: "/care-plans/review-kanishka-yadav.webp", w: 760, h: 364, alt: "5-star Google review by Kanishka Yadav: Great company! Well structured plan to help me get in good shape. Professional and knowledgeable staff. Would recommend to everyone who wishes to lose some weight." },
   { src: "/care-plans/review-visakha-goswami.webp", w: 760, h: 317, alt: "5-star Google review by Visakha Goswami: Plans are practical, not like those fancy diets with hard-to-find foods. Just regular ghar ka khana with some changes." },
 ];
+
+/* CTA 2, after the Google reviews: this image beside the price and button. */
+export const cta2 = {
+  image: { src: "/assessment/care-conversation.webp", w: 1237, h: 720, alt: "A doctor and a patient talking during a consultation" },
+};
 
 export const faqs = {
   eyebrow: "FAQS",
