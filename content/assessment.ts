@@ -188,7 +188,7 @@ export const results = {
     { name: "Neema, 46", result: "Lost 10.8 kg in 4 months*", image: "/testimonials/neema.webp" },
     { name: "Atreyee, 28", result: "Lost 22 kg in 6 months*", video: "/before-after/atreyee.mp4", poster: "/before-after/atreyee-poster.jpg" },
     { name: "Shantam, 29", result: "Lost 15.5 kg in 6 months*", image: "/testimonials/shantam.webp" },
-    { name: "Uday", result: "Lost 10 kg in 6 months*", video: "/before-after/uday.mp4", poster: "/before-after/uday-poster.jpg" },
+    { name: "Uday", result: "Lost 12 kg in 5 months*", video: "/before-after/uday.mp4", poster: "/before-after/uday-poster.jpg" },
     { name: "Aditya", result: "Transformation journey", video: "/before-after/aditya.mp4", poster: "/before-after/aditya-poster.jpg" },
     { name: "Roshni, 23", result: "Lost 15 kg in 6 months*", video: "/before-after/roshni.mp4", poster: "/before-after/roshni-poster.jpg" },
   ] as Person[],
@@ -261,10 +261,6 @@ export const faqs = {
       a: "Your report is usually ready within 24 hours of sample collection. It is shared with you and your care team at the same time.",
     },
     {
-      q: "Will I be prescribed GLP-1 medicines?",
-      a: "Only if your doctor finds them clinically appropriate for you. No booking guarantees a prescription, a specific medicine or a particular result. If medicines are prescribed, you can choose your pharmacy; a licensed pharmacy dispenses them and bills you separately.",
-    },
-    {
       q: "What happens after the assessment?",
       a: "Your care team explains your 6-month roadmap. To follow it with them, you can join a three-month or six-month care plan. The assessment is a separate booking: it does not start a plan, and its fee is not adjusted against a later plan. The Six-Month Results Promise applies to your first six-month care plan, not to the assessment.",
       link: { label: "Read the Terms", href: LEGAL.terms },
@@ -298,7 +294,7 @@ export const footer = {
     { label: "Refund policy", href: LEGAL.refund },
   ],
   disclaimer:
-    "GLP-1 medicines are prescription-only and are prescribed only when a doctor finds them clinically appropriate. Lean Protocol coordinates your care; registered doctors make clinical decisions independently. We do not operate a pharmacy or an emergency service: in an emergency, call 112. Lean Protocol is not affiliated with Novo Nordisk or Eli Lilly. Content on this page is general information, not medical advice.",
+    "Prescription medicines are prescribed only when a doctor finds them clinically appropriate. Lean Protocol coordinates your care; registered doctors make clinical decisions independently. We do not operate a pharmacy or an emergency service: in an emergency, call 112. Content on this page is general information, not medical advice.",
   company:
     "\u00A9 2026 Lean Protocol Private Limited \u00B7 CIN U86201UP2025PTC238980 \u00B7 Plot No. 20, Block H-1/A, Sector 63, Noida, Gautam Buddha Nagar, Uttar Pradesh 201301",
   grievance: "Grievance Officer: Muskan Nagar \u00B7 support@leanprotocol.in \u00B7 +91 96504 91267",

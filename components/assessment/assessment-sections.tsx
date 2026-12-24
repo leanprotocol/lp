@@ -265,6 +265,15 @@ export function BookSection({ onBook, busy }: BookProps) {
 export function ReviewsCta({ onBook, busy }: BookProps) {
   return (
     <div className="ap-wrap ap-reviews-cta">
+      {/* The price, as in the hero, before the button. */}
+      <div className="ap-price-row">
+        <span className="ap-price">{priceLabel}</span>
+        <span className="ap-price-rule" aria-hidden="true" />
+        <span className="ap-price-note">
+          <b>{hero.priceTitle}</b>
+          <span>{hero.priceNote}</span>
+        </span>
+      </div>
       <BookButton onBook={onBook} busy={busy} className="ap-btn-night ap-btn-lg" />
       <AgreeLine />
     </div>

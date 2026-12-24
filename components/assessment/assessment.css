@@ -213,6 +213,12 @@
 .ap-reviews { background: #F9F7F2; padding-bottom: 72px; }
 /* The note under the review cards keeps its own spacing (.ap p would zero it). */
 .ap-reviews #reviews > p { margin: 20px auto 0; }
+/* CTA 2 sits on the light reviews band: the hero's price row in dark ink. */
+.ap-reviews-cta .ap-price-row { justify-content: center; margin-bottom: 8px; text-align: left; }
+.ap-reviews-cta .ap-price { color: var(--ap-night); }
+.ap-reviews-cta .ap-price-rule { background: rgba(25, 50, 49, 0.18); }
+.ap-reviews-cta .ap-price-note { color: var(--ap-muted); }
+.ap-reviews-cta .ap-price-note b { color: var(--ap-night); }
 .ap-reviews-cta { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 36px; text-align: center; font-size: 13px; line-height: 1.5; color: var(--ap-muted); }
 
 /* ---- FAQ ---- */

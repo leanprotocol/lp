@@ -24,7 +24,7 @@
   border: 1px solid rgba(201, 168, 76, 0.6);
   background:
     radial-gradient(80% 45% at 50% 0%, rgba(45, 90, 78, 0.75), transparent 70%),
-    radial-gradient(70% 40% at 50% 100%, rgba(201, 168, 76, 0.12), transparent 70%),
+    radial-gradient(70% 40% at 50% 100%, rgba(201, 168, 76, 0.05), transparent 70%),
     radial-gradient(rgba(249, 247, 242, 0.07) 1px, transparent 1.2px) 0 0 / 20px 20px,
     var(--afm-night);
   box-shadow: 0 2px 6px rgba(14, 14, 15, 0.12), 0 14px 30px -8px rgba(14, 14, 15, 0.3), 0 34px 60px -24px rgba(14, 14, 15, 0.5);
@@ -63,8 +63,8 @@
 }
 .afm-ic svg { width: 52%; height: 52%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .afm-sl { font-size: var(--afm-sl); line-height: 1.2; font-weight: 800; letter-spacing: -0.015em; color: rgba(249, 247, 242, 0.88); transition: color 0.5s; }
-.afm-step.afm-lit { border-color: var(--afm-gold); box-shadow: 0 0 0 1px rgba(201, 168, 76, 0.35), 0 12px 36px -10px rgba(201, 168, 76, 0.7); }
-.afm-step.afm-lit .afm-ic { background: var(--afm-gold); color: var(--afm-night); box-shadow: 0 0 18px rgba(201, 168, 76, 0.7); }
+.afm-step.afm-lit { border-color: var(--afm-gold); box-shadow: 0 0 0 1px rgba(201, 168, 76, 0.25), 0 10px 28px -12px rgba(201, 168, 76, 0.32); }
+.afm-step.afm-lit .afm-ic { background: var(--afm-gold); color: var(--afm-night); box-shadow: 0 0 10px rgba(201, 168, 76, 0.35); }
 .afm-step.afm-lit .afm-sl { color: var(--afm-on); }
 
 .afm-step[data-k="test"] .afm-ic { position: relative; color: var(--afm-blood); border-color: rgba(229, 56, 59, 0.55); background: rgba(229, 56, 59, 0.12); }
@@ -75,7 +75,7 @@
 .afm-step[data-k="plan"] { background: var(--afm-cream); border-color: var(--afm-cream); }
 .afm-step[data-k="plan"] .afm-ic { background: var(--afm-night); color: var(--afm-gold); border-color: transparent; }
 .afm-step[data-k="plan"] .afm-sl { color: var(--afm-night); }
-.afm-step[data-k="plan"].afm-lit { border-color: var(--afm-gold); box-shadow: 0 0 0 4px rgba(201, 168, 76, 0.22), 0 0 30px rgba(201, 168, 76, 0.7); }
+.afm-step[data-k="plan"].afm-lit { border-color: var(--afm-gold); box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.14), 0 0 18px rgba(201, 168, 76, 0.3); }
 .afm-step[data-k="plan"].afm-lit .afm-ic { background: var(--afm-night); color: var(--afm-gold); box-shadow: none; }
 
 /* the two rows of three: what we study, then who goes through it with you */
@@ -86,8 +86,8 @@
 }
 .afm-track .afm-ic { width: 32px; height: 32px; }
 .afm-track b { font-size: var(--afm-tb); line-height: 1.2; font-weight: 800; letter-spacing: -0.015em; color: rgba(249, 247, 242, 0.88); transition: color 0.5s; }
-.afm-track.afm-lit { border-color: var(--afm-gold); box-shadow: 0 0 0 1px rgba(201, 168, 76, 0.3), 0 10px 30px -12px rgba(201, 168, 76, 0.65); }
-.afm-track.afm-lit .afm-ic { background: var(--afm-gold); color: var(--afm-night); box-shadow: 0 0 16px rgba(201, 168, 76, 0.65); }
+.afm-track.afm-lit { border-color: var(--afm-gold); box-shadow: 0 0 0 1px rgba(201, 168, 76, 0.22), 0 8px 24px -12px rgba(201, 168, 76, 0.3); }
+.afm-track.afm-lit .afm-ic { background: var(--afm-gold); color: var(--afm-night); box-shadow: 0 0 9px rgba(201, 168, 76, 0.32); }
 .afm-track.afm-lit b { color: var(--afm-on); }
 
 /* arrows: a faint track, the gold that fills it, and the light that runs along it */
