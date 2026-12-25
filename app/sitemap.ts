@@ -35,6 +35,8 @@ const PAGES = [
   "/course/why-am-i-not-losing-weight",
   "/protein-in-indian-foods",
   "/hi/protein-in-indian-foods",
+  "/body-fat-calculator",
+  "/calorie-deficit-calculator",
   "/glp-tracker-app",
   "/course",
   "/corporate",

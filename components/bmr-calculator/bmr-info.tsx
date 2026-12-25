@@ -113,7 +113,7 @@ export default function BMRInfo() {
                     </h3>
                     <ul className="space-y-3 text-[#57534E] list-disc pl-5 marker:text-[#1F302B]/30">
                         <li className="pl-2">Your BMR times your activity level (the calculator above does this) is your daily energy need: the calories that keep your weight where it is.</li>
-                        <li className="pl-2">Eating below that number is what produces weight loss. Most supervised plans sit a few hundred kilocalories under it; bigger cuts mostly cost muscle and rarely last.</li>
+                        <li className="pl-2">Eating below that number is what produces weight loss. Most supervised plans sit a few hundred kilocalories under it; bigger cuts mostly cost muscle and rarely last. Our <a href="/calorie-deficit-calculator" className="underline">calorie deficit calculator</a> shows your maintenance number and the targets below it.</li>
                         <li className="pl-2">On an Indian plate, that gap is easiest to make by trimming refined carbohydrates and added oil while keeping the dal, eggs, paneer, curd and vegetables {"\u2013"} not by skipping meals.</li>
                         <li className="pl-2">Protect the muscle while you cut: protein at every meal and strength exercise twice a week. Our <a href="/protein-calculator" className="underline">protein calculator</a> gives your daily grams.</li>
                         <li className="pl-2">Recalculate as you lose: a lighter body has a lower BMR, which is one reason weight loss slows down over time.</li>
