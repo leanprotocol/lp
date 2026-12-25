@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     },
   },
   title: "Ideal Weight Calculator India: Healthy Weight for Your Height | Lean Protocol",
-  description: "Free ideal weight calculator for Indian adults. Enter your height in cm or feet and get your healthy weight range by the Asian-Indian BMI cut-offs, plus the weight where overweight begins.",
+  description: "A healthy weight for 168 cm is 52-65 kg; for 162 cm, 49-60 kg. Enter your height in cm or feet and get your range by the Asian-Indian BMI cut-offs - with a chart for every cm from 145 to 190.",
   openGraph: {
     images: ["/og-image.jpg"],
   },

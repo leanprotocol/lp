@@ -4,25 +4,55 @@
  * (content/tools.ts) - clinical copy, change both places together.
  */
 
-/* Healthy range = BMI 18.5-22.9 for the height; overweight starts at BMI 23. */
+/* Healthy range = BMI 18.5-22.9 for the height; overweight starts at BMI 23.
+   One row per cm because people search their exact height. */
 const HEIGHTS = [
-  { label: "4 ft 10 in \u00B7 147 cm", range: "40 \u2013 49 kg", over: "50 kg" },
-  { label: "4 ft 11 in \u00B7 150 cm", range: "42 \u2013 52 kg", over: "52 kg" },
-  { label: "5 ft 0 in \u00B7 152 cm", range: "43 \u2013 53 kg", over: "53 kg" },
-  { label: "5 ft 1 in \u00B7 155 cm", range: "44 \u2013 55 kg", over: "55 kg" },
-  { label: "5 ft 2 in \u00B7 157 cm", range: "46 \u2013 56 kg", over: "57 kg" },
-  { label: "5 ft 3 in \u00B7 160 cm", range: "47 \u2013 59 kg", over: "59 kg" },
-  { label: "5 ft 4 in \u00B7 163 cm", range: "49 \u2013 61 kg", over: "61 kg" },
-  { label: "5 ft 5 in \u00B7 165 cm", range: "50 \u2013 62 kg", over: "63 kg" },
-  { label: "5 ft 6 in \u00B7 168 cm", range: "52 \u2013 65 kg", over: "65 kg" },
-  { label: "5 ft 7 in \u00B7 170 cm", range: "53 \u2013 66 kg", over: "66 kg" },
-  { label: "5 ft 8 in \u00B7 173 cm", range: "55 \u2013 69 kg", over: "69 kg" },
-  { label: "5 ft 9 in \u00B7 175 cm", range: "57 \u2013 70 kg", over: "70 kg" },
-  { label: "5 ft 10 in \u00B7 178 cm", range: "59 \u2013 73 kg", over: "73 kg" },
-  { label: "5 ft 11 in \u00B7 180 cm", range: "60 \u2013 74 kg", over: "75 kg" },
-  { label: "6 ft 0 in \u00B7 183 cm", range: "62 \u2013 77 kg", over: "77 kg" },
-  { label: "6 ft 1 in \u00B7 185 cm", range: "63 \u2013 78 kg", over: "79 kg" },
-  { label: "6 ft 2 in \u00B7 188 cm", range: "65 \u2013 81 kg", over: "81 kg" },
+  { label: "145 cm \u00B7 4 ft 9 in", range: "39 \u2013 48 kg", over: "48 kg" },
+  { label: "146 cm \u00B7 4 ft 9 in", range: "39 \u2013 49 kg", over: "49 kg" },
+  { label: "147 cm \u00B7 4 ft 10 in", range: "40 \u2013 49 kg", over: "50 kg" },
+  { label: "148 cm \u00B7 4 ft 10 in", range: "41 \u2013 50 kg", over: "50 kg" },
+  { label: "149 cm \u00B7 4 ft 11 in", range: "41 \u2013 51 kg", over: "51 kg" },
+  { label: "150 cm \u00B7 4 ft 11 in", range: "42 \u2013 52 kg", over: "52 kg" },
+  { label: "151 cm \u00B7 4 ft 11 in", range: "42 \u2013 52 kg", over: "52 kg" },
+  { label: "152 cm \u00B7 5 ft 0 in", range: "43 \u2013 53 kg", over: "53 kg" },
+  { label: "153 cm \u00B7 5 ft 0 in", range: "43 \u2013 54 kg", over: "54 kg" },
+  { label: "154 cm \u00B7 5 ft 1 in", range: "44 \u2013 54 kg", over: "55 kg" },
+  { label: "155 cm \u00B7 5 ft 1 in", range: "44 \u2013 55 kg", over: "55 kg" },
+  { label: "156 cm \u00B7 5 ft 1 in", range: "45 \u2013 56 kg", over: "56 kg" },
+  { label: "157 cm \u00B7 5 ft 2 in", range: "46 \u2013 56 kg", over: "57 kg" },
+  { label: "158 cm \u00B7 5 ft 2 in", range: "46 \u2013 57 kg", over: "57 kg" },
+  { label: "159 cm \u00B7 5 ft 3 in", range: "47 \u2013 58 kg", over: "58 kg" },
+  { label: "160 cm \u00B7 5 ft 3 in", range: "47 \u2013 59 kg", over: "59 kg" },
+  { label: "161 cm \u00B7 5 ft 3 in", range: "48 \u2013 59 kg", over: "60 kg" },
+  { label: "162 cm \u00B7 5 ft 4 in", range: "49 \u2013 60 kg", over: "60 kg" },
+  { label: "163 cm \u00B7 5 ft 4 in", range: "49 \u2013 61 kg", over: "61 kg" },
+  { label: "164 cm \u00B7 5 ft 5 in", range: "50 \u2013 62 kg", over: "62 kg" },
+  { label: "165 cm \u00B7 5 ft 5 in", range: "50 \u2013 62 kg", over: "63 kg" },
+  { label: "166 cm \u00B7 5 ft 5 in", range: "51 \u2013 63 kg", over: "63 kg" },
+  { label: "167 cm \u00B7 5 ft 6 in", range: "52 \u2013 64 kg", over: "64 kg" },
+  { label: "168 cm \u00B7 5 ft 6 in", range: "52 \u2013 65 kg", over: "65 kg" },
+  { label: "169 cm \u00B7 5 ft 7 in", range: "53 \u2013 65 kg", over: "66 kg" },
+  { label: "170 cm \u00B7 5 ft 7 in", range: "53 \u2013 66 kg", over: "66 kg" },
+  { label: "171 cm \u00B7 5 ft 7 in", range: "54 \u2013 67 kg", over: "67 kg" },
+  { label: "172 cm \u00B7 5 ft 8 in", range: "55 \u2013 68 kg", over: "68 kg" },
+  { label: "173 cm \u00B7 5 ft 8 in", range: "55 \u2013 69 kg", over: "69 kg" },
+  { label: "174 cm \u00B7 5 ft 9 in", range: "56 \u2013 69 kg", over: "70 kg" },
+  { label: "175 cm \u00B7 5 ft 9 in", range: "57 \u2013 70 kg", over: "70 kg" },
+  { label: "176 cm \u00B7 5 ft 9 in", range: "57 \u2013 71 kg", over: "71 kg" },
+  { label: "177 cm \u00B7 5 ft 10 in", range: "58 \u2013 72 kg", over: "72 kg" },
+  { label: "178 cm \u00B7 5 ft 10 in", range: "59 \u2013 73 kg", over: "73 kg" },
+  { label: "179 cm \u00B7 5 ft 10 in", range: "59 \u2013 73 kg", over: "74 kg" },
+  { label: "180 cm \u00B7 5 ft 11 in", range: "60 \u2013 74 kg", over: "75 kg" },
+  { label: "181 cm \u00B7 5 ft 11 in", range: "61 \u2013 75 kg", over: "75 kg" },
+  { label: "182 cm \u00B7 6 ft 0 in", range: "61 \u2013 76 kg", over: "76 kg" },
+  { label: "183 cm \u00B7 6 ft 0 in", range: "62 \u2013 77 kg", over: "77 kg" },
+  { label: "184 cm \u00B7 6 ft 0 in", range: "63 \u2013 78 kg", over: "78 kg" },
+  { label: "185 cm \u00B7 6 ft 1 in", range: "63 \u2013 78 kg", over: "79 kg" },
+  { label: "186 cm \u00B7 6 ft 1 in", range: "64 \u2013 79 kg", over: "80 kg" },
+  { label: "187 cm \u00B7 6 ft 2 in", range: "65 \u2013 80 kg", over: "80 kg" },
+  { label: "188 cm \u00B7 6 ft 2 in", range: "65 \u2013 81 kg", over: "81 kg" },
+  { label: "189 cm \u00B7 6 ft 2 in", range: "66 \u2013 82 kg", over: "82 kg" },
+  { label: "190 cm \u00B7 6 ft 3 in", range: "67 \u2013 83 kg", over: "83 kg" },
 ];
 
 export default function IdealWeightInfo() {
@@ -39,6 +69,11 @@ export default function IdealWeightInfo() {
             range, and where you sit in it depends on muscle, frame and age.
             This page uses the range doctors use for Asian-Indian adults: the
             weight at which your BMI falls between 18.5 and 22.9.
+          </p>
+          <p className="mt-4 text-[#1F302B] text-lg leading-relaxed font-bold">
+            Straight answer: a healthy weight for 162 cm is 49 to 60 kg, for
+            168 cm it is 52 to 65 kg, and for 174 cm it is 56 to 69 kg. The
+            table covers every centimetre from 145 to 190.
           </p>
         </div>
 

@@ -34,6 +34,7 @@ const PAGES = [
   "/course/how-much-weight-can-you-lose",
   "/course/why-am-i-not-losing-weight",
   "/protein-in-indian-foods",
+  "/hi/protein-in-indian-foods",
   "/glp-tracker-app",
   "/course",
   "/corporate",

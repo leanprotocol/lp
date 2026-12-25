@@ -13,6 +13,7 @@ export default function ProteinFoodsInfo() {
           <h2 className="font-serif text-3xl md:text-4xl text-[#1F302B] mb-6">
             How much protein do Indian foods really have?
           </h2>
+          <a href="/hi/protein-in-indian-foods" className="inline-block mb-4 text-sm font-bold text-[#5B746F] underline">यह चार्ट हिंदी में देखें</a>
           <p className="text-[#57534E] text-lg leading-relaxed">
             Most Indian plates are built on cereals, which carry some protein
             but not enough on their own. The chart above shows where the grams
@@ -67,7 +68,7 @@ export default function ProteinFoodsInfo() {
             <div className="border border-[#1F302B]/10 rounded-2xl bg-white">
               <div className="bg-[#1F302B] p-6 text-white rounded-t-2xl">
                 <h3 className="font-serif text-xl">
-                  A vegetarian day that reaches 60 g
+                  A vegetarian day that reaches 57 g
                 </h3>
               </div>
               <div className="divide-y divide-[#1F302B]/10 text-sm">
