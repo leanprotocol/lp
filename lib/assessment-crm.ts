@@ -1,22 +1,27 @@
 // lib/assessment-crm.ts
-// TeleCRM and Razorpay helpers for /assessment, the Rs 1,699 medical
-// assessment page. Used by app/api/assessment/* and by the Razorpay webhook.
+// TeleCRM and Razorpay helpers for the two Rs 1,699 payments: /assessment
+// (app/api/assessment/* and the Razorpay webhook) and the Starter Pack on
+// /medical-assessment (app/api/medical-assessment/verify). Both send TeleCRM
+// the same request, markAssessmentPaid; assessment_plan says which it was.
 //
-// The payment is written to the lead as a "coach call payment", on the same
-// fields /api/users/coach-verify uses, so callers see one payment column for
-// both products. coach_call_plan says which one it was.
-//
-// TeleCRM lead fields this file sends (Settings -> Lead Fields; a misspelt or
-// missing API name is dropped by TeleCRM without an error):
-//   coach_call_payment       already exists  "Paid"
-//   coach_call_amount        already exists  1699
-//   coach_call_paid_on       already exists  time of payment (ms)
-//   razorpay_payment_id      already exists
-//   razorpay_order_id        create if missing   Text
-//   coach_call_plan          NEW                 Text  "Medical Assessment (Rs 1,699)"
+// TeleCRM lead fields (Settings -> Lead Fields), created on 25 Dec 2026 for
+// these two pages only, so the Rs 49 coach call fields (coach_call_*,
+// razorpay_payment_id) and the TeleCRM workflow that sends the coach call to
+// Meta are left alone. A misspelt or missing API name is dropped by TeleCRM
+// without an error.
+//   assessment_payment     Dropdown  "paid"
+//   assessment_amount      Number    1699
+//   assessment_paid_on     Date      time of payment (ms)
+//   assessment_payment_id  Text      Razorpay payment ID
+//   assessment_order_id    Text      Razorpay order ID
+//   assessment_plan        Text      "Medical Assessment (Rs 1,699)" or
+//                                    "Starter Pack (Rs 1,699)"
 // Plus a PAYMENT activity (COMPLETED) on the lead's timeline through the Sync
-// API, as coach-verify does. Only successful payments are written: a failed
-// or abandoned attempt leaves the lead as it was.
+// API, written by /verify. That activity starts TeleCRM's "Assessment Paid"
+// workflow, which sends the payment to Meta when assessment_payment is paid
+// (field changes made through the API do not start TeleCRM workflows). Only
+// successful payments are written: a failed or abandoned attempt leaves the
+// lead as it was.
 //
 // TeleCRM trouble never blocks a buyer: a paid order is paid whatever the CRM
 // says, so every function here logs and returns false instead of throwing.
@@ -36,13 +41,16 @@ const SYNC_BASE = ENTERPRISE ? `https://next.telecrm.in/autoupdate/v2/enterprise
 
 /* TeleCRM field API names, exactly as shown under Lead Fields -> Information. */
 export const CRM_FIELDS = {
-  payment: "coach_call_payment",
-  amount: "coach_call_amount",
-  paidOn: "coach_call_paid_on",
-  paymentId: "razorpay_payment_id",
-  orderId: "razorpay_order_id",
-  plan: "coach_call_plan",
+  payment: "assessment_payment",
+  amount: "assessment_amount",
+  paidOn: "assessment_paid_on",
+  paymentId: "assessment_payment_id",
+  orderId: "assessment_order_id",
+  plan: "assessment_plan",
 } as const;
+
+/* The one option of the assessment_payment dropdown, spelt as in TeleCRM. */
+export const PAID_OPTION = "paid";
 
 const LOG = "[Assessment CRM]";
 
@@ -77,7 +85,7 @@ export async function pushLeadFields(fields: Record<string, unknown>): Promise<b
 }
 
 /** Adds a PAYMENT entry to the lead's timeline (Sync API), found by phone. */
-async function addPaymentActivity(phone91: string): Promise<boolean> {
+async function addPaymentActivity(phone91: string, amountInr: number): Promise<boolean> {
   if (!SYNC_BASE || !SYNC_TOKEN) {
     console.log(LOG, "TELECRM_SYNC_TOKEN not set - payment activity skipped");
     return false;
@@ -99,7 +107,7 @@ async function addPaymentActivity(phone91: string): Promise<boolean> {
       method: "POST",
       headers,
       body: JSON.stringify({
-        actions: [{ type: "PAYMENT", status: "COMPLETED", currency: "INR", amount: String(ASSESSMENT_AMOUNT_INR) }],
+        actions: [{ type: "PAYMENT", status: "COMPLETED", currency: "INR", amount: String(amountInr) }],
       }),
       signal: AbortSignal.timeout(8000),
     });
@@ -156,26 +164,31 @@ export async function fetchAssessmentOrder(orderId: string): Promise<AssessmentO
   };
 }
 
-/** Marks the lead as paid. Fields always; the timeline entry once. */
+/** Marks the lead as paid. Fields always; the timeline entry once. The same
+ *  request for both pages: amount and plan default to /assessment's, and the
+ *  Starter Pack passes its own. */
 export async function markAssessmentPaid(opts: {
   phone10: string;
   orderId: string;
   paymentId: string;
   withActivity: boolean;
+  amountInr?: number;
+  plan?: string;
 }): Promise<boolean> {
   const phone91 = `91${opts.phone10}`;
+  const amountInr = opts.amountInr ?? ASSESSMENT_AMOUNT_INR;
   const fieldsOk = await pushLeadFields({
     phone: phone91,
-    [CRM_FIELDS.payment]: "Paid",
-    [CRM_FIELDS.amount]: ASSESSMENT_AMOUNT_INR,
+    [CRM_FIELDS.payment]: PAID_OPTION,
+    [CRM_FIELDS.amount]: amountInr,
     [CRM_FIELDS.paidOn]: Date.now(),
     [CRM_FIELDS.paymentId]: opts.paymentId,
     [CRM_FIELDS.orderId]: opts.orderId,
-    [CRM_FIELDS.plan]: ASSESSMENT_PLAN_LABEL,
+    [CRM_FIELDS.plan]: opts.plan ?? ASSESSMENT_PLAN_LABEL,
   });
   let activityOk = true;
   if (opts.withActivity && firstTime(`paid:${opts.paymentId}`)) {
-    activityOk = await addPaymentActivity(phone91);
+    activityOk = await addPaymentActivity(phone91, amountInr);
     if (!activityOk) logged.delete(`paid:${opts.paymentId}`);
   }
   if (!fieldsOk || !activityOk) {

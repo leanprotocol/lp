@@ -16,7 +16,7 @@ export const OFFER_AMOUNT_INR = 1699;
    1399 after a few days. */
 export const ACCEPTED_ORDER_AMOUNTS_INR: readonly number[] = [OFFER_AMOUNT_INR, 1399];
 
-/* Written to TeleCRM's coach_call_plan with the payment, so the team can tell
+/* Written to TeleCRM's assessment_plan with the payment, so the team can tell
    a Starter Pack from an /assessment payment ("Medical Assessment (Rs 1,699)",
    content/assessment.ts). */
 export const OFFER_PLAN_LABEL = "Starter Pack (Rs 1,699)";

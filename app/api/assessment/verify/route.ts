@@ -1,7 +1,7 @@
 export const runtime = "nodejs";
 
 /* Verifies a Rs 1,699 assessment payment from /assessment and tells TeleCRM,
-   as a coach call payment (lib/assessment-crm.ts lists the fields). The lead
+   on the assessment_* fields (lib/assessment-crm.ts lists them). The lead
    already exists: /api/assessment/lead created it when the form was sent, and
    every update finds it by phone number. It does NOT send `source`, so the
    lead keeps the attribution it arrived with.
