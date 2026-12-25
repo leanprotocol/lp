@@ -7,21 +7,33 @@
 
    Pure ASCII: symbols are \u escapes (see ARCHITECTURE.md section 12). */
 
-/* What the buyer pays today, in rupees. */
-export const OFFER_AMOUNT_INR = 1399;
+/* What the buyer pays today, in rupees. Raised from 1,399 to 1,699 on
+   25 Dec 2026, when the dietitian consultation was added to the pack. */
+export const OFFER_AMOUNT_INR = 1699;
 
-/* The three services in the pack at their standard prices. The struck-through
+/* Order amounts /verify accepts. The old price stays for orders opened just
+   before the change, whose 4-minute offer may be paid after it. Safe to drop
+   1399 after a few days. */
+export const ACCEPTED_ORDER_AMOUNTS_INR: readonly number[] = [OFFER_AMOUNT_INR, 1399];
+
+/* Written to TeleCRM's coach_call_plan with the payment, so the team can tell
+   a Starter Pack from an /assessment payment ("Medical Assessment (Rs 1,699)",
+   content/assessment.ts). */
+export const OFFER_PLAN_LABEL = "Starter Pack (Rs 1,699)";
+
+/* The services in the pack at their standard prices. The struck-through
    total (MRP) is their sum. Keep these accurate: a struck price that was never
-   the real price is misleading under consumer law. Set on 15 Dec 2026 so the
-   discount sits between 40% and 50%. Note the forms funnel shows this coach
-   call at an MRP of 999 (content/users-next.ts). */
+   the real price is misleading under consumer law. Set on 15 Dec 2026; on
+   25 Dec 2026 the dietitian consultation (standard price 800) joined the
+   doctor consultation (800) on one line, 1,600. Note the forms funnel shows
+   this coach call at an MRP of 999 (content/users-next.ts). */
 export const PACK = [
   { key: "blood", title: "Advanced blood test at home", body: "75+ parameters blood test", price: 1299 },
   {
     key: "consult",
-    title: "Doctor consultation",
-    body: "Consultation for obesity management",
-    price: 800,
+    title: "Doctor & dietitian consultation",
+    body: "Consultation for obesity management and diet",
+    price: 1600,
   },
   {
     key: "coach",
@@ -50,13 +62,13 @@ export const BLOOD_TESTS: { name: string; about: string }[] = [
   { name: "ESR", about: "Inflammation marker" },
 ];
 
-export const PACK_TOTAL_INR = PACK.reduce((n, p) => n + p.price, 0); // 2699
-export const OFFER_DISCOUNT_INR = PACK_TOTAL_INR - OFFER_AMOUNT_INR; // 1300
+export const PACK_TOTAL_INR = PACK.reduce((n, p) => n + p.price, 0); // 3499
+export const OFFER_DISCOUNT_INR = PACK_TOTAL_INR - OFFER_AMOUNT_INR; // 1800
 
-/* Shown on the offer card. 1300 / 2699 is 48.17%, so "48% OFF" slightly
+/* Shown on the offer card. 1800 / 3499 is 51.44%, so "51% OFF" slightly
    understates the saving and is the safe figure to display. Update it whenever
    these prices change. */
-export const OFFER_PCT_LABEL = "48% OFF";
+export const OFFER_PCT_LABEL = "51% OFF";
 
 /* How long the offer holds, in seconds. The countdown starts the first time
    the offer screen opens on this device and survives a refresh, so it is a
@@ -78,20 +90,20 @@ export const APP_URL = "https://play.google.com/store/apps/details?id=in.leanpro
 export const TERMS: { title: string; body: string }[] = [
   {
     title: "Offer price",
-    body: "\u20B91,399 for the Starter Pack, inclusive of taxes. The total value of \u20B92,699 is the sum of the standard prices of the three services.",
+    body: "\u20B91,699 for the Starter Pack, inclusive of taxes. The total value of \u20B93,499 is the sum of the standard prices of the services included.",
   },
   {
     title: "Time limit",
-    body: "The \u20B91,399 price is held for 4 minutes from when this page opens. After that, this offer ends.",
+    body: "The \u20B91,699 price is held for 4 minutes from when this page opens. After that, this offer ends.",
   },
   { title: "Who can use it", body: "Once per person, on your first Lean Protocol order. It cannot be combined with other offers." },
   {
     title: "What is included",
-    body: "One home blood sample collection and test by Redcliffe Labs, a doctor consultation on your report, and a 20-minute call with a senior health coach. Medicines are not included.",
+    body: "One home blood sample collection and test by Redcliffe Labs, a doctor consultation on your report, a dietitian consultation, and a 20-minute call with a senior health coach. Medicines are not included.",
   },
   {
     title: "Booking",
-    body: "Our team calls you to schedule your sample collection. Your doctor consultation is booked once your report is ready, and your health coach call at a time that suits you.",
+    body: "Our team calls you to schedule your sample collection. Your doctor consultation is booked once your report is ready, and your dietitian consultation and health coach call at times that suit you.",
   },
   {
     title: "Refunds",
@@ -117,7 +129,7 @@ export const AFTER = {
 export const NEXT_STEPS = [
   { title: "We call you", body: "To book your home blood test at a time that suits you." },
   { title: "Sample at home", body: "Redcliffe Labs collects your blood sample." },
-  { title: "Doctor consultation", body: "Your doctor takes you through your report and your plan." },
+  { title: "Doctor & dietitian consultation", body: "Your doctor takes you through your report and plan, and your dietitian plans your diet with you." },
 ];
 
 /* ---------- journey screen (first screen after the form) ----------

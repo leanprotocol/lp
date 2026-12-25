@@ -159,7 +159,7 @@ export default function MedicalAssessmentThankYou() {
         currency: order.currency,
         amount: Math.round(order.amount * 100),
         name: "Lean Protocol",
-        description: "Starter Pack: blood test, doctor consultation and health coach call",
+        description: "Starter Pack: blood test, doctor & dietitian consultation and health coach call",
         order_id: order.orderId,
         prefill: { name: fullName, contact: phone },
         theme: { color: "#193231" },
