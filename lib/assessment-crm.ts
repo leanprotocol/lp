@@ -164,17 +164,28 @@ export async function fetchAssessmentOrder(orderId: string): Promise<AssessmentO
   };
 }
 
-/** Marks the lead as paid. Fields always; the timeline entry once. The same
- *  request for both pages: amount and plan default to /assessment's, and the
- *  Starter Pack passes its own. */
-export async function markAssessmentPaid(opts: {
+export type MarkPaidOptions = {
   phone10: string;
   orderId: string;
   paymentId: string;
   withActivity: boolean;
   amountInr?: number;
   plan?: string;
-}): Promise<boolean> {
+};
+
+/** Marks the lead as paid. Fields always; the timeline entry once. The same
+ *  request for both pages: amount and plan default to /assessment's, and the
+ *  Starter Pack passes its own. */
+export async function markAssessmentPaid(opts: MarkPaidOptions): Promise<boolean> {
+  return (await markAssessmentPaidDetailed(opts)).fieldsOk;
+}
+
+/** markAssessmentPaid, also saying whether the timeline entry was written
+ *  (activityOk is true when none was asked for). For the admin test,
+ *  app/api/admin/assessment-crm-test. */
+export async function markAssessmentPaidDetailed(
+  opts: MarkPaidOptions
+): Promise<{ fieldsOk: boolean; activityOk: boolean }> {
   const phone91 = `91${opts.phone10}`;
   const amountInr = opts.amountInr ?? ASSESSMENT_AMOUNT_INR;
   const fieldsOk = await pushLeadFields({
@@ -194,7 +205,7 @@ export async function markAssessmentPaid(opts: {
   if (!fieldsOk || !activityOk) {
     console.error(LOG, "PAID but TeleCRM not fully updated:", { orderId: opts.orderId, paymentId: opts.paymentId, fieldsOk, activityOk });
   }
-  return fieldsOk;
+  return { fieldsOk, activityOk };
 }
 
 type RzpPaymentEntity = {
