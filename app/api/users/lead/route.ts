@@ -2,7 +2,7 @@ export const runtime = 'nodejs';
 
 import { NextRequest, NextResponse, after } from 'next/server';
 import { readTouch, unpaidChannel } from '@/lib/lead-touch';
-import { metaContext, noteMissingLeadEventId, readLeadEventId, sendMetaLead } from '@/lib/meta-capi';
+import { leadFbc, metaContext, noteMissingLeadEventId, readLeadEventId, sendMetaLead } from '@/lib/meta-capi';
 
 const TELECRM_ENTERPRISE_ID = process.env.TELECRM_ENTERPRISE_ID;
 const TELECRM_API_TOKEN = process.env.TELECRM_API_TOKEN;
@@ -89,6 +89,12 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Meta's click ID, worked out once: saved to TeleCRM's fbc field (its Meta
+    // CAPI templates send it with later events) and used in the Lead below.
+    const ctx = metaContext(request);
+    const fbc = leadFbc(ctx.fbc, fbclid);
+    ctx.fbc = fbc || undefined;
+
     const result = await pushToCRM({
       name: name.trim(),
       phone: cleanPhone.startsWith('91') ? cleanPhone : `91${phoneDigitsOnly}`,
@@ -108,6 +114,7 @@ export async function POST(request: NextRequest) {
       utm_campaign: utm_campaign || '',
       gclid: gclid || '',
       fbclid: fbclid || '',
+      fbc,
       page_url: page_url || '',
       referrer: referrer || '',
       utm_content: utm_content || '',
@@ -133,7 +140,6 @@ export async function POST(request: NextRequest) {
     // which the browser Lead also carries, so Meta counts the lead once.
     const metaEventId = readLeadEventId(body.meta_event_id);
     if (metaEventId) {
-      const ctx = metaContext(request);
       after(() => sendMetaLead(ctx, { eventId: metaEventId, phone10: phoneDigitsOnly, name: name.trim(), fbclid, pageUrl: page_url }));
     } else {
       noteMissingLeadEventId('users');

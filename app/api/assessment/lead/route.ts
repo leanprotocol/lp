@@ -8,11 +8,12 @@ export const runtime = "nodejs";
    TeleCRM fields sent (all already used by /api/users/lead and
    /api/course-quiz/lead): name, phone, source, lead_channel, utm_source,
    utm_medium, utm_campaign, utm_content, utm_term, campaign_id, gclid, fbclid,
-   page_url, referrer, consent_contact, consent_recorded_at.
+   page_url, referrer, consent_contact, consent_recorded_at; and fbc, Meta's
+   click ID, when the visit came from a Meta ad.
    source is "assessment-1699-popup" or "assessment-1699-book". */
 
 import { NextRequest, NextResponse, after } from "next/server";
-import { metaContext, noteMissingLeadEventId, readLeadEventId, sendMetaLead } from "@/lib/meta-capi";
+import { leadFbc, metaContext, noteMissingLeadEventId, readLeadEventId, sendMetaLead } from "@/lib/meta-capi";
 import { LEAD_SOURCES, LEAD_SOURCE_BOOK, type LeadSource } from "@/content/assessment";
 import { crmConfigured, pushLeadFields } from "@/lib/assessment-crm";
 import { readTouch, unpaidChannel } from "@/lib/lead-touch";
@@ -55,6 +56,12 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: true });
     }
 
+    // Meta's click ID, worked out once: saved to TeleCRM's fbc field (its Meta
+    // CAPI templates send it with later events) and used in the Lead below.
+    const ctx = metaContext(request);
+    const fbc = leadFbc(ctx.fbc, fbclid);
+    ctx.fbc = fbc || undefined;
+
     const ok = await pushLeadFields({
       name,
       phone: `91${phone10}`,
@@ -68,6 +75,7 @@ export async function POST(request: NextRequest) {
       campaign_id: clip(body.campaign_id, 120),
       gclid,
       fbclid,
+      fbc,
       page_url: clip(body.page_url, 1000),
       referrer,
       consent_contact: "Yes",
@@ -83,7 +91,6 @@ export async function POST(request: NextRequest) {
     // which the browser Lead also carries, so Meta counts the lead once.
     const metaEventId = readLeadEventId(body.meta_event_id);
     if (metaEventId) {
-      const ctx = metaContext(request);
       after(() => sendMetaLead(ctx, { eventId: metaEventId, phone10, name, fbclid, pageUrl: clip(body.page_url, 1000) }));
     } else {
       noteMissingLeadEventId("assessment");

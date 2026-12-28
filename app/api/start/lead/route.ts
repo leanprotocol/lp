@@ -1,6 +1,7 @@
 export const runtime = 'nodejs';
 
 import { NextRequest, NextResponse } from 'next/server';
+import { leadFbc } from '@/lib/meta-capi';
 
 const TELECRM_ENTERPRISE_ID = process.env.TELECRM_ENTERPRISE_ID;
 const TELECRM_API_TOKEN = process.env.TELECRM_API_TOKEN;
@@ -77,6 +78,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'A valid name and 10-digit mobile number are required' }, { status: 400 });
     }
 
+    // Meta's click ID for TeleCRM's fbc field, which TeleCRM's Meta CAPI
+    // templates send with later events. Left out when there is none.
+    const fbclidValue = fbclid || fromPageUrl(page_url, 'fbclid');
+    const fbc = leadFbc(request.cookies.get('_fbc')?.value, fbclidValue);
+
     const result = await pushToCRM({
       name: name.trim(),
       phone: cleanPhone.startsWith('91') ? cleanPhone : `91${phoneDigitsOnly}`,
@@ -89,7 +95,8 @@ export async function POST(request: NextRequest) {
       utm_medium: utm_medium || fromPageUrl(page_url, 'utm_medium'),
       utm_campaign: utm_campaign || fromPageUrl(page_url, 'utm_campaign'),
       gclid: gclid || fromPageUrl(page_url, 'gclid'),
-      fbclid: fbclid || fromPageUrl(page_url, 'fbclid'),
+      fbclid: fbclidValue,
+      fbc,
       page_url: page_url || '',
       referrer: referrer || '',
     });

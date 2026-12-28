@@ -26,6 +26,8 @@ const SYNC_TOKEN = process.env.TELECRM_SYNC_TOKEN;
 export type Attribution = {
   utm_source?: string; utm_medium?: string; utm_campaign?: string; utm_content?: string; utm_term?: string;
   campaign_id?: string; gclid?: string; fbclid?: string; page_url?: string; referrer?: string;
+  /* Meta's click ID, worked out on the server (leadFbc in lib/meta-capi.ts). */
+  fbc?: string;
 };
 
 import { unpaidChannel } from "./lead-touch";
@@ -91,6 +93,10 @@ export async function recordCheckoutStarted(name: string, phone10: string, a: At
       consent_marketing: marketingConsent ? "Yes" : "No",
       consent_recorded_at: new Date().toISOString(),
     };
+    /* Meta's click ID for TeleCRM's fbc field whenever this checkout came from
+       a Meta ad, so TeleCRM's Meta CAPI templates can send it with later
+       events. Left out when there is none, so an earlier one is kept. */
+    if (a.fbc) fields.fbc = a.fbc;
     if (existing === null) {
       Object.assign(fields, {
         name,

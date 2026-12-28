@@ -17,7 +17,7 @@ export const runtime = "nodejs";
  */
 
 import { NextRequest, NextResponse, after } from "next/server";
-import { metaContext, noteMissingLeadEventId, readLeadEventId, sendMetaLead } from "@/lib/meta-capi";
+import { leadFbc, metaContext, noteMissingLeadEventId, readLeadEventId, sendMetaLead } from "@/lib/meta-capi";
 import { QUIZ_LEAD_SOURCE, QUIZ_PER_RUN } from "@/content/course-quiz";
 import { readTouch, unpaidChannel } from "@/lib/lead-touch";
 
@@ -57,6 +57,12 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: true, full });
     }
 
+    // Meta's click ID, worked out once: saved to TeleCRM's fbc field (its Meta
+    // CAPI templates send it with later events) and used in the Lead below.
+    const ctx = metaContext(request);
+    const fbc = leadFbc(ctx.fbc, clip(b.fbclid));
+    ctx.fbc = fbc || undefined;
+
     const fields: Record<string, unknown> = {
       phone: `91${phone}`,
       name,
@@ -75,6 +81,7 @@ export async function POST(request: NextRequest) {
       campaign_id: clip(b.campaign_id),
       gclid: clip(b.gclid),
       fbclid: clip(b.fbclid),
+      fbc,
       page_url: clip(b.page_url, 1000),
       referrer: clip(b.referrer, 500),
       lead_channel: leadChannel(
@@ -105,7 +112,6 @@ export async function POST(request: NextRequest) {
     // which the browser Lead also carries, so Meta counts the lead once.
     const metaEventId = readLeadEventId(b.meta_event_id);
     if (metaEventId) {
-      const ctx = metaContext(request);
       after(() => sendMetaLead(ctx, { eventId: metaEventId, phone10: phone, name, fbclid: clip(b.fbclid), pageUrl: clip(b.page_url, 1000) }));
     } else {
       noteMissingLeadEventId("course quiz");

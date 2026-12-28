@@ -56,6 +56,29 @@ export function metaContext(request: NextRequest): MetaRequestContext {
   };
 }
 
+/* Meta's click ID (fbc), kept exactly as Meta writes it: never hashed, case
+   unchanged. Format fb.1.<click time in ms>.<fbclid>. Only characters that
+   are safe inside a JSON string get through, because TeleCRM's Meta CAPI
+   templates paste the value straight into their request body. */
+const FBC_RE = /^fb\.\d\.\d{10,16}\.[A-Za-z0-9_.-]{4,500}$/;
+const FBCLID_RE = /^[A-Za-z0-9_.-]{4,500}$/;
+
+/** The Meta click ID for a lead, or "" when the visit did not come from a
+ *  Meta ad. Meta's own _fbc cookie (set by the pixel) when it holds this
+ *  click; otherwise built from the ad's fbclid, as Meta's fbc guide
+ *  describes. A lead route works it out once and uses it twice: in TeleCRM's
+ *  fbc field, which TeleCRM's Meta CAPI templates send with later events
+ *  (Qualified, the payments), and in the website's own Lead event, so both
+ *  carry the same value. */
+export function leadFbc(savedFbc?: string, fbclid?: string): string {
+  const saved = String(savedFbc || "").trim();
+  const id = String(fbclid || "").trim();
+  const savedOk = FBC_RE.test(saved);
+  if (!FBCLID_RE.test(id)) return savedOk ? saved : "";
+  if (savedOk && saved.includes(id)) return saved;
+  return `fb.1.${Date.now()}.${id}`;
+}
+
 /** Logged by a lead route that saved a lead but got no event ID from the
  *  form (a page loaded before 21 Dec 2026, or an old copy of the form). */
 export function noteMissingLeadEventId(form: string): void {
@@ -131,8 +154,7 @@ export async function sendMetaLead(
 
   const phone = `91${lead.phone10}`;
   const { fn, ln } = nameParts(lead.name || "");
-  const fbclid = (lead.fbclid || "").trim();
-  const fbc = ctx.fbc || (fbclid ? `fb.1.${Date.now()}.${fbclid}` : undefined);
+  const fbc = leadFbc(ctx.fbc, lead.fbclid) || undefined;
 
   const userData: Record<string, unknown> = {
     ph: [sha256(phone)],
