@@ -5,13 +5,13 @@ import crypto from "crypto";
 import { gscQuery, gscConfigured, dateNDaysAgo, GscRow } from "@/lib/seo-dashboard-gsc";
 import {
   KpiCards,
-  DailyChart,
   DayTable,
   WeekTable,
   RowsTable,
   DataCard,
   LegendStrip,
 } from "@/components/seo-dashboard/seo-dash-ui";
+import DailyChart from "@/components/seo-dashboard/seo-dash-chart";
 
 /**
  * Private, live SEO dashboard at /seo-dashboard.
