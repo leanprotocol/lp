@@ -32,6 +32,8 @@ const NAV = [
       { label: "Protein in Indian foods", href: "/protein-in-indian-foods" },
       { label: "Body fat calculator", href: "/body-fat-calculator" },
       { label: "Calorie deficit calculator", href: "/calorie-deficit-calculator" },
+      { label: "Weight chart by age", href: "/weight-chart-by-age" },
+      { label: "Steps to calories", href: "/steps-calories-calculator" },
       { label: "Knowledge hub", href: "/blog" },
       { label: "GLP master class", href: "/course" },
       { label: "GLP tracker app", href: "/glp-tracker-app" },
