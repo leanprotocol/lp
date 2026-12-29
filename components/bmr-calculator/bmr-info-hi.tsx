@@ -3,6 +3,20 @@
  * Content mirrors bmr-info.tsx - clinical copy, change both together.
  */
 
+const BMR_BY_WEIGHT = [
+  { label: "50 किलो", value: "पुरुष 1,418 / महिला 1,177" },
+  { label: "55 किलो", value: "पुरुष 1,468 / महिला 1,227" },
+  { label: "60 किलो", value: "पुरुष 1,518 / महिला 1,277" },
+  { label: "65 किलो", value: "पुरुष 1,568 / महिला 1,327" },
+  { label: "70 किलो", value: "पुरुष 1,618 / महिला 1,377" },
+  { label: "75 किलो", value: "पुरुष 1,668 / महिला 1,427" },
+  { label: "80 किलो", value: "पुरुष 1,718 / महिला 1,477" },
+  { label: "85 किलो", value: "पुरुष 1,768 / महिला 1,527" },
+  { label: "90 किलो", value: "पुरुष 1,818 / महिला 1,577" },
+  { label: "95 किलो", value: "पुरुष 1,868 / महिला 1,627" },
+  { label: "100 किलो", value: "पुरुष 1,918 / महिला 1,677" },
+];
+
 export default function BMRInfoHi() {
   return (
     <section className="w-full bg-white py-20 px-4 md:px-8 border-t border-[#1F302B]/10">
@@ -17,6 +31,9 @@ export default function BMRInfoHi() {
             भी जलाता है — साँस लेने, दिल धड़कने और शरीर का तापमान बनाए रखने
             में। इसे शरीर के इंजन का आइडल मोड समझिए। दिन भर में जो कुल कैलोरी
             खर्च होती है, उसका लगभग 60 से 70 प्रतिशत हिस्सा BMR ही होता है।
+          </p>
+          <p className="mt-4 text-[#1F302B] text-lg leading-relaxed font-bold">
+            सीधा जवाब: 30 साल, 70 किलो और 170 cm के पुरुष का BMR क़रीब 1,618 kcal/दिन होता है; 60 किलो, 158 cm की महिला का क़रीब 1,277। आपकी सटीक संख्या ऊपर का कैलकुलेटर 10 सेकंड में बता देगा।
           </p>
         </div>
 
@@ -54,7 +71,7 @@ export default function BMRInfoHi() {
               <ul className="space-y-3 text-[#57534E] list-disc pl-5 marker:text-[#1F302B]/30">
                 <li className="pl-2">ऊपर का कैलकुलेटर आपकी रोज़ की कुल ज़रूरत (TDEE) बता देता है — वज़न घटाने के लिए उससे कुछ सौ कैलोरी कम खाना काफ़ी है।</li>
                 <li className="pl-2">बहुत बड़ा डेफ़िसिट उल्टा पड़ता है: वज़न के साथ मसल भी जाती है और वापसी तेज़ होती है।</li>
-                <li className="pl-2">हर मील में प्रोटीन रखें — कितना, यह हमारा <a href="/protein-calculator" className="underline">प्रोटीन कैलकुलेटर</a> (अंग्रेज़ी में) बता देगा।</li>
+                <li className="pl-2">हर मील में प्रोटीन रखें — कितना, यह हमारा <a href="/hi/protein-calculator" className="underline">प्रोटीन कैलकुलेटर</a> बता देगा।</li>
                 <li className="pl-2">वज़न घटने के साथ BMR भी घटता है — इसीलिए कुछ महीनों बाद वज़न घटना धीमा हो जाता है। यह नॉर्मल है, दोबारा कैलकुलेट कीजिए।</li>
                 <li className="pl-2">कोई भी डाइट प्लान किसी डॉक्टर या डाइटीशियन के साथ बनाना फ़ॉर्मूले से हमेशा बेहतर है — ख़ासकर अगर कोई बीमारी या दवा चल रही हो।</li>
               </ul>
@@ -100,6 +117,29 @@ export default function BMRInfoHi() {
                 <li className="pl-2">मोटे तौर पर औसत: महिलाओं में क़रीब 1,400 और पुरुषों में क़रीब 1,700 kcal/दिन — पर ये सिर्फ़ अनुमान हैं।</li>
                 <li className="pl-2">अपनी हाइट की सेहतमंद वज़न रेंज <a href="/hi/ideal-weight-calculator" className="underline">आदर्श वज़न कैलकुलेटर (हिंदी)</a> पर देखिए।</li>
               </ul>
+            </div>
+
+            {/* BMR by weight */}
+            <div id="by-weight" className="border border-[#1F302B]/10 rounded-2xl bg-white mt-10">
+              <div className="bg-[#1F302B] p-6 text-white rounded-t-2xl">
+                <h3 className="font-serif text-xl">
+                  वज़न के हिसाब से अनुमानित BMR (kcal/दिन)
+                </h3>
+              </div>
+              <div className="divide-y divide-[#1F302B]/10">
+                {BMR_BY_WEIGHT.map((b) => (
+                  <div key={b.label} className="flex justify-between items-center gap-4 p-4">
+                    <span className="font-bold text-[#1F302B] text-sm">{b.label}</span>
+                    <span className="flex-none font-mono text-[#5B746F] text-sm bg-[#1F302B]/5 px-2 py-1 rounded">
+                      {b.value}
+                    </span>
+                  </div>
+                ))}
+                <p className="p-4 text-sm text-[#57534E]">
+                  अनुमान Mifflin-St Jeor से: उम्र 30, पुरुष 170 cm, महिला 158
+                  cm। आपकी हाइट-उम्र की सटीक संख्या ऊपर का कैलकुलेटर देगा।
+                </p>
+              </div>
             </div>
           </div>
 

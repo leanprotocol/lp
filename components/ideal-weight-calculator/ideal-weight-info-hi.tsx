@@ -53,6 +53,28 @@ const HEIGHTS = [
   { label: "190 cm (6 फ़ीट 3 इंच)", range: "67 – 83 किलो" },
 ];
 
+const FEET = [
+  { label: "4 फ़ीट 9 इंच (145 cm)", range: "39 – 48 किलो" },
+  { label: "4 फ़ीट 10 इंच (147 cm)", range: "40 – 49 किलो" },
+  { label: "4 फ़ीट 11 इंच (150 cm)", range: "42 – 52 किलो" },
+  { label: "5 फ़ीट 0 इंच (152 cm)", range: "43 – 53 किलो" },
+  { label: "5 फ़ीट 1 इंच (155 cm)", range: "44 – 55 किलो" },
+  { label: "5 फ़ीट 2 इंच (157 cm)", range: "46 – 56 किलो" },
+  { label: "5 फ़ीट 3 इंच (160 cm)", range: "47 – 59 किलो" },
+  { label: "5 फ़ीट 4 इंच (163 cm)", range: "49 – 61 किलो" },
+  { label: "5 फ़ीट 5 इंच (165 cm)", range: "50 – 62 किलो" },
+  { label: "5 फ़ीट 6 इंच (168 cm)", range: "52 – 65 किलो" },
+  { label: "5 फ़ीट 7 इंच (170 cm)", range: "53 – 66 किलो" },
+  { label: "5 फ़ीट 8 इंच (173 cm)", range: "55 – 69 किलो" },
+  { label: "5 फ़ीट 9 इंच (175 cm)", range: "57 – 70 किलो" },
+  { label: "5 फ़ीट 10 इंच (178 cm)", range: "59 – 73 किलो" },
+  { label: "5 फ़ीट 11 इंच (180 cm)", range: "60 – 74 किलो" },
+  { label: "6 फ़ीट 0 इंच (183 cm)", range: "62 – 77 किलो" },
+  { label: "6 फ़ीट 1 इंच (185 cm)", range: "63 – 78 किलो" },
+  { label: "6 फ़ीट 2 इंच (188 cm)", range: "65 – 81 किलो" },
+  { label: "6 फ़ीट 3 इंच (190 cm)", range: "67 – 83 किलो" },
+];
+
 export default function IdealWeightInfoHi() {
   return (
     <section className="w-full bg-white py-20 px-4 md:px-8 border-t border-[#1F302B]/10">
@@ -70,7 +92,7 @@ export default function IdealWeightInfoHi() {
             से 22.9 के बीच रहता है।
           </p>
           <p className="mt-4 text-[#1F302B] text-lg leading-relaxed font-bold">
-            सीधा जवाब: 162 cm हाइट के लिए सेहतमंद वज़न 49 से 60 किलो है, 168 cm के लिए 52 से 65 किलो, और 174 cm के लिए 56 से 69 किलो। नीचे की टेबल में 145 से 190 cm तक, हर cm का जवाब है।
+            सीधा जवाब: 162 cm हाइट के लिए सेहतमंद वज़न 49 से 60 किलो है, 168 cm के लिए 52 से 65 किलो, और 174 cm के लिए 56 से 69 किलो। नीचे की टेबल में 145 से 190 cm तक, हर cm का जवाब है — और उसके साथ फ़ीट-इंच वाली टेबल भी: 5 फ़ीट 6 इंच के लिए 52 से 65 किलो।
           </p>
         </div>
 
@@ -153,6 +175,29 @@ export default function IdealWeightInfoHi() {
                 165 cm के लिए,
                 <p className="font-serif">
                   1.65&sup2; {"×"} 18.5 = <strong>50 किलो</strong> से 1.65&sup2; {"×"} 22.9 = <strong>62 किलो</strong> तक
+                </p>
+              </div>
+            </div>
+
+            {/* feet-inch */}
+            <div id="by-feet" className="border border-[#1F302B]/10 rounded-2xl bg-white mt-10">
+              <div className="bg-[#1F302B] p-6 text-white rounded-t-2xl">
+                <h3 className="font-serif text-xl">
+                  फ़ीट-इंच के हिसाब से सेहतमंद वज़न
+                </h3>
+              </div>
+              <div className="divide-y divide-[#1F302B]/10">
+                {FEET.map((f) => (
+                  <div key={f.label} className="flex justify-between items-center gap-4 p-4">
+                    <span className="font-bold text-[#1F302B] text-sm">{f.label}</span>
+                    <span className="flex-none font-mono text-[#5B746F] text-sm bg-[#1F302B]/5 px-2 py-1 rounded">
+                      {f.range}
+                    </span>
+                  </div>
+                ))}
+                <p className="p-4 text-sm text-[#57534E]">
+                  हर फ़ीट-इंच को नज़दीकी cm में बदलकर वही BMI 18.5–22.9 रेंज
+                  लगाई गई है।
                 </p>
               </div>
             </div>

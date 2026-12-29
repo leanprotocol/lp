@@ -11,6 +11,19 @@ const CATEGORIES = [
   { label: "ओबीस", range: "25.0 और ऊपर" },
 ];
 
+const OVERWEIGHT_AT = [
+  { label: "145 cm (4 फ़ीट 9 इंच)", from: "48 किलो से" },
+  { label: "150 cm (4 फ़ीट 11 इंच)", from: "52 किलो से" },
+  { label: "155 cm (5 फ़ीट 1 इंच)", from: "55 किलो से" },
+  { label: "160 cm (5 फ़ीट 3 इंच)", from: "59 किलो से" },
+  { label: "165 cm (5 फ़ीट 5 इंच)", from: "63 किलो से" },
+  { label: "170 cm (5 फ़ीट 7 इंच)", from: "66 किलो से" },
+  { label: "175 cm (5 फ़ीट 9 इंच)", from: "70 किलो से" },
+  { label: "180 cm (5 फ़ीट 11 इंच)", from: "75 किलो से" },
+  { label: "185 cm (6 फ़ीट 1 इंच)", from: "79 किलो से" },
+  { label: "190 cm (6 फ़ीट 3 इंच)", from: "83 किलो से" },
+];
+
 export default function BMIInfoHi() {
   return (
     <section className="w-full bg-white py-20 px-4 md:px-8 border-t border-[#1F302B]/10">
@@ -25,6 +38,9 @@ export default function BMIInfoHi() {
             डाइटीशियन और हेल्थ इंश्योरेंस कंपनियाँ इसे पहली जाँच की तरह
             इस्तेमाल करती हैं — यह अंदाज़ा देने के लिए कि वज़न हाइट के हिसाब से
             ठीक है या नहीं। यह एक स्क्रीनिंग टूल है, पूरी कहानी नहीं।
+          </p>
+          <p className="mt-4 text-[#1F302B] text-lg leading-relaxed font-bold">
+            सीधा जवाब: भारतीय वयस्कों के लिए सेहतमंद BMI 18.5 से 22.9 है; 23 से ओवरवेट और 25 से ओबेसिटी शुरू होती है। 160 cm हाइट पर 59 किलो से और 170 cm पर 66 किलो से ओवरवेट — नीचे की टेबल में हर हाइट का आँकड़ा है।
           </p>
         </div>
 
@@ -101,6 +117,33 @@ export default function BMIInfoHi() {
                 <span className="font-medium mr-2">उदाहरण:</span>
                 70 किलो और 1.70 मीटर के लिए,
                 <p className="font-serif mt-1">BMI = 70 / (1.70)&sup2; = <strong>24.2</strong> — यानी भारतीय कट-ऑफ़ से ओवरवेट, जबकि वेस्टर्न चार्ट इसे नॉर्मल कहता।</p>
+              </div>
+            </div>
+
+            {/* overweight thresholds */}
+            <div id="overweight-se" className="border border-[#1F302B]/10 rounded-2xl bg-white mt-10">
+              <div className="bg-[#1F302B] p-6 text-white rounded-t-2xl">
+                <h3 className="font-serif text-xl">
+                  किस वज़न से ओवरवेट? (हाइट के हिसाब से)
+                </h3>
+              </div>
+              <div className="divide-y divide-[#1F302B]/10">
+                {OVERWEIGHT_AT.map((o) => (
+                  <div key={o.label} className="flex justify-between items-center gap-4 p-4">
+                    <span className="font-bold text-[#1F302B] text-sm">{o.label}</span>
+                    <span className="flex-none font-mono text-[#5B746F] text-sm bg-[#1F302B]/5 px-2 py-1 rounded">
+                      {o.from}
+                    </span>
+                  </div>
+                ))}
+                <p className="p-4 text-sm text-[#57534E]">
+                  BMI 23 (एशियाई-भारतीय कट-ऑफ़) जिस वज़न पर पहुँचता है। अपनी
+                  हाइट की पूरी सेहतमंद रेंज{" "}
+                  <a href="/hi/ideal-weight-calculator" className="underline">
+                    आदर्श वज़न कैलकुलेटर
+                  </a>{" "}
+                  पर देखिए।
+                </p>
               </div>
             </div>
           </div>
