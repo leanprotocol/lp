@@ -12,7 +12,7 @@ export const metadata: Metadata = {
       "hi-IN": "https://www.leanprotocol.in/hi/protein-in-indian-foods",
     },
   },
-  title: "Protein in Indian Foods: Chart of 50+ Everyday Foods | Lean Protocol",
+  title: "Protein in Indian Foods: Dal, Paneer, Roti + 50 More (Chart) | Lean Protocol",
   description: "How much protein is in dal, paneer, roti, rice, eggs, chicken and 50+ Indian foods, per portion and per 100 g, rounded from the Indian Food Composition Tables. With your daily target.",
   openGraph: {
     images: ["/og-image.jpg"],
