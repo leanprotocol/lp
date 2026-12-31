@@ -12,7 +12,7 @@ import Razorpay from "razorpay";
 import { BONUS, COURSE } from "../../../../content/course";
 import { validCoupon } from "../../../../lib/course-coupon";
 import { recordCheckoutStarted, type Attribution } from "../../../../lib/course-crm";
-import { leadFbc } from "../../../../lib/meta-capi";
+import { leadFbc, leadMatchFields, metaContext } from "../../../../lib/meta-capi";
 
 const COURSE_ORDER_SOURCE = "course-masterclass";
 
@@ -25,9 +25,11 @@ export async function POST(request: NextRequest) {
     if (!name || !/^[6-9]\d{9}$/.test(phone)) {
       return NextResponse.json({ error: "Please enter your name and a valid 10-digit mobile number" }, { status: 400 });
     }
-    /* fbc is worked out here, never taken from the browser. */
+    /* The Meta matching fields are worked out here, never taken from the browser. */
     const attribution: Attribution = { ...(body.attribution || {}) };
-    attribution.fbc = leadFbc(request.cookies.get("_fbc")?.value, attribution.fbclid) || undefined;
+    const ctx = metaContext(request);
+    ctx.fbc = leadFbc(ctx.fbc, attribution.fbclid) || undefined;
+    attribution.match = leadMatchFields(ctx, name);
     crm = recordCheckoutStarted(name, phone, attribution, body.marketingConsent === true);
 
     const keyId = process.env.RAZORPAY_KEY_ID;

@@ -1,7 +1,7 @@
 export const runtime = 'nodejs';
 
 import { NextRequest, NextResponse } from 'next/server';
-import { leadFbc } from '@/lib/meta-capi';
+import { leadFbc, leadMatchFields, metaContext } from '@/lib/meta-capi';
 
 const TELECRM_ENTERPRISE_ID = process.env.TELECRM_ENTERPRISE_ID;
 const TELECRM_API_TOKEN = process.env.TELECRM_API_TOKEN;
@@ -78,11 +78,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'A valid name and 10-digit mobile number are required' }, { status: 400 });
     }
 
-    // Meta's click ID for TeleCRM's fbc field, which TeleCRM's Meta CAPI
-    // templates send with later events. Left out when there is none.
+    // Meta's click ID and the other Meta matching fields for TeleCRM
+    // (lib/meta-capi.ts leadMatchFields), which TeleCRM's Meta CAPI templates
+    // send with later events. Blank ones are left out.
     // Up to 500 characters: Meta's click IDs often run past 200.
     const fbclidValue = fbclid || fromPageUrl(page_url, 'fbclid', 500);
-    const fbc = leadFbc(request.cookies.get('_fbc')?.value, fbclidValue);
+    const ctx = metaContext(request);
+    ctx.fbc = leadFbc(ctx.fbc, fbclidValue) || undefined;
 
     const result = await pushToCRM({
       name: name.trim(),
@@ -97,7 +99,7 @@ export async function POST(request: NextRequest) {
       utm_campaign: utm_campaign || fromPageUrl(page_url, 'utm_campaign'),
       gclid: gclid || fromPageUrl(page_url, 'gclid', 500),
       fbclid: fbclidValue,
-      fbc,
+      ...leadMatchFields(ctx, name.trim()),
       page_url: page_url || '',
       referrer: referrer || '',
     });

@@ -17,7 +17,7 @@ export const runtime = "nodejs";
  */
 
 import { NextRequest, NextResponse, after } from "next/server";
-import { leadFbc, metaContext, noteMissingLeadEventId, readLeadEventId, sendMetaLead } from "@/lib/meta-capi";
+import { leadFbc, leadMatchFields, metaContext, noteMissingLeadEventId, readLeadEventId, sendMetaLead } from "@/lib/meta-capi";
 import { QUIZ_LEAD_SOURCE, QUIZ_PER_RUN } from "@/content/course-quiz";
 import { readTouch, unpaidChannel } from "@/lib/lead-touch";
 
@@ -57,8 +57,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: true, full });
     }
 
-    // Meta's click ID, worked out once: saved to TeleCRM's fbc field (its Meta
-    // CAPI templates send it with later events) and used in the Lead below.
+    // Meta's click ID, worked out once: saved to TeleCRM with the other Meta
+    // matching fields (lib/meta-capi.ts leadMatchFields), which TeleCRM's
+    // Meta CAPI templates send with later events, and used in the Lead below.
     const ctx = metaContext(request);
     const fbc = leadFbc(ctx.fbc, clip(b.fbclid, 500));
     ctx.fbc = fbc || undefined;
@@ -81,7 +82,7 @@ export async function POST(request: NextRequest) {
       campaign_id: clip(b.campaign_id),
       gclid: clip(b.gclid, 500),
       fbclid: clip(b.fbclid, 500),
-      fbc,
+      ...leadMatchFields(ctx, name),
       page_url: clip(b.page_url, 1000),
       referrer: clip(b.referrer, 500),
       lead_channel: leadChannel(

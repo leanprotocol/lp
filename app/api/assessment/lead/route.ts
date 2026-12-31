@@ -8,12 +8,13 @@ export const runtime = "nodejs";
    TeleCRM fields sent (all already used by /api/users/lead and
    /api/course-quiz/lead): name, phone, source, lead_channel, utm_source,
    utm_medium, utm_campaign, utm_content, utm_term, campaign_id, gclid, fbclid,
-   page_url, referrer, consent_contact, consent_recorded_at; and fbc, Meta's
-   click ID, when the visit came from a Meta ad.
+   page_url, referrer, consent_contact, consent_recorded_at; and the Meta
+   matching fields (fbc, fbp, client_ip, client_user_agent, meta_fn,
+   meta_ln: lib/meta-capi.ts leadMatchFields) when there are any.
    source is "assessment-1699-popup" or "assessment-1699-book". */
 
 import { NextRequest, NextResponse, after } from "next/server";
-import { leadFbc, metaContext, noteMissingLeadEventId, readLeadEventId, sendMetaLead } from "@/lib/meta-capi";
+import { leadFbc, leadMatchFields, metaContext, noteMissingLeadEventId, readLeadEventId, sendMetaLead } from "@/lib/meta-capi";
 import { LEAD_SOURCES, LEAD_SOURCE_BOOK, type LeadSource } from "@/content/assessment";
 import { crmConfigured, pushLeadFields } from "@/lib/assessment-crm";
 import { readTouch, unpaidChannel } from "@/lib/lead-touch";
@@ -56,8 +57,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: true });
     }
 
-    // Meta's click ID, worked out once: saved to TeleCRM's fbc field (its Meta
-    // CAPI templates send it with later events) and used in the Lead below.
+    // Meta's click ID, worked out once: saved to TeleCRM with the other Meta
+    // matching fields (lib/meta-capi.ts leadMatchFields), which TeleCRM's
+    // Meta CAPI templates send with later events, and used in the Lead below.
     const ctx = metaContext(request);
     const fbc = leadFbc(ctx.fbc, fbclid);
     ctx.fbc = fbc || undefined;
@@ -75,7 +77,7 @@ export async function POST(request: NextRequest) {
       campaign_id: clip(body.campaign_id, 120),
       gclid,
       fbclid,
-      fbc,
+      ...leadMatchFields(ctx, name),
       page_url: clip(body.page_url, 1000),
       referrer,
       consent_contact: "Yes",

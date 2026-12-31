@@ -2,7 +2,7 @@ export const runtime = 'nodejs';
 
 import { NextRequest, NextResponse, after } from 'next/server';
 import { readTouch, unpaidChannel } from '@/lib/lead-touch';
-import { leadFbc, metaContext, noteMissingLeadEventId, readLeadEventId, sendMetaLead } from '@/lib/meta-capi';
+import { leadFbc, leadMatchFields, metaContext, noteMissingLeadEventId, readLeadEventId, sendMetaLead } from '@/lib/meta-capi';
 
 const TELECRM_ENTERPRISE_ID = process.env.TELECRM_ENTERPRISE_ID;
 const TELECRM_API_TOKEN = process.env.TELECRM_API_TOKEN;
@@ -90,8 +90,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Meta's click ID, worked out once: saved to TeleCRM's fbc field (its Meta
-    // CAPI templates send it with later events) and used in the Lead below.
+    // Meta's click ID, worked out once: saved to TeleCRM with the other Meta
+    // matching fields (lib/meta-capi.ts leadMatchFields), which TeleCRM's
+    // Meta CAPI templates send with later events, and used in the Lead below.
     const ctx = metaContext(request);
     const fbc = leadFbc(ctx.fbc, fbclid);
     ctx.fbc = fbc || undefined;
@@ -115,7 +116,7 @@ export async function POST(request: NextRequest) {
       utm_campaign: utm_campaign || '',
       gclid: gclid || '',
       fbclid: fbclid || '',
-      fbc,
+      ...leadMatchFields(ctx, name.trim()),
       page_url: page_url || '',
       referrer: referrer || '',
       utm_content: utm_content || '',

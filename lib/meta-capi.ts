@@ -79,6 +79,31 @@ export function leadFbc(savedFbc?: string, fbclid?: string): string {
   return `fb.1.${Date.now()}.${id}`;
 }
 
+const FBP_RE = /^fb\.\d\.\d{10,16}\.[A-Za-z0-9_.-]{1,100}$/;
+const IP_RE = /^[0-9a-fA-F:.]{3,45}$/;
+
+/** What TeleCRM keeps with each lead so its Meta CAPI templates can match
+ *  later events (Qualified, the payments) to the person. Keys are TeleCRM
+ *  field API names: fbc (click ID) and fbp (browser ID) exactly as Meta wrote
+ *  them, client_ip and client_user_agent from the form submission, and
+ *  meta_fn / meta_ln, the first name and surname hashed as Meta asks.
+ *  Blank values are left out, so a value saved on an earlier visit is not
+ *  wiped. Every value is safe inside a JSON string, because the templates
+ *  paste them straight into their request body. Call after ctx.fbc has been
+ *  set with leadFbc(). */
+export function leadMatchFields(ctx: MetaRequestContext, name: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (ctx.fbc && FBC_RE.test(ctx.fbc)) out.fbc = ctx.fbc;
+  if (ctx.fbp && FBP_RE.test(ctx.fbp)) out.fbp = ctx.fbp;
+  if (ctx.ip && IP_RE.test(ctx.ip)) out.client_ip = ctx.ip;
+  const ua = String(ctx.userAgent || "").replace(/[^\x20-\x7e]/g, "").replace(/["\\]/g, "").trim().slice(0, 400);
+  if (ua) out.client_user_agent = ua;
+  const { fn, ln } = nameParts(name || "");
+  if (fn) out.meta_fn = sha256(fn);
+  if (ln) out.meta_ln = sha256(ln);
+  return out;
+}
+
 /** Logged by a lead route that saved a lead but got no event ID from the
  *  form (a page loaded before 21 Dec 2026, or an old copy of the form). */
 export function noteMissingLeadEventId(form: string): void {

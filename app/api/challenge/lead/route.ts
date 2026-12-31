@@ -1,7 +1,7 @@
 export const runtime = 'nodejs';
 
 import { NextRequest, NextResponse } from 'next/server';
-import { leadFbc } from '@/lib/meta-capi';
+import { leadFbc, leadMatchFields, metaContext } from '@/lib/meta-capi';
 
 const TELECRM_ENTERPRISE_ID = process.env.TELECRM_ENTERPRISE_ID;
 const TELECRM_API_TOKEN = process.env.TELECRM_API_TOKEN;
@@ -63,10 +63,12 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'A valid name and 10-digit mobile number are required' }, { status: 400 });
     }
 
-    // Meta's click ID for TeleCRM's fbc field, which TeleCRM's Meta CAPI
-    // templates send with later events. Left out when there is none, so a
-    // value saved from an earlier Meta click is kept.
-    const fbc = leadFbc(request.cookies.get('_fbc')?.value, fbclid);
+    // Meta's click ID and the other Meta matching fields for TeleCRM
+    // (lib/meta-capi.ts leadMatchFields), which TeleCRM's Meta CAPI templates
+    // send with later events. Blank ones are left out, so a value saved on an
+    // earlier visit is kept.
+    const ctx = metaContext(request);
+    ctx.fbc = leadFbc(ctx.fbc, fbclid) || undefined;
 
     // TeleCRM's lead identifier is matched against these fields — see
     // https://docs.telecrm.in/concepts/lead-identifier. "name" + "phone"
@@ -88,7 +90,7 @@ export async function POST(request: NextRequest) {
       utm_campaign: utm_campaign || '',
       gclid: gclid || '',
       fbclid: fbclid || '',
-      ...(fbc ? { fbc } : {}),
+      ...leadMatchFields(ctx, name.trim()),
       page_url: page_url || '',
       referrer: referrer || '',
     });
