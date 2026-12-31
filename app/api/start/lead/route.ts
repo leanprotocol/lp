@@ -13,9 +13,9 @@ const TELECRM_URL = TELECRM_ENTERPRISE_ID
    (gclid for Google, fbclid for Meta) are read from it when not sent
    separately. The gclid lets a later "Package purchased" be reported back
    to Google Ads (lib/google-ads-conversions.ts). */
-function fromPageUrl(pageUrl: unknown, key: string): string {
+function fromPageUrl(pageUrl: unknown, key: string, max = 200): string {
   try {
-    return (new URL(String(pageUrl || '')).searchParams.get(key) || '').trim().slice(0, 200);
+    return (new URL(String(pageUrl || '')).searchParams.get(key) || '').trim().slice(0, max);
   } catch {
     return '';
   }
@@ -80,7 +80,8 @@ export async function POST(request: NextRequest) {
 
     // Meta's click ID for TeleCRM's fbc field, which TeleCRM's Meta CAPI
     // templates send with later events. Left out when there is none.
-    const fbclidValue = fbclid || fromPageUrl(page_url, 'fbclid');
+    // Up to 500 characters: Meta's click IDs often run past 200.
+    const fbclidValue = fbclid || fromPageUrl(page_url, 'fbclid', 500);
     const fbc = leadFbc(request.cookies.get('_fbc')?.value, fbclidValue);
 
     const result = await pushToCRM({
@@ -94,7 +95,7 @@ export async function POST(request: NextRequest) {
       utm_source: utm_source || fromPageUrl(page_url, 'utm_source'),
       utm_medium: utm_medium || fromPageUrl(page_url, 'utm_medium'),
       utm_campaign: utm_campaign || fromPageUrl(page_url, 'utm_campaign'),
-      gclid: gclid || fromPageUrl(page_url, 'gclid'),
+      gclid: gclid || fromPageUrl(page_url, 'gclid', 500),
       fbclid: fbclidValue,
       fbc,
       page_url: page_url || '',

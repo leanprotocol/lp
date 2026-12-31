@@ -103,7 +103,7 @@ export async function recordCheckoutStarted(name: string, phone10: string, a: At
         source: "course-masterclass",
         utm_source: clip(a.utm_source), utm_medium: clip(a.utm_medium), utm_campaign: clip(a.utm_campaign),
         utm_content: clip(a.utm_content), utm_term: clip(a.utm_term), campaign_id: clip(a.campaign_id),
-        gclid: clip(a.gclid), fbclid: clip(a.fbclid),
+        gclid: clip(a.gclid, 500), fbclid: clip(a.fbclid, 500),
         page_url: clip(a.page_url, 1000), referrer: clip(a.referrer, 500),
         lead_channel: leadChannel(a.utm_source, a.gclid, a.fbclid, a.referrer),
       });

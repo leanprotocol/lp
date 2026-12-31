@@ -25,7 +25,8 @@ export default function AttributionCapture() {
       if (sessionStorage.getItem(ATTR_KEY)) return;
       const q = new URLSearchParams(window.location.search);
       const a: Record<string, string> = {};
-      for (const k of KEYS) { const v = q.get(k); if (v) a[k] = v.slice(0, 200); }
+      /* Click IDs keep up to 500 characters: Meta's often run past 200. */
+      for (const k of KEYS) { const v = q.get(k); if (v) a[k] = v.slice(0, k === "gclid" || k === "fbclid" ? 500 : 200); }
       const cid = q.get("utm_id") || q.get("gad_campaignid");
       if (cid) a.campaign_id = cid.slice(0, 100);
       a.page_url = window.location.href.slice(0, 1000);

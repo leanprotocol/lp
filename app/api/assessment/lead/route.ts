@@ -45,8 +45,8 @@ export async function POST(request: NextRequest) {
       : LEAD_SOURCE_BOOK;
 
     const utm_source = clip(body.utm_source, 120);
-    const gclid = clip(body.gclid, 300);
-    const fbclid = clip(body.fbclid, 300);
+    const gclid = clip(body.gclid, 500);
+    const fbclid = clip(body.fbclid, 500);
     const referrer = clip(body.referrer, 500);
 
     /* As /api/users/lead does: without TeleCRM keys (local development) the

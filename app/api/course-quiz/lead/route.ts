@@ -60,7 +60,7 @@ export async function POST(request: NextRequest) {
     // Meta's click ID, worked out once: saved to TeleCRM's fbc field (its Meta
     // CAPI templates send it with later events) and used in the Lead below.
     const ctx = metaContext(request);
-    const fbc = leadFbc(ctx.fbc, clip(b.fbclid));
+    const fbc = leadFbc(ctx.fbc, clip(b.fbclid, 500));
     ctx.fbc = fbc || undefined;
 
     const fields: Record<string, unknown> = {
@@ -79,8 +79,8 @@ export async function POST(request: NextRequest) {
       utm_content: clip(b.utm_content),
       utm_term: clip(b.utm_term),
       campaign_id: clip(b.campaign_id),
-      gclid: clip(b.gclid),
-      fbclid: clip(b.fbclid),
+      gclid: clip(b.gclid, 500),
+      fbclid: clip(b.fbclid, 500),
       fbc,
       page_url: clip(b.page_url, 1000),
       referrer: clip(b.referrer, 500),
@@ -112,7 +112,7 @@ export async function POST(request: NextRequest) {
     // which the browser Lead also carries, so Meta counts the lead once.
     const metaEventId = readLeadEventId(b.meta_event_id);
     if (metaEventId) {
-      after(() => sendMetaLead(ctx, { eventId: metaEventId, phone10: phone, name, fbclid: clip(b.fbclid), pageUrl: clip(b.page_url, 1000) }));
+      after(() => sendMetaLead(ctx, { eventId: metaEventId, phone10: phone, name, fbclid: clip(b.fbclid, 500), pageUrl: clip(b.page_url, 1000) }));
     } else {
       noteMissingLeadEventId("course quiz");
     }

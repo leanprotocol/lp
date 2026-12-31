@@ -187,8 +187,10 @@ export default function MedicalAssessmentFunnel() {
       // Meta sends utm_id when the ad carries utm_id={{campaign.id}}; Google
       // appends gad_campaignid on its own. A stable ID survives a rename.
       campaign_id: take("utm_id") || take("gad_campaignid"),
-      gclid: take("gclid"),
-      fbclid: take("fbclid"),
+      // Click IDs keep up to 500 characters: Meta's often run past 200, and
+      // a cut-off ID no longer matches the ad click.
+      gclid: (q.get("gclid") ?? "").slice(0, 500),
+      fbclid: (q.get("fbclid") ?? "").slice(0, 500),
     };
   }, []);
   const [step, setStep] = useState<number>(S.INTRO);
