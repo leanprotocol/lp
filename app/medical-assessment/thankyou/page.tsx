@@ -51,8 +51,9 @@ function loadRazorpay(): Promise<void> {
 }
 
 /* The offer clock. It starts the first time the offer opens for this number on
-   this device and is kept in local storage, so a refresh does not restart it:
-   the 4 minutes are real. */
+   this device and is kept in local storage, so a refresh does not restart it.
+   When it reaches zero the pay button stays and the price stays the same
+   (decided 31 Dec 2026); only the countdown row changes. */
 function offerStart(phone: string): number {
   const k = `lp_ma_offer_${phone || "anon"}`;
   try {
@@ -132,7 +133,7 @@ export default function MedicalAssessmentThankYou() {
   };
 
   async function pay() {
-    if (paying || !data || left <= 0) return;
+    if (paying || !data) return;
     const phone = (data.phone || "").replace(/\D/g, "");
     if (!/^[6-9]\d{9}$/.test(phone)) {
       setPayError(AFTER.noPhone);
@@ -211,7 +212,6 @@ export default function MedicalAssessmentThankYou() {
 
   if (!data) return <div className="rv"><div className="rv-bg" aria-hidden="true" /></div>;
   const firstName = data.name || "friend";
-  const live = left > 0;
 
   return (
     <div className="rv">
@@ -231,7 +231,7 @@ export default function MedicalAssessmentThankYou() {
         <Screen
           key="offer"
           foot={
-            live ? (
+            (
               <>
                 <GoButton onClick={pay} busy={paying} className="rv-pay">
                   {paying ? "Opening secure payment..." : `Offer price ${inr(OFFER_AMOUNT_INR)} only`}
@@ -249,8 +249,6 @@ export default function MedicalAssessmentThankYou() {
                   </p>
                 )}
               </>
-            ) : (
-              <GoButton onClick={() => go("later")}>Talk to our team</GoButton>
             )
           }
           after={
@@ -465,7 +463,7 @@ function OfferCard({ left }: { left: number }) {
             </span>
           </div>
         ) : (
-          <div style={{ fontSize: 14, fontWeight: 700, color: "#F9F7F2" }}>This 4-minute offer has ended</div>
+          <div style={{ fontSize: 14, fontWeight: 700, color: "#F9F7F2" }}>Book now at {inr(OFFER_AMOUNT_INR)}</div>
         )}
       </div>
     </div>

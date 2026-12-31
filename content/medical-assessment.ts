@@ -70,10 +70,10 @@ export const OFFER_DISCOUNT_INR = PACK_TOTAL_INR - OFFER_AMOUNT_INR; // 1800
    these prices change. */
 export const OFFER_PCT_LABEL = "51% OFF";
 
-/* How long the offer holds, in seconds. The countdown starts the first time
-   the offer screen opens on this device and survives a refresh, so it is a
-   real limit, not a timer that restarts (a fake countdown is a dark pattern
-   under the Consumer Protection guidelines). */
+/* The countdown on the offer screen, in seconds. It starts the first time
+   the offer screen opens on this device and survives a refresh. Since
+   31 Dec 2026 it no longer ends the offer: at zero the pay button stays and
+   the price stays the same, so the Offer terms carry no time limit. */
 export const OFFER_SECONDS = 240;
 
 /* Written into the Razorpay order notes by /order and checked by /verify, so
@@ -91,10 +91,6 @@ export const TERMS: { title: string; body: string }[] = [
   {
     title: "Offer price",
     body: "\u20B91,699 for the Starter Pack, inclusive of taxes. The total value of \u20B93,499 is the sum of the standard prices of the services included.",
-  },
-  {
-    title: "Time limit",
-    body: "The \u20B91,699 price is held for 4 minutes from when this page opens. After that, this offer ends.",
   },
   { title: "Who can use it", body: "Once per person, on your first Lean Protocol order. It cannot be combined with other offers." },
   {
