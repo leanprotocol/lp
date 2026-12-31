@@ -22,6 +22,7 @@
    corrupted by an editor or shell writing ANSI. See ARCHITECTURE.md section 12. */
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import "../users/users.css";
 import { trackView } from "./_ui";
 import { LEAD_SOURCE } from "../../content/medical-assessment";
@@ -194,6 +195,12 @@ export default function MedicalAssessmentFunnel() {
     };
   }, []);
   const [step, setStep] = useState<number>(S.INTRO);
+  /* Loads the thank-you page's code while the visitor fills in the last
+     step, so the page after "submit" opens without waiting for downloads. */
+  const router = useRouter();
+  useEffect(() => {
+    if (step === S.REGISTER) router.prefetch("/medical-assessment/thankyou");
+  }, [step, router]);
   const [answers, setAnswers] = useState<Record<string, string | string[]>>({});
   const [other, setOther] = useState("");
   const [ft, setFt] = useState(5);

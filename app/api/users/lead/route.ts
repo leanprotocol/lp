@@ -28,6 +28,7 @@ async function pushToCRM(fields: Record<string, any>) {
         Authorization: `Bearer ${TELECRM_API_TOKEN}`,
       },
       body: JSON.stringify({ fields: cleanFields }),
+      signal: AbortSignal.timeout(8000),
     });
     if (!res.ok) {
       const errBody = await res.text().catch(() => '');
@@ -95,7 +96,7 @@ export async function POST(request: NextRequest) {
     const fbc = leadFbc(ctx.fbc, fbclid);
     ctx.fbc = fbc || undefined;
 
-    const result = await pushToCRM({
+    const crmFields = {
       name: name.trim(),
       phone: cleanPhone.startsWith('91') ? cleanPhone : `91${phoneDigitsOnly}`,
       email: email || '',
@@ -126,14 +127,23 @@ export async function POST(request: NextRequest) {
         fbclid,
         unpaidChannel(readTouch(request.headers.get('cookie')), referrer)
       ),
-    });
+    };
 
-    if (!result.ok) {
-      return NextResponse.json(
-        { error: 'Could not save your details. Please try again.' },
-        { status: 502 }
-      );
-    }
+    // TeleCRM is written straight after the response (next/server after()),
+    // so the form does not wait for it: this function runs in Washington
+    // (iad1) and TeleCRM is in India, and waiting cost the visitor a second
+    // or more on every lead. One retry; a lead that still fails is logged
+    // with its phone number so the team can add it by hand.
+    after(async () => {
+      let saved = await pushToCRM(crmFields);
+      if (!saved.ok) {
+        await new Promise((r) => setTimeout(r, 2000));
+        saved = await pushToCRM(crmFields);
+      }
+      if (!saved.ok) {
+        console.error('[Users Lead] NOT SAVED in TeleCRM after a retry:', { phone: crmFields.phone, name: crmFields.name, source: crmFields.source });
+      }
+    });
 
     // The server copy of this Lead for Meta's Conversions API (lib/meta-capi.ts), sent after the
     // response so the form is not kept waiting. Only with the form's event ID,
