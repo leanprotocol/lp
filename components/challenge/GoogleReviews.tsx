@@ -1,4 +1,5 @@
 const REVIEW_IMAGES = [
+  "/care-plans/review-harpreet.webp",
   "/challenge/reviews/review-1-ansh-kaushik.png",
   "/challenge/reviews/review-2-saniya-tiwari.png",
   "/challenge/reviews/review-3-paddhati-jha.png",

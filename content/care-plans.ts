@@ -192,6 +192,7 @@ export const googleReviews = {
   srLabel: "Rated 4.7 out of 5 from 39 Google reviews. Opens Google Maps.",
   href: "https://maps.google.com/?cid=4788214182328946993",
   shots: [
+    { src: "/care-plans/review-harpreet.webp", w: 760, h: 492, alt: "5-star Google review by harpreet bnb: I had a wonderful experience with lean protocol!! Their team is highly professional, supportive, and motivating. The guidance and personalised approach made my weight loss journey much easier and more effective. I truly appreciate their dedication, regular follow-ups, and encouragement throughout the process. Highly recommended to anyone looking to achieve their fitness and weight loss goals!" },
     { src: "/care-plans/review-ansh-kaushik.webp", w: 760, h: 395, alt: "5-star Google review by Ansh Kaushik: Been with Lean Protocol for about 4 months and it is the first thing that has actually worked for me. Lost weight without feeling miserable. The support side is what kept me going." },
     { src: "/care-plans/review-vishwas.webp", w: 760, h: 313, alt: "5-star Google review by Vishwas: Great experience with Lean Protocol. The team is knowledgeable, responsive and focused on helping clients achieve their goals." },
     { src: "/care-plans/review-saurav-jha.webp", w: 760, h: 360, alt: "5-star Google review by Saurav Jha: Started this after a friend recommended it. Lost around 4.5 kg so far, and not starving like in other diets." },

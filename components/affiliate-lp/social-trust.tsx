@@ -162,6 +162,12 @@ export function SocialTrust() {
           <div className="columns-1 sm:columns-2 lg:columns-3 gap-6">
             {[
               {
+                type: "image",
+                name: "Harpreet",
+                result: "Lost 13 kg in 6 months*",
+                src: "/testimonials/harpreet.webp",
+              },
+              {
                 type: "video",
                 name: "Ayushi",
                 result: "Transformation Journey",
@@ -276,6 +282,7 @@ export function SocialTrust() {
               </div>
             ))}
           </div>
+          <p className="mt-2 text-center text-xs text-gray-500">*Individual results may vary.</p>
         </div>
       </section>
 

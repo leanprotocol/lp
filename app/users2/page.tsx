@@ -70,6 +70,8 @@ const QUESTIONS: Question[] = [
 ];
 
 const STORIES = [
+  { name: "Harpreet", result: "Lost 13 kg in 6 months*", img: "/testimonials/harpreet.webp",
+    quote: "Their team is highly professional, supportive, and motivating." },
   { name: "Shantam, 29", result: "Lost 15.5 kg in 6 months*", img: "/testimonials/shantam.webp",
     quote: "" },
   { name: "Atreyee, 28", result: "Lost 20 kg in 6 months*", img: "/before-after/atreyee-before-after.jpeg",

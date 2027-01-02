@@ -16,6 +16,17 @@ interface Testimonial {
 
 const TESTIMONIALS: Testimonial[] = [
   {
+    initial: "H",
+    name: "Harpreet",
+    meta: "",
+    badge: "Before & After",
+    quote: "Their team is highly professional, supportive, and motivating.",
+    result: "\u221213 kg",
+    when: "in 6 months",
+    type: "image",
+    src: "/testimonials/harpreet.webp",
+  },
+  {
     initial: "P",
     name: "Pratima",
     meta: "37 yrs",

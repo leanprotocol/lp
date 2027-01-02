@@ -56,6 +56,8 @@ const TEAM = [
 ];
 
 const STORIES = [
+  { name: "Harpreet", result: "Lost 13 kg in 6 months*", img: "/testimonials/harpreet.webp",
+    quote: "Their team is highly professional, supportive, and motivating." },
   { name: "Pratima, 37", result: "Lost 7 kg in 2.5 months*", img: "/testimonials/pratima.webp",
     quote: "The first month I barely noticed. By the third my clothes did." },
   { name: "Atreyee, 28", result: "Lost 20 kg in 6 months*", img: "/before-after/atreyee-before-after.jpeg",

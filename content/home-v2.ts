@@ -126,6 +126,8 @@ export const results = {
   heading: `Real people. Real results. ${DASH} keep scrolling ${ARROW}`,
   /* isVideo picks <video> over <img>. Both live in /public/before-after. */
   films: [
+    { name: "Harpreet",    result: "Lost 13 kg in 6 months*",  isVideo: false,
+      src: "/testimonials/harpreet.webp" },
     { name: "Pratima, 37", result: "Lost 7 kg in 2.5 months*",  isVideo: false,
       src: "/before-after/Pratima, 37 Lost 7Kgs in 2.5 months.jpeg" },
     { name: "Manav, 24",   result: "Lost 20 kg in 5 months*",   isVideo: true,

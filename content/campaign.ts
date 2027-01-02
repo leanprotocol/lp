@@ -162,6 +162,7 @@ export const steps = [
 ];
 
 export const stories = [
+  { type: "photo" as const, src: "/testimonials/harpreet.webp", name: "Harpreet", result: "Lost 13 kg in 6 months*" },
   { type: "photo" as const, src: "/testimonials/pratima.webp", name: "Pratima, 37", result: "Transformation journey" },
   { type: "video" as const, src: "/before-after/ayushi.mp4", name: "Ayushi", result: "Transformation journey" },
   { type: "photo" as const, src: "/testimonials/kanti.webp", name: "Kanti, 44", result: "Transformation journey" },

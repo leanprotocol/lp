@@ -180,6 +180,7 @@ export const results = {
   sub: "Every one of these journeys started with the same assessment you are looking at now.",
   note: "*Individual results vary. These examples cannot predict your results. Treatment, including any medication, is decided by your doctor.",
   people: [
+    { name: "Harpreet", result: "Lost 13 kg in 6 months*", image: "/testimonials/harpreet.webp" },
     { name: "Pratima, 37", result: "Lost 7 kg in 2.5 months*", image: "/testimonials/pratima.webp" },
     { name: "Manav, 24", result: "Lost 20 kg in 5 months*", video: "/before-after/manav.mp4", poster: "/before-after/manav-poster.jpg" },
     { name: "Ayushi, 22", result: "Lost 15 kg in 6 months*", video: "/before-after/ayushi.mp4", poster: "/before-after/ayushi-poster.jpg" },

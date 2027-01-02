@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, Suspense } from "react";
 
 /* ─── Data ─────────────────────────────────────────────────────── */
 const TESTIMONIALS = [
+  { initial: "H", name: "Harpreet", age: "", quote: "Their team is highly professional, supportive, and motivating.", result: "\u221213 kg", when: "in 6 months", type: "image" as const, src: "/testimonials/harpreet.webp" },
   { initial: "M", name: "Manav", age: "24 yrs", quote: "The food noise went quiet.", result: "−20 kg", when: "in 5 months", type: "video" as const, src: "/before-after/manav.mp4" },
   { initial: "U", name: "Uday", age: "", quote: "Structured, doctor-led, and genuinely effective.", result: "Transformation", when: "journey", type: "video" as const, src: "/before-after/uday.mp4" },
   { initial: "A", name: "Ayushi", age: "22 yrs", quote: "First plan with actual science behind it.", result: "−15 kg", when: "in 6 months", type: "video" as const, src: "/before-after/ayushi.mp4" },

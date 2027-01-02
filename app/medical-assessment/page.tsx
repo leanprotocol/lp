@@ -91,6 +91,7 @@ const QUESTIONS: Question[] = [
 /* Loading-screen testimonials. kg is shown large as the highlight; period
    sits under it. No quotes: the result carries the card. */
 const STORIES = [
+  { name: "Harpreet", kg: "13", period: "in 6 months", img: "/testimonials/harpreet.webp" },
   { name: "Shantam, 29", kg: "15.5", period: "in 6 months", img: "/testimonials/shantam.webp" },
   { name: "Atreyee, 28", kg: "20", period: "in 6 months", img: "/before-after/atreyee-before-after.jpeg" },
   { name: "Rohit, 39", kg: "9.1", period: "in 15 weeks", img: "/testimonials/rohit.webp" },
